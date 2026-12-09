@@ -1,0 +1,1 @@
+import{n as e}from"./people-D9KyTkVI.js";var t=e;export{t as component};

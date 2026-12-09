@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Tokens extracted from https://www.pincodeit.com/ (legacy-home.css + legacy-glass.css).
+   Light values are the public site. Dark values are the site's own dark sections
+   (#0c100e, #111715, #9ca7a1), not an inverted palette. */
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --color-bg: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4fbf6;
+  --color-ink: #111312;
+  --color-muted: #66706b;
+  --color-line: #e1e3e2;
+  --color-accent: #008f64;
+  --color-accent-hover: #007b55;
+  --color-accent-fg: #ffffff;
+  --color-accent-soft: #dff8ef;
+  --color-accent-ink: #006c4c;
+  --color-info: #147ce5;
+  --color-danger: #b42318;
+  --color-danger-fg: #ffffff;
+  --color-danger-soft: #fde8e6;
+  --color-ok: #008f64;
+  --color-ok-soft: #dff8ef;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fff1d6;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.75rem;
+  --shadow-card: 0 18px 52px rgba(11, 54, 37, 0.08);
+  --tracking-brand: 0.14em;
+}
+
+html.dark {
+  --color-bg: #0c100e;
+  --color-surface: #111715;
+  --color-surface-2: #18201d;
+  --color-ink: #f7fbf8;
+  --color-muted: #9ca7a1;
+  --color-line: #2a3530;
+  --color-accent: #00b980;
+  --color-accent-hover: #00d5a3;
+  --color-accent-fg: #04140f;
+  --color-accent-soft: #143923;
+  --color-accent-ink: #63e4b7;
+  --color-info: #7eb6f5;
+  --color-danger: #ff8d84;
+  --color-danger-fg: #3a1210;
+  --color-danger-soft: #3a1c1c;
+  --color-ok: #31c894;
+  --color-ok-soft: #0d4033;
+  --color-warn: #f0c36a;
+  --color-warn-soft: #332812;
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 {
+    letter-spacing: -0.04em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.pin-wordmark {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: var(--tracking-brand);
+  line-height: 1;
+}
+
+.pin-btn-primary {
+  background: linear-gradient(115deg, #009362, #00714c);
+  color: #ffffff;
+  border: 1px solid rgba(167, 255, 214, 0.45);
+  box-shadow: 0 9px 26px rgba(6, 58, 39, 0.12);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pin-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(115deg, #00aa70, #007d55);
+}
+
+html.dark .pin-btn-primary {
+  background: linear-gradient(115deg, #00c98a, #008f64);
+  color: #04140f;
+  border-color: rgba(0, 232, 148, 0.35);
+}
+
+.pin-auth {
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(0, 185, 128, 0.2), transparent 46%),
+    radial-gradient(ellipse at 12% 88%, rgba(110, 230, 179, 0.16), transparent 48%),
+    linear-gradient(130deg, #ffffff 0%, #f4f8f6 100%);
+}
+
+html.dark .pin-auth {
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(0, 185, 128, 0.16), transparent 46%),
+    #0c100e;
+}
+
+.pin-sidebar {
+  background: #ffffff;
+  border-right: 1px solid rgba(17, 19, 18, 0.08);
+}
+
+html.dark .pin-sidebar {
+  background: #111715;
+  border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+.pin-header {
+  background: rgba(246, 253, 250, 0.82);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 34px rgba(13, 54, 35, 0.06);
+  backdrop-filter: blur(24px) saturate(165%);
+}
+
+html.dark .pin-header {
+  background: rgba(14, 25, 21, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

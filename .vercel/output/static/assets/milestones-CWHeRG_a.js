@@ -1,0 +1,1 @@
+import{r as e}from"./work-Bo79gz3u.js";var t=e;export{t as component};

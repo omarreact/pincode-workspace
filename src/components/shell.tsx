@@ -1,0 +1,529 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
+import {
+  Activity,
+  Archive,
+  Bell,
+  Bug,
+  Calendar,
+  CheckSquare,
+  CircleDot,
+  Columns3,
+  Copy,
+  FileText,
+  Flag,
+  FolderKanban,
+  FolderOpen,
+  GanttChart,
+  Github,
+  HeartPulse,
+  LayoutDashboard,
+  List,
+  Menu,
+  MessageSquare,
+  Moon,
+  PanelLeftClose,
+  Plus,
+  Search,
+  Settings,
+  Shield,
+  Star,
+  Sun,
+  Timer,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { UserButton } from "@/lib/auth/gates";
+import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
+import { useUi } from "@/lib/workspace/ui-store";
+import { errText, minutesLabel, PRIORITIES, PROJECT_STATUSES, ROLE_LABEL, TASK_STATUSES } from "@/lib/workspace/format";
+import { boot, createProject, createTask, listMembers, loadProjects, searchWorkspace, stopTimer } from "@/server/fns";
+import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
+import { BrandLockup } from "./brand";
+
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean };
+
+const NAV: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Workspace",
+    items: [
+      { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { to: "/dashboard", label: "My Dashboard", icon: Users, search: { scope: "mine" } },
+      { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/activity", label: "Activity Feed", icon: Activity },
+      { to: "/reports", label: "Reports", icon: GanttChart },
+    ],
+  },
+  {
+    label: "Projects",
+    items: [
+      { to: "/projects", label: "All Projects", icon: FolderKanban },
+      { to: "/projects", label: "Active", icon: CircleDot, search: { status: "active" } },
+      { to: "/projects", label: "Archived", icon: Archive, search: { status: "archived" } },
+      { to: "/projects", label: "Templates", icon: Copy, search: { view: "templates" } },
+      { to: "/milestones", label: "Milestones", icon: Flag },
+    ],
+  },
+  {
+    label: "Work",
+    items: [
+      { to: "/tasks", label: "My Tasks", icon: CheckSquare, search: { mine: "1" } },
+      { to: "/tasks", label: "All Tasks", icon: List },
+      { to: "/board", label: "Kanban", icon: Columns3 },
+      { to: "/calendar", label: "Calendar", icon: Calendar },
+      { to: "/roadmap", label: "Roadmap", icon: GanttChart },
+      { to: "/tasks", label: "Bug Tracker", icon: Bug, search: { kind: "bug" } },
+      { to: "/time", label: "Time Tracking", icon: Timer },
+    ],
+  },
+  {
+    label: "Communication",
+    items: [
+      { to: "/chat", label: "Team Chat", icon: MessageSquare },
+      { to: "/chat", label: "Project Channels", icon: FolderOpen, search: { scope: "project" } },
+      { to: "/chat", label: "Direct Messages", icon: Users, search: { scope: "dm" } },
+      { to: "/chat", label: "Announcements", icon: Bell, search: { scope: "announcements" } },
+      { to: "/knowledge", label: "Meeting Notes", icon: FileText, search: { category: "meeting" } },
+    ],
+  },
+  {
+    label: "Files",
+    items: [
+      { to: "/files", label: "File Manager", icon: FolderOpen },
+      { to: "/files", label: "Shared With Me", icon: Users, search: { view: "shared" } },
+      { to: "/files", label: "Recent", icon: Activity, search: { view: "recent" } },
+      { to: "/files", label: "Starred", icon: Star, search: { view: "starred" } },
+      { to: "/files", label: "Trash", icon: Trash2, search: { view: "trash" } },
+      { to: "/files", label: "File Activity", icon: Activity, search: { view: "activity" } },
+    ],
+  },
+  {
+    label: "Knowledge",
+    items: [
+      { to: "/knowledge", label: "Documentation", icon: FileText, search: { category: "documentation" } },
+      { to: "/knowledge", label: "Technical Notes", icon: FileText, search: { category: "technical" } },
+      { to: "/knowledge", label: "SOPs", icon: FileText, search: { category: "sop" } },
+      { to: "/knowledge", label: "Decisions", icon: FileText, search: { category: "decision" } },
+    ],
+  },
+  {
+    label: "Development",
+    items: [{ to: "/github", label: "GitHub", icon: Github }],
+  },
+  {
+    label: "Team",
+    items: [
+      { to: "/team", label: "Members", icon: Users },
+      { to: "/team", label: "Departments", icon: Users, search: { tab: "departments" } },
+      { to: "/admin/roles", label: "Roles & Permissions", icon: Shield, admin: true },
+      { to: "/team", label: "Workload", icon: Activity, search: { tab: "workload" } },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { to: "/admin", label: "General Settings", icon: Settings, admin: true },
+      { to: "/admin/users", label: "User Management", icon: Users, admin: true },
+      { to: "/admin/storage", label: "Storage", icon: FolderOpen, admin: true },
+      { to: "/admin/backups", label: "Backups", icon: Archive, admin: true },
+      { to: "/admin/security", label: "Security & Audit", icon: Shield, admin: true },
+      { to: "/admin/health", label: "Server Health", icon: HeartPulse, admin: true },
+      { to: "/github", label: "Integrations", icon: Github, admin: true },
+    ],
+  },
+];
+
+const SEARCH_KEYS = ["scope", "status", "view", "kind", "mine", "category", "tab"];
+
+function pickSearch(search: Record<string, unknown>) {
+  const picked: Record<string, string> = {};
+  for (const key of SEARCH_KEYS) {
+    if (typeof search[key] === "string" && search[key]) picked[key] = search[key];
+  }
+  return picked;
+}
+
+function hrefOf(path: string, search?: Record<string, string>) {
+  const query = new URLSearchParams(search ?? {}).toString();
+  return query ? `${path}?${query}` : path;
+}
+
+export function WorkspaceFrame() {
+  const queryClient = useQueryClient();
+  const session = useQuery({ queryKey: ["boot"], queryFn: () => boot(), refetchInterval: 20000 });
+  const ui = useUi();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
+  const data = session.data;
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        ui.open("search");
+      } else if (!typing && event.key === "c") {
+        ui.open("task");
+      } else if (!typing && event.key === "p" && data?.member && canManageProjects(data.member.role)) {
+        ui.open("project");
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ui, data?.member]);
+
+  if (session.isPending) return <SkeletonPage />;
+  if (session.isError || !data?.member) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-bg p-6 text-center">
+        <div>
+          <p className="font-semibold">Workspace could not load</p>
+          <p className="mt-1 text-sm text-muted">{session.error ? errText(session.error) : "Your account is not active."}</p>
+          <Button className="mt-4" onClick={() => void session.refetch()}>Try again</Button>
+        </div>
+      </div>
+    );
+  }
+  if (data.member.status !== "active") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-bg px-6 text-center text-ink">
+        <div className="max-w-md">
+          <h1 className="text-2xl font-semibold">Waiting for approval</h1>
+          <p className="mt-2 text-sm text-muted">
+            {data.member.name}, your account is {data.member.status}. An administrator needs to activate it before you can see projects.
+          </p>
+          <div className="mt-4 flex justify-center"><UserButton /></div>
+        </div>
+      </main>
+    );
+  }
+
+  const here = hrefOf(pathname, pickSearch(search));
+  const admin = isAdmin(data.member.role);
+
+  return (
+    <div className="min-h-screen bg-bg text-ink">
+      {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
+      <aside className={`pin-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform md:translate-x-0 ${ui.navOpen ? "translate-x-0" : "-translate-x-full"} ${ui.navCollapsed ? "md:w-0 md:overflow-hidden md:border-0" : ""}`}>
+        <div className="flex items-center justify-between gap-2 px-4 py-4">
+          <Link to="/dashboard" className="min-w-0" onClick={() => ui.setNavOpen(false)}>
+            <BrandLockup detail={data.workspaceName && data.workspaceName !== "PINCODE IT" ? data.workspaceName : "Coding Made Simple."} />
+          </Link>
+          <button className="rounded-full p-2 text-muted md:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
+        </div>
+        <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+          {NAV.map((group) => {
+            const items = group.items.filter((item) => !item.admin || admin);
+            if (!items.length) return null;
+            return (
+              <div key={group.label}>
+                <p className="px-3 pb-1 text-xs font-semibold tracking-brand text-accent uppercase">{group.label}</p>
+                <div className="space-y-0.5">
+                  {items.map((item) => {
+                    const target = hrefOf(item.to, item.search);
+                    const active = here === target || (!item.search && pathname.startsWith(`${item.to}/`) && !items.some((other) => hrefOf(other.to, other.search) === here));
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={target + item.label}
+                        to={item.to as "/dashboard"}
+                        search={item.search as never}
+                        onClick={() => ui.setNavOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink hover:bg-surface-2"}`}
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                        {item.to === "/notifications" && data.unread > 0 ? <Badge tone="accent">{data.unread}</Badge> : null}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="border-t border-line px-4 py-3">
+          <p className="truncate text-sm font-semibold">{data.member.name}</p>
+          <p className="truncate text-xs text-muted">{ROLE_LABEL[data.member.role] ?? data.member.role}</p>
+        </div>
+      </aside>
+      <div className={ui.navCollapsed ? "md:pl-0" : "md:pl-64"}>
+        <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
+          <button className="rounded-full p-2 hover:bg-surface-2 md:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
+          <button className="hidden rounded-full p-2 hover:bg-surface-2 md:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>
+          <button className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3 text-left text-sm text-muted md:max-w-md" onClick={() => ui.open("search")}>
+            <Search className="size-4" />
+            <span className="truncate">Search projects, tasks, files</span>
+            <span className="ml-auto hidden font-mono text-xs md:inline">Ctrl K</span>
+          </button>
+          <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
+          {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
+          <ThemeButton />
+          <Link to="/notifications" className="relative rounded-full p-2 hover:bg-surface-2" aria-label="Notifications">
+            <Bell className="size-4" />
+            {data.unread > 0 ? <span className="absolute top-1 right-1 size-2 rounded-full bg-accent" /> : null}
+          </Link>
+          <UserButton />
+        </header>
+        <main className="mx-auto w-full max-w-7xl px-3 py-5 md:px-6">
+          <Outlet />
+        </main>
+      </div>
+      <SearchDialog />
+      <TaskDialog />
+      <ProjectDialog />
+    </div>
+  );
+}
+
+function TimerChip({ running, onStop }: { running: { startedAt: string; taskTitle: string; projectName: string } | null; onStop: () => Promise<void> }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+  if (!running) return null;
+  const elapsed = Math.max(0, Math.round((now - new Date(running.startedAt).getTime()) / 60000));
+  return (
+    <button className="hidden h-11 items-center gap-2 rounded-full bg-accent-soft px-3 text-xs font-semibold text-accent-ink md:inline-flex" onClick={() => void onStop()}>
+      <Timer className="size-3.5" />
+      {minutesLabel(elapsed)} · {running.taskTitle || running.projectName || "Timer"} · stop
+    </button>
+  );
+}
+
+function ThemeButton() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  return (
+    <button
+      className="rounded-full p-2 hover:bg-surface-2"
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      onClick={() => {
+        const next = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", next);
+        localStorage.setItem("pin-theme", next ? "dark" : "light");
+        setDark(next);
+      }}
+    >
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
+function SearchDialog() {
+  const ui = useUi();
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const query = useQuery({
+    queryKey: ["search", q],
+    queryFn: () => searchWorkspace({ data: { q } }),
+    enabled: ui.dialog === "search" && q.trim().length >= 2,
+  });
+  const groups = useMemo(() => {
+    const data = query.data;
+    if (!data) return [];
+    return [
+      { label: "Projects", items: data.projects.map((item) => ({ ...item, to: `/projects/${item.id}` })) },
+      { label: "Tasks", items: data.tasks.map((item) => ({ ...item, to: `/tasks?task=${item.id}` })) },
+      { label: "Documents", items: data.documents.map((item) => ({ ...item, to: `/knowledge/${item.id}` })) },
+      { label: "Files", items: data.files.map((item) => ({ ...item, to: `/files/${item.id}` })) },
+      { label: "Messages", items: data.messages.map((item) => ({ ...item, to: `/chat/${item.id}` })) },
+    ].filter((group) => group.items.length);
+  }, [query.data]);
+
+  return (
+    <Modal open={ui.dialog === "search"} title="Search the workspace" onClose={ui.close}>
+      <Input autoFocus value={q} onChange={(event) => setQ(event.target.value)} placeholder="At least 2 characters" />
+      <div className="mt-4 space-y-3">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <p className="mb-1 text-xs font-medium text-muted">{group.label}</p>
+            {group.items.map((item) => (
+              <button
+                key={item.to + item.label}
+                className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm hover:bg-surface-2"
+                onClick={() => {
+                  ui.close();
+                  void router.navigate({ href: item.to });
+                }}
+              >
+                <span>{item.label}</span>
+                <span className="text-xs text-muted">{item.hint}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        {q.trim().length >= 2 && !query.isFetching && groups.length === 0 ? <p className="text-sm text-muted">Nothing matched.</p> : null}
+      </div>
+    </Modal>
+  );
+}
+
+function TaskDialog() {
+  const ui = useUi();
+  const client = useQueryClient();
+  const projects = useQuery({ queryKey: ["projects"], queryFn: () => loadProjects({ data: {} }), enabled: ui.dialog === "task" });
+  const members = useQuery({ queryKey: ["members"], queryFn: () => listMembers(), enabled: ui.dialog === "task" });
+  const [projectId, setProjectId] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState("todo");
+  const [priority, setPriority] = useState("medium");
+  const [assigneeId, setAssigneeId] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [kind, setKind] = useState("task");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (ui.dialog !== "task") return;
+    setProjectId(ui.taskProjectId || projects.data?.[0]?.id || "");
+  }, [ui.dialog, ui.taskProjectId, projects.data]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const created = await createTask({ data: { projectId, title, description, status, priority, assigneeId: assigneeId || undefined, dueDate: dueDate || undefined, kind } });
+      toast.success("Task created.");
+      setTitle("");
+      setDescription("");
+      ui.close();
+      await client.invalidateQueries();
+      return created;
+    } catch (error) {
+      toast.error(errText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={ui.dialog === "task"} title="New task" onClose={ui.close}>
+      <form className="space-y-3" onSubmit={submit}>
+        <Field label="Project">
+          <Select value={projectId} onChange={(event) => setProjectId(event.target.value)} required>
+            <option value="">Select a project</option>
+            {(projects.data ?? []).filter((project) => project.status !== "archived").map((project) => (
+              <option key={project.id} value={project.id}>{project.code} · {project.name}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Title"><Input value={title} onChange={(event) => setTitle(event.target.value)} required /></Field>
+        <Field label="Description"><Textarea value={description} onChange={(event) => setDescription(event.target.value)} /></Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Type">
+            <Select value={kind} onChange={(event) => setKind(event.target.value)}>
+              <option value="task">Task</option>
+              <option value="bug">Bug</option>
+            </Select>
+          </Field>
+          <Field label="Status">
+            <Select value={status} onChange={(event) => setStatus(event.target.value)}>
+              {TASK_STATUSES.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
+            </Select>
+          </Field>
+          <Field label="Priority">
+            <Select value={priority} onChange={(event) => setPriority(event.target.value)}>
+              {PRIORITIES.map((item) => <option key={item} value={item}>{item}</option>)}
+            </Select>
+          </Field>
+          <Field label="Assignee">
+            <Select value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
+              <option value="">Unassigned</option>
+              {(members.data ?? []).filter((member) => member.status === "active").map((member) => (
+                <option key={member.userId} value={member.userId}>{member.name}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Due date"><Input type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} /></Field>
+        </div>
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Create task"}</Button>
+      </form>
+    </Modal>
+  );
+}
+
+function ProjectDialog() {
+  const ui = useUi();
+  const client = useQueryClient();
+  const members = useQuery({ queryKey: ["members"], queryFn: () => listMembers(), enabled: ui.dialog === "project" });
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState("planning");
+  const [priority, setPriority] = useState("medium");
+  const [category, setCategory] = useState("Web");
+  const [technologies, setTechnologies] = useState("");
+  const [githubRepo, setGithubRepo] = useState("");
+  const [targetDate, setTargetDate] = useState("");
+  const [memberIds, setMemberIds] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await createProject({ data: { name, description, status, priority, category, technologies, githubRepo, targetDate: targetDate || undefined, memberIds } });
+      toast.success("Project created.");
+      setName("");
+      setDescription("");
+      ui.close();
+      await client.invalidateQueries();
+    } catch (error) {
+      toast.error(errText(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={ui.dialog === "project"} title="New project" onClose={ui.close}>
+      <form className="space-y-3" onSubmit={submit}>
+        <Field label="Name"><Input value={name} onChange={(event) => setName(event.target.value)} required /></Field>
+        <Field label="Description"><Textarea value={description} onChange={(event) => setDescription(event.target.value)} /></Field>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Status">
+            <Select value={status} onChange={(event) => setStatus(event.target.value)}>
+              {PROJECT_STATUSES.map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
+            </Select>
+          </Field>
+          <Field label="Priority">
+            <Select value={priority} onChange={(event) => setPriority(event.target.value)}>
+              {PRIORITIES.map((item) => <option key={item} value={item}>{item}</option>)}
+            </Select>
+          </Field>
+          <Field label="Category"><Input value={category} onChange={(event) => setCategory(event.target.value)} /></Field>
+          <Field label="Target date"><Input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} /></Field>
+        </div>
+        <Field label="Technologies"><Input value={technologies} onChange={(event) => setTechnologies(event.target.value)} placeholder="Next.js, Postgres" /></Field>
+        <Field label="GitHub repository"><Input value={githubRepo} onChange={(event) => setGithubRepo(event.target.value)} placeholder="owner/name" /></Field>
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium">Team</legend>
+          <div className="max-h-32 space-y-1 overflow-auto rounded-md border border-line p-2">
+            {(members.data ?? []).filter((member) => member.status === "active").map((member) => (
+              <label key={member.userId} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={memberIds.includes(member.userId)}
+                  onChange={(event) => setMemberIds((current) => event.target.checked ? [...current, member.userId] : current.filter((id) => id !== member.userId))}
+                />
+                {member.name} <span className="text-xs text-muted">{ROLE_LABEL[member.role] ?? member.role}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Create project"}</Button>
+      </form>
+    </Modal>
+  );
+}
+
+export function GateNote({ children }: { children: ReactNode }) {
+  return children;
+}

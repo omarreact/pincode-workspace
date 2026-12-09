@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pincode
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: pincode
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pincode -d pincode"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    # Not published to the office LAN. Only the app container can reach it.
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "80:8080"
+    environment:
+      DEPLOYMENT_MODE: lan
+      DATABASE_URL: postgres://pincode:${POSTGRES_PASSWORD}@db:5432/pincode
+      DATA_DIR: /data
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://192.168.1.8}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      AUTH_INSECURE_LAN: ${AUTH_INSECURE_LAN:-1}
+      LAN_ORIGINS: ${LAN_ORIGINS:-http://192.168.1.8,http://192.168.1.8:80}
+      VITE_AUTH_ENABLED: "true"
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-524288000}
+    volumes:
+      - ${PINCODE_DATA_DIR:-D:/PINCODE-IT-DATA}:/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,40 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "PINCODE IT Team Workspace",
+      "hasCanvas": false,
+      "bodyTextLen": 468,
+      "bodyTextHash": "dd264e0e5b6ac99f1958248ab4d3f97a497eb4c1a1071900981598686d81c79e",
+      "bodyTextPrefix": "PINCODE IT Coding Made Simple. Team Workspace. Technology that m",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "PINCODE IT Team Workspace",
+      "hasCanvas": false,
+      "bodyTextLen": 468,
+      "bodyTextHash": "dd264e0e5b6ac99f1958248ab4d3f97a497eb4c1a1071900981598686d81c79e",
+      "bodyTextPrefix": "PINCODE IT Coding Made Simple. Team Workspace. Technology that m",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": true,
+  "baselineReasons": [
+    "desktop: body text changed (0 -> 468 chars, hash mismatch)"
+  ]
+}

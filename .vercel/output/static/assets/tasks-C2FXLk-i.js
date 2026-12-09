@@ -1,0 +1,1 @@
+import{n as e}from"./createLucideIcon-Fui4pPKz.js";import{f as t}from"./index-BPgn4OF8.js";import{o as n}from"./work-Bo79gz3u.js";var r=e();function i(){let e=t.useSearch(),i=t.useNavigate();return(0,r.jsx)(n,{search:e,onSearch:e=>void i({search:e})})}export{i as component};
