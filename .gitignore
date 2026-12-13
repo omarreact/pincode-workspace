@@ -7,3 +7,8 @@ node_modules/
 # Local PGLite database (never commit)
 .data/
 .vercel/
+
+# Local QA output and preview runtime files
+screenshots/
+.grok/preview.log
+.grok/preview.pid
