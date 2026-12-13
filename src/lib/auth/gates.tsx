@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Navigate } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { GROK_PROVIDERS, authEnabled, signIn, signOut } from "./client";
 import { hasGateSessionMarker } from "./gate-session-marker";
 import { resolveSignInGateState } from "./sign-in-gate";
@@ -101,18 +101,20 @@ export function UserButton() {
   const label = user.displayName ?? user.primaryEmail ?? "Account";
   return (
     <div className="flex items-center gap-2">
-      {user.profileImageUrl ? (
-        <img
-          src={user.profileImageUrl}
-          alt=""
-          className="h-8 w-8 rounded-full object-cover"
-        />
-      ) : (
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink">
-          {label.charAt(0).toUpperCase()}
-        </span>
-      )}
-      <span className="hidden text-sm font-medium md:inline">{label}</span>
+      <Link to="/profile" title="Open your profile" aria-label="Open your profile" className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        {user.profileImageUrl ? (
+          <img
+            src={user.profileImageUrl}
+            alt=""
+            className="h-8 w-8 rounded-full object-cover"
+          />
+        ) : (
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink">
+            {label.charAt(0).toUpperCase()}
+          </span>
+        )}
+        <span className="hidden text-sm font-medium md:inline">{label}</span>
+      </Link>
       {authEnabled && !gateSession && (
         <button
           type="button"
