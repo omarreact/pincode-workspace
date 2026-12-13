@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { Preloader, PreloaderDone } from "@/components/preloader";
 import appCss from "../styles.css?url";
 
 const queryClient = new QueryClient({
@@ -43,7 +44,9 @@ function Root() {
         <HeadContent />
       </head>
       <body>
+        <Preloader />
         <PreviewHostBridge />
+        <PreloaderDone />
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <Outlet />

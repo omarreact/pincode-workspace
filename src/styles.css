@@ -229,3 +229,68 @@ a.rounded-full:not(.keep-round),
 .notepad-prose th { background: #f1f1f1; text-align: left; }
 .notepad-prose .selectedCell { background: #dbeafe; }
 .notepad-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #a3a3a3; float: left; height: 0; pointer-events: none; }
+
+/* ---- Preloader ---------------------------------------------------------- */
+#app-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  opacity: 1;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+  animation: pl-failsafe 0.01s linear 10s forwards;
+}
+#app-preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#app-preloader .pl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  animation: pl-rise 0.5s ease both;
+}
+#app-preloader .pl-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.75rem;
+  animation: pl-pulse 1.6s ease-in-out infinite;
+}
+#app-preloader .pl-name {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 1.125rem;
+}
+#app-preloader .pl-sub {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+#app-preloader .pl-bar {
+  margin-top: 1.25rem;
+  width: 9rem;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+#app-preloader .pl-bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  animation: pl-slide 1.2s ease-in-out infinite;
+}
+@keyframes pl-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes pl-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: 0.85; } }
+@keyframes pl-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pl-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #app-preloader, #app-preloader .pl-card, #app-preloader .pl-mark, #app-preloader .pl-bar span { animation: none; transition: none; }
+  #app-preloader .pl-bar span { width: 100%; }
+}
