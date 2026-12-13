@@ -1,0 +1,363 @@
+import QRCode from "qrcode";
+import { escapeHtml } from "@/lib/auth/mail.server";
+import { LOGO_PNG } from "./brand-logo.server";
+
+/**
+ * Print designs for the welcome package: staff ID card (CR80 with bleed and crop
+ * marks), A4 joining letter and the welcome email. Colours and layout follow the
+ * PINCODE IT brand package; the logo is the real mark.
+ */
+export const ROLE_LABEL: Record<string, string> = {
+  super_admin: "Super Admin",
+  admin: "Admin",
+  manager: "Manager",
+  member: "Team Member",
+  viewer: "Viewer",
+};
+
+type RGB = [number, number, number];
+const ACCENT: RGB = [15, 163, 107]; // #0FA36B
+const FOREST: RGB = [11, 61, 46]; // #0B3D2E
+const MINT: RGB = [232, 246, 239]; // #E8F6EF
+const INK: RGB = [16, 32, 26]; // #10201A
+const MUTED: RGB = [95, 111, 104]; // #5F6F68
+const G1: RGB = [0, 232, 148]; // #00E894
+const G2: RGB = [0, 213, 163]; // #00D5A3
+const G3: RGB = [0, 182, 185]; // #00B6B9
+
+export function siteUrl(): string {
+  return (process.env.BETTER_AUTH_URL?.trim() || "https://team.pincodeit.com").replace(/\/$/, "");
+}
+
+export type WelcomeData = {
+  userId: string;
+  name: string;
+  email: string;
+  role: string;
+  jobTitle: string;
+  department: string;
+  memberNo: number;
+  joinedAt: Date;
+  avatar: string | null;
+  company: string;
+};
+
+export function memberCode(no: number, joined: Date): string {
+  return `PIN-${String(joined.getUTCFullYear()).slice(2)}-${String(no).padStart(4, "0")}`;
+}
+
+function longDate(d: Date): string {
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+type Doc = import("jspdf").jsPDF;
+async function newDoc(opts: import("jspdf").jsPDFOptions): Promise<Doc> {
+  const { jsPDF } = await import("jspdf");
+  return new jsPDF(opts);
+}
+
+const lerp = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+function brand(t: number): RGB {
+  return t < 0.5 ? lerp(G1, G2, t * 2) : lerp(G2, G3, (t - 0.5) * 2);
+}
+/** Left-to-right brand gradient, drawn as thin slices. */
+function gradientBar(doc: Doc, x: number, y: number, w: number, h: number) {
+  const n = 60;
+  for (let i = 0; i < n; i++) {
+    doc.setFillColor(...brand(i / (n - 1)));
+    doc.rect(x + (w * i) / n, y, w / n + 0.05, h, "F");
+  }
+}
+const fill = (d: Doc, c: RGB) => d.setFillColor(c[0], c[1], c[2]);
+const text = (d: Doc, c: RGB) => d.setTextColor(c[0], c[1], c[2]);
+
+type Seg = { t: string; b?: boolean };
+/** Wrap and draw text made of plain and bold pieces. Returns the y after the last line. */
+function rich(doc: Doc, segs: Seg[], x: number, y: number, width: number, size: number, lh: number, color: RGB, boldColor: RGB): number {
+  doc.setFontSize(size);
+  type W = { w: string; b: boolean; glue: boolean };
+  const words: W[] = [];
+  let prevEndsSpace = true;
+  for (const s of segs) {
+    const parts = s.t.split(/\s+/).filter(Boolean);
+    parts.forEach((w, i) => words.push({ w, b: Boolean(s.b), glue: i === 0 && !prevEndsSpace && !/^\s/.test(s.t) }));
+    prevEndsSpace = /\s$/.test(s.t);
+  }
+  let cx = x;
+  let cy = y;
+  for (const word of words) {
+    doc.setFont("helvetica", word.b ? "bold" : "normal");
+    const ww = doc.getTextWidth(word.w);
+    const space = doc.getTextWidth(" ");
+    if (word.glue) cx -= space;
+    if (cx > x && cx + ww > x + width) { cx = x; cy += lh; }
+    text(doc, word.b ? boldColor : color);
+    doc.text(word.w, cx, cy);
+    cx += ww + space;
+  }
+  return cy + lh;
+}
+
+export async function buildJoiningLetter(data: WelcomeData): Promise<Uint8Array> {
+  const doc = await newDoc({ unit: "mm", format: "a4" });
+  const code = memberCode(data.memberNo, data.joinedAt);
+  const position = data.jobTitle || ROLE_LABEL[data.role] || "Team Member";
+  const L = 18, R = 192, W = R - L;
+
+  // Letterhead
+  doc.addImage(LOGO_PNG, "PNG", L, 16, 12, 12);
+  doc.setFont("helvetica", "bold").setFontSize(16); text(doc, INK);
+  doc.text("PINCODE IT", L + 15, 24.2);
+  doc.setFont("helvetica", "normal").setFontSize(8.5); text(doc, MUTED);
+  doc.text("Ref:", R - doc.getTextWidth(code) - 1 - doc.getTextWidth("Ref:") - 1.2, 21.2);
+  doc.setFont("helvetica", "bold"); text(doc, INK); doc.text(code, R, 21.2, { align: "right" });
+  doc.setFont("helvetica", "normal"); text(doc, MUTED);
+  const dt = longDate(data.joinedAt);
+  doc.text("Date:", R - doc.getTextWidth(dt) - 1 - doc.getTextWidth("Date:") - 1.2, 26);
+  doc.setFont("helvetica", "bold"); text(doc, INK); doc.text(dt, R, 26, { align: "right" });
+  gradientBar(doc, L, 32, W, 0.7);
+
+  // Heading
+  doc.setFont("helvetica", "bold").setFontSize(7.5); text(doc, ACCENT);
+  doc.text("WELCOME / JOINING LETTER", L, 43, { charSpace: 0.35 });
+  doc.setFontSize(22); text(doc, INK);
+  doc.text("Welcome", L, 53);
+  const wx = L + doc.getTextWidth("Welcome ");
+  text(doc, ACCENT); doc.text("aboard,", wx, 53);
+  text(doc, INK);
+  const nameLines = (doc.splitTextToSize(`${data.name}.`, W) as string[]).slice(0, 2);
+  nameLines.forEach((l, i) => doc.text(l, L, 62 + i * 9));
+  let y = 62 + (nameLines.length - 1) * 9 + 9;
+
+  // Body
+  y = rich(doc, [
+    { t: "On behalf of " }, { t: "PINCODE IT", b: true },
+    { t: ", we are delighted to officially welcome you as " }, { t: position, b: true },
+    { t: " within the " }, { t: data.department, b: true },
+    { t: " department. We are proud to have you join our team in Dhaka, Bangladesh, as we continue to build technology that moves business forward." },
+  ], L, y, W, 9.5, 4.9, MUTED, INK) + 2;
+  y = rich(doc, [
+    { t: "At PINCODE IT, we are committed to making complex challenges manageable and rewarding. We believe your experience and insight will contribute significantly to our workspace mission. Below are your official membership details:" },
+  ], L, y, W, 9.5, 4.9, MUTED, INK) + 3;
+
+  // Details panel
+  const ph = 43;
+  fill(doc, MINT); doc.roundedRect(L, y, W, ph, 5, 5, "F");
+  const items: [string, string][] = [
+    ["POSITION", position], ["DEPARTMENT", data.department],
+    ["WORKSPACE ROLE", ROLE_LABEL[data.role] ?? data.role], ["MEMBER ID", code],
+    ["JOINED DATE", longDate(data.joinedAt)], ["SIGN-IN EMAIL", data.email],
+  ];
+  items.forEach(([label, value], i) => {
+    const cx = L + 7 + (i % 2) * (W / 2);
+    const cy = y + 10 + Math.floor(i / 2) * 12.5;
+    doc.setFont("helvetica", "bold").setFontSize(7); text(doc, ACCENT);
+    doc.text(label, cx, cy, { charSpace: 0.2 });
+    doc.setFont("helvetica", "bold").setFontSize(9); text(doc, INK);
+    doc.text((doc.splitTextToSize(value, W / 2 - 10) as string[])[0] ?? "", cx, cy + 4.6);
+  });
+  y += ph + 7;
+
+  // First steps
+  doc.setFont("helvetica", "bold").setFontSize(8); text(doc, ACCENT);
+  doc.text("FIRST STEPS", L, y, { charSpace: 0.3 });
+  y += 3.5;
+  const steps = ["Complete your profile", "Turn on two-factor sign-in", "Read the Help page", "Say hello in the General channel"];
+  const cw = (W - 3) / 2;
+  steps.forEach((s, i) => {
+    const cx = L + (i % 2) * (cw + 3);
+    const cy = y + Math.floor(i / 2) * 15;
+    doc.setDrawColor(...MINT).setLineWidth(0.3); fill(doc, [255, 255, 255]);
+    doc.roundedRect(cx, cy, cw, 12, 4, 4, "FD");
+    fill(doc, MINT); doc.circle(cx + 7, cy + 6, 3.2, "F");
+    doc.setFont("helvetica", "bold").setFontSize(9); text(doc, ACCENT);
+    doc.text(String(i + 1), cx + 7, cy + 7.2, { align: "center" });
+    doc.setFontSize(8.5); text(doc, INK);
+    doc.text(s, cx + 13, cy + 7);
+  });
+  y += 30 + 3;
+
+  // Security callout
+  fill(doc, MINT); doc.roundedRect(L, y, W, 10, 3, 3, "F");
+  fill(doc, ACCENT); doc.rect(L, y, 1.2, 10, "F");
+  doc.setFont("helvetica", "bold").setFontSize(8.5); text(doc, ACCENT);
+  doc.text("Security:", L + 5, y + 6.1);
+  doc.setFont("helvetica", "normal"); text(doc, INK);
+  doc.text("Never share passwords or verification codes with anyone.", L + 5 + doc.getTextWidth("Security: ") + 1, y + 6.1);
+
+  // Sign-off and stamp
+  const sy = 246;
+  doc.setDrawColor(...MINT).setLineWidth(0.4).line(L, sy, L + 48, sy);
+  doc.setFont("helvetica", "bold").setFontSize(9.5); text(doc, INK);
+  doc.text("PINCODE IT Management", L, sy + 5);
+  doc.setFont("helvetica", "normal").setFontSize(8); text(doc, MUTED);
+  doc.text("PINCODE IT Team Workspace", L, sy + 9.5);
+  const sx = R - 13.5, scy = sy - 4;
+  doc.setDrawColor(...ACCENT).setLineWidth(0.4).setLineDashPattern([1.2, 1], 0);
+  doc.circle(sx, scy, 13.5, "S");
+  doc.setLineDashPattern([], 0);
+  doc.setFont("helvetica", "bold").setFontSize(5.5); text(doc, ACCENT);
+  doc.text("OFFICIAL STAMP", sx, scy - 4.5, { align: "center" });
+  doc.setFontSize(8); text(doc, FOREST); doc.text("PINCODE IT", sx, scy + 0.8, { align: "center" });
+  doc.setFontSize(4.6); text(doc, ACCENT); doc.text("DHAKA, BANGLADESH", sx, scy + 5, { align: "center" });
+
+  // Footer
+  doc.setDrawColor(...MINT).setLineWidth(0.3).line(L, 276, R, 276);
+  doc.setFont("helvetica", "normal").setFontSize(7.5); text(doc, MUTED);
+  doc.text("Technology that moves business forward.", L, 281.5);
+  doc.setFont("helvetica", "bold"); text(doc, ACCENT);
+  doc.textWithLink("www.pincodeit.com", 105, 281.5, { align: "center", url: "https://www.pincodeit.com" });
+  doc.setFont("helvetica", "normal"); text(doc, MUTED);
+  doc.text("© 2026 PINCODE IT. All rights reserved.", R, 281.5, { align: "right" });
+  return new Uint8Array(doc.output("arraybuffer"));
+}
+
+function cropMarks(doc: Doc, pw: number, ph: number) {
+  doc.setDrawColor(...MUTED).setLineWidth(0.1);
+  const m = 3, len = 2;
+  for (const [x, y] of [[m, m], [pw - m, m], [m, ph - m], [pw - m, ph - m]] as const) {
+    const sx = x < pw / 2 ? -1 : 1, sy = y < ph / 2 ? -1 : 1;
+    doc.line(x + sx * 0.6, y, x + sx * (0.6 + len), y);
+    doc.line(x, y + sy * 0.6, x, y + sy * (0.6 + len));
+  }
+}
+
+export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
+  // CR80 85.6 x 54 mm card on a page with 3 mm bleed on every side.
+  const PW = 91.6, PH = 60, X = 3, Y = 3, W = 85.6, H = 54;
+  const doc = await newDoc({ unit: "mm", format: [PW, PH], orientation: "landscape" });
+  const code = memberCode(data.memberNo, data.joinedAt);
+  const position = data.jobTitle || ROLE_LABEL[data.role] || "Team Member";
+  const roleLabel = (ROLE_LABEL[data.role] ?? data.role).toUpperCase();
+
+  // ---- front
+  fill(doc, [255, 255, 255]); doc.rect(0, 0, PW, PH, "F");
+  fill(doc, FOREST); doc.rect(0, 0, PW, Y + 12.5, "F");
+  doc.addImage(LOGO_PNG, "PNG", X + 4, Y + 3.2, 6, 6);
+  doc.setFont("helvetica", "bold").setFontSize(9); text(doc, [255, 255, 255]);
+  doc.text("PINCODE IT", X + 11.5, Y + 7.4);
+  doc.setDrawColor(90, 130, 115).setLineWidth(0.15).line(X + W - 33, Y + 4.4, X + W - 33, Y + 8.4);
+  doc.setFontSize(4.4); text(doc, MINT);
+  doc.text("STAFF IDENTITY CARD", X + W - 31, Y + 6.9, { charSpace: 0.25 });
+  // footer band, full bleed
+  const fy = Y + H - 5.5;
+  gradientBar(doc, 0, fy, PW, PH - fy);
+  doc.setFont("helvetica", "bold").setFontSize(5); text(doc, FOREST);
+  doc.text(roleLabel, X + W / 2, fy + 3.5, { align: "center", charSpace: 0.8 });
+
+  // photo
+  const px = X + 4, py = Y + 16, pw = 20, ph = 25;
+  fill(doc, brand(0.5)); doc.roundedRect(px - 0.4, py - 0.4, pw + 0.8, ph + 0.8, 3.2, 3.2, "F");
+  fill(doc, MINT); doc.roundedRect(px, py, pw, ph, 2.9, 2.9, "F");
+  let drewPhoto = false;
+  if (data.avatar) {
+    try {
+      const props = doc.getImageProperties(data.avatar);
+      const scale = Math.max(pw / props.width, ph / props.height);
+      const dw = props.width * scale, dh = props.height * scale;
+      doc.saveGraphicsState();
+      doc.roundedRect(px, py, pw, ph, 2.9, 2.9, null);
+      doc.clip();
+      doc.discardPath();
+      doc.addImage(data.avatar, props.fileType, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+      doc.restoreGraphicsState();
+      drewPhoto = true;
+    } catch { /* fall back to the initial tile */ }
+  }
+  if (!drewPhoto) {
+    doc.setFont("helvetica", "bold").setFontSize(26); text(doc, ACCENT);
+    doc.text((data.name.trim().charAt(0) || "?").toUpperCase(), px + pw / 2, py + ph / 2 + 3.2, { align: "center" });
+  }
+  const tx = px + pw + 4.5;
+  doc.setFont("helvetica", "bold").setFontSize(10); text(doc, INK);
+  const nl = (doc.splitTextToSize(data.name, X + W - tx - 3) as string[]).slice(0, 2);
+  nl.forEach((l, i) => doc.text(l, tx, py + 4.5 + i * 4.2));
+  let ty = py + 4.5 + (nl.length - 1) * 4.2 + 4.4;
+  doc.setFontSize(6.4); text(doc, ACCENT);
+  doc.text((doc.splitTextToSize(position, X + W - tx - 3) as string[])[0] ?? "", tx, ty);
+  ty += 4.6;
+  const rows: [string, string][] = [["DEPARTMENT", data.department], ["MEMBER ID", code], ["JOINED", longDate(data.joinedAt)]];
+  rows.forEach(([k, v], i) => {
+    doc.setFont("helvetica", "bold").setFontSize(4.2); text(doc, MUTED);
+    doc.text(k, tx, ty + i * 3.4, { charSpace: 0.2 });
+    doc.setFontSize(4.8); text(doc, INK);
+    doc.text(((doc.splitTextToSize(v, 30) as string[])[0]) ?? "", tx + 14, ty + i * 3.4);
+  });
+  cropMarks(doc, PW, PH);
+
+  // ---- back
+  doc.addPage([PW, PH], "landscape");
+  fill(doc, [255, 255, 255]); doc.rect(0, 0, PW, PH, "F");
+  doc.saveGraphicsState();
+  doc.setGState(new (doc as unknown as { GState: new (o: { opacity: number }) => unknown }).GState({ opacity: 0.07 }) as never);
+  doc.addImage(LOGO_PNG, "PNG", X + W - 36, Y + 14, 44, 44);
+  doc.restoreGraphicsState();
+  gradientBar(doc, 0, Y + H - 5.5, PW, PH - (Y + H - 5.5));
+  doc.setFont("helvetica", "bold").setFontSize(5); text(doc, FOREST);
+  doc.text(`MEMBER ID: ${code}`, X + W / 2, Y + H - 2, { align: "center", charSpace: 0.8 });
+
+  const qr = await QRCode.toDataURL(`${siteUrl()}/team/${data.userId}`, { margin: 0, width: 300 });
+  doc.setDrawColor(...MINT).setLineWidth(0.3); fill(doc, [255, 255, 255]);
+  doc.roundedRect(X + 5, Y + 12, 25, 25, 3.2, 3.2, "FD");
+  doc.addImage(qr, "PNG", X + 7, Y + 14, 21, 21);
+  const bx = X + 35;
+  doc.addImage(LOGO_PNG, "PNG", bx, Y + 11, 4.6, 4.6);
+  doc.setFont("helvetica", "bold").setFontSize(6.5); text(doc, INK);
+  doc.text("PINCODE IT", bx + 6, Y + 14.4);
+  doc.setFontSize(9); doc.text((doc.splitTextToSize(data.name, 44) as string[])[0] ?? "", bx, Y + 21.5);
+  doc.setFont("helvetica", "normal").setFontSize(5.6); text(doc, ACCENT);
+  doc.text(data.email.slice(0, 42), bx, Y + 25.4);
+  doc.setDrawColor(...MINT).line(bx, Y + 28, bx + 44, Y + 28);
+  doc.setFontSize(4.6); text(doc, MUTED);
+  doc.text("If found, please return to:", bx, Y + 31);
+  doc.setFont("helvetica", "bold"); text(doc, INK); doc.text("PINCODE IT", bx, Y + 33.8);
+  doc.setFont("helvetica", "normal"); text(doc, MUTED);
+  doc.text("admin@pincodeit.com  •  Dhaka, Bangladesh", bx, Y + 36.6);
+  cropMarks(doc, PW, PH);
+  return new Uint8Array(doc.output("arraybuffer"));
+}
+
+export function welcomeEmail(data: WelcomeData): { subject: string; html: string; text: string } {
+  const n = escapeHtml(data.name);
+  const pos = escapeHtml(data.jobTitle || ROLE_LABEL[data.role] || "Team Member");
+  const dep = escapeHtml(data.department);
+  const url = escapeHtml(`${siteUrl()}/dashboard`);
+  const logo = escapeHtml(`${siteUrl()}/brand/pincode-mark.png`);
+  const font = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const html = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="color-scheme" content="light"><title>Welcome to PINCODE IT</title>
+<style type="text/css">body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}img{-ms-interpolation-mode:bicubic;border:0;height:auto;line-height:100%;outline:none;text-decoration:none}table{border-collapse:collapse!important}body{height:100%!important;margin:0!important;padding:0!important;width:100%!important;background-color:#F4F8F6}@media screen and (max-width:600px){.container{width:100%!important}.content-padding{padding:32px 20px!important}}</style></head>
+<body style="margin:0;padding:0;background-color:#F4F8F6;font-family:-apple-system,BlinkMacSystemFont,${font};">
+<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:30px 10px;background-color:#F4F8F6;">
+<table border="0" cellpadding="0" cellspacing="0" width="600" class="container" style="background-color:#FFFFFF;border:1px solid #E8F6EF;border-radius:24px;overflow:hidden;">
+<tr><td align="center" bgcolor="#0B3D2E" style="background-color:#0B3D2E;padding:36px 40px;text-align:center;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="center" style="padding-bottom:12px;"><img src="${logo}" alt="PINCODE IT" width="44" height="44" style="display:block;" /></td></tr>
+<tr><td align="center" style="font-family:${font};font-size:16px;font-weight:800;color:#FFFFFF;letter-spacing:-0.2px;padding-bottom:14px;">PINCODE IT</td></tr>
+<tr><td align="center" style="font-family:${font};font-size:10px;font-weight:700;color:#00E894;letter-spacing:1.5px;text-transform:uppercase;padding-bottom:8px;">SURPRISE, YOU'RE IN</td></tr>
+<tr><td align="center" style="font-family:${font};font-size:24px;font-weight:800;color:#FFFFFF;line-height:1.25;letter-spacing:-0.5px;">Welcome to the team, ${n}.</td></tr>
+</table></td></tr>
+<tr><td class="content-padding" style="padding:36px 40px 32px 40px;text-align:left;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td style="font-family:${font};font-size:15px;color:#10201A;line-height:1.6;padding-bottom:16px;">We are thrilled to welcome you as <strong>${pos}</strong> in our <strong>${dep}</strong> team at PINCODE IT.</td></tr>
+<tr><td style="font-family:${font};font-size:15px;color:#5F6F68;line-height:1.6;padding-bottom:24px;">Our workspace is built for what comes next, helping us code with simplicity and move business forward. Your official joining letter and staff ID card are attached to this message.</td></tr>
+<tr><td align="center" style="padding-bottom:12px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#0FA36B" style="border-radius:50px;"><a href="${url}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.2px;">Open your workspace &rarr;</a></td></tr></table></td></tr>
+</table></td></tr>
+<tr><td style="background-color:#E8F6EF;padding:24px 40px;text-align:center;border-top:1px solid #D8ECE2;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><td align="center" style="font-family:${font};font-size:11px;font-weight:600;color:#0FA36B;text-transform:uppercase;letter-spacing:0.8px;padding-bottom:4px;">Technology that moves business forward.</td></tr>
+<tr><td align="center" style="font-family:${font};font-size:11px;color:#5F6F68;padding-bottom:4px;">admin@pincodeit.com &bull; Dhaka, Bangladesh</td></tr>
+<tr><td align="center" style="font-family:${font};font-size:10px;color:#0B3D2E;font-weight:600;letter-spacing:0.3px;">Built for what comes next.</td></tr>
+</table></td></tr></table></td></tr></table></body></html>`;
+  const plain = `Dear ${data.name},
+
+We are thrilled to officially welcome you as ${data.jobTitle || ROLE_LABEL[data.role] || "Team Member"} in our ${data.department} team at PINCODE IT.
+
+Our workspace is built for what comes next, helping us code with simplicity and move business forward. Your official joining letter and staff ID card are attached to this message.
+
+Open your workspace:
+${siteUrl()}/dashboard
+
+Technology that moves business forward.
+PINCODE IT • Dhaka, Bangladesh
+admin@pincodeit.com • www.pincodeit.com
+Built for what comes next.`;
+  return { subject: "Welcome aboard! Your joining letter and staff ID are attached", html, text: plain };
+}
