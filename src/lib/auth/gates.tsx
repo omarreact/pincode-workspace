@@ -87,7 +87,7 @@ export function SignInButtons() {
  * gate-materialized — behind the gate the next request signs the viewer
  * straight back in, so a sign-out control there is a broken loop.
  */
-export function UserButton() {
+export function UserButton({ avatarUrl }: { avatarUrl?: string | null } = {}) {
   const user = useCurrentUser();
   // Sign-out can take a moment (and can fail when deployed), so the control
   // shows it is working and cannot be fired twice.
@@ -102,9 +102,9 @@ export function UserButton() {
   return (
     <div className="flex items-center gap-2">
       <Link to="/profile" title="Open your profile" aria-label="Open your profile" className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        {user.profileImageUrl ? (
+        {avatarUrl || user.profileImageUrl ? (
           <img
-            src={user.profileImageUrl}
+            src={avatarUrl || user.profileImageUrl || undefined}
             alt=""
             className="h-8 w-8 rounded-full object-cover"
           />

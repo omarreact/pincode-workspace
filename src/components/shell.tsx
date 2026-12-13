@@ -207,7 +207,7 @@ export function WorkspaceFrame() {
           <p className="mt-2 text-sm text-muted">
             {data.member.name}, your account is {data.member.status}. An administrator needs to activate it before you can see projects.
           </p>
-          <div className="mt-4 flex justify-center"><UserButton /></div>
+          <div className="mt-4 flex justify-center"><UserButton avatarUrl={avatar.data} /></div>
         </div>
       </main>
     );
@@ -281,7 +281,7 @@ export function WorkspaceFrame() {
             <Bell className="size-4" />
             {data.unread > 0 ? <span className="absolute top-1 right-1 size-2 rounded-full bg-accent" /> : null}
           </Link>
-          <UserButton />
+          <UserButton avatarUrl={avatar.data} />
         </header>
         <main className="mx-auto w-full max-w-7xl px-3 py-5 md:px-6">
           <Outlet />
