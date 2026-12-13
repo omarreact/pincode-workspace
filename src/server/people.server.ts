@@ -364,8 +364,11 @@ export async function dashboard(userId: string, input: { projectId?: string; mem
   // Recent files the actor can see: owned, granted, or on a visible project.
   const fileParams: string[] = [member.userId];
   let fileWhere = `(f.owner_id = $1 or exists (select 1 from file_grants g where g.file_id = f.id and g.user_id = $1)`;
-  if (isAdmin(member.role)) fileWhere = `(true`;
-  else if ((await visibleProjectIds(sql, member)) !== "all") {
+  if (isAdmin(member.role)) {
+    // Admins see every file; the clause takes no parameters, so none may be bound.
+    fileWhere = `(true`;
+    fileParams.length = 0;
+  } else if ((await visibleProjectIds(sql, member)) !== "all") {
     const ids = (await visibleProjectIds(sql, member)) as string[];
     if (ids.length) {
       const filter = inList(ids, "f.project_id", 2);
