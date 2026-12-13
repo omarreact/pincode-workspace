@@ -33,6 +33,21 @@ const SECTIONS: Section[] = [
     ),
   },
   {
+    id: "profile",
+    title: "Your profile",
+    body: (
+      <>
+        <P>Click your name at the bottom of the sidebar to open <B>My profile</B>. Only you can see and change it.</P>
+        <UL>
+          <li><B>Overview</B>: your open, completed and overdue tasks, hours logged this month, and recent activity.</li>
+          <li><B>Details</B>: name, job title, department, phone, location, time zone and a short bio. Use the camera button on your picture to upload a new photo.</li>
+          <li><B>Notifications</B>: switch task, mention and file alerts on or off. Changes save instantly.</li>
+          <li><B>Security</B>: change your password, see how you sign in, and sign out devices you no longer use.</li>
+        </UL>
+      </>
+    ),
+  },
+  {
     id: "navigate",
     title: "Finding your way around",
     body: (

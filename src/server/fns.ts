@@ -421,3 +421,16 @@ export const nearbySend = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ to: string; kind: string; payload: string }>)
   .handler(async ({ context, data }) => (await import("./nearby.server")).nearbySend(context.userId, data));
+
+export const getMyProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./profile.server")).getMyProfile(context.userId));
+
+export const updateMyProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<import("./profile.server").ProfileInput>)
+  .handler(async ({ context, data }) => (await import("./profile.server")).updateMyProfile(context.userId, data));
+
+export const getMyAvatar = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./profile.server")).getMyAvatar(context.userId));

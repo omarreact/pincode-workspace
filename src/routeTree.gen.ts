@@ -23,6 +23,7 @@ import { Route as WsHelpRouteImport } from './routes/_ws/help'
 import { Route as WsMilestonesRouteImport } from './routes/_ws/milestones'
 import { Route as WsNearbyRouteImport } from './routes/_ws/nearby'
 import { Route as WsNotificationsRouteImport } from './routes/_ws/notifications'
+import { Route as WsProfileRouteImport } from './routes/_ws/profile'
 import { Route as WsReportsRouteImport } from './routes/_ws/reports'
 import { Route as WsRoadmapRouteImport } from './routes/_ws/roadmap'
 import { Route as WsTasksRouteImport } from './routes/_ws/tasks'
@@ -122,6 +123,11 @@ const WsNearbyRoute = WsNearbyRouteImport.update({
 const WsNotificationsRoute = WsNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsProfileRoute = WsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => WsRoute,
 } as any)
 const WsReportsRoute = WsReportsRouteImport.update({
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notifications': typeof WsNotificationsRoute
+  '/profile': typeof WsProfileRoute
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
   '/tasks': typeof WsTasksRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notifications': typeof WsNotificationsRoute
+  '/profile': typeof WsProfileRoute
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
   '/tasks': typeof WsTasksRoute
@@ -388,6 +396,7 @@ export interface FileRoutesById {
   '/_ws/milestones': typeof WsMilestonesRoute
   '/_ws/nearby': typeof WsNearbyRoute
   '/_ws/notifications': typeof WsNotificationsRoute
+  '/_ws/profile': typeof WsProfileRoute
   '/_ws/reports': typeof WsReportsRoute
   '/_ws/roadmap': typeof WsRoadmapRoute
   '/_ws/tasks': typeof WsTasksRoute
@@ -436,6 +445,7 @@ export interface FileRouteTypes {
     | '/milestones'
     | '/nearby'
     | '/notifications'
+    | '/profile'
     | '/reports'
     | '/roadmap'
     | '/tasks'
@@ -482,6 +492,7 @@ export interface FileRouteTypes {
     | '/milestones'
     | '/nearby'
     | '/notifications'
+    | '/profile'
     | '/reports'
     | '/roadmap'
     | '/tasks'
@@ -529,6 +540,7 @@ export interface FileRouteTypes {
     | '/_ws/milestones'
     | '/_ws/nearby'
     | '/_ws/notifications'
+    | '/_ws/profile'
     | '/_ws/reports'
     | '/_ws/roadmap'
     | '/_ws/tasks'
@@ -676,6 +688,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof WsNotificationsRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/profile': {
+      id: '/_ws/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof WsProfileRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/reports': {
@@ -908,6 +927,7 @@ interface WsRouteChildren {
   WsMilestonesRoute: typeof WsMilestonesRoute
   WsNearbyRoute: typeof WsNearbyRoute
   WsNotificationsRoute: typeof WsNotificationsRoute
+  WsProfileRoute: typeof WsProfileRoute
   WsReportsRoute: typeof WsReportsRoute
   WsRoadmapRoute: typeof WsRoadmapRoute
   WsTasksRoute: typeof WsTasksRoute
@@ -943,6 +963,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsMilestonesRoute: WsMilestonesRoute,
   WsNearbyRoute: WsNearbyRoute,
   WsNotificationsRoute: WsNotificationsRoute,
+  WsProfileRoute: WsProfileRoute,
   WsReportsRoute: WsReportsRoute,
   WsRoadmapRoute: WsRoadmapRoute,
   WsTasksRoute: WsTasksRoute,

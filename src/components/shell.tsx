@@ -38,11 +38,12 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
 import { useUi } from "@/lib/workspace/ui-store";
 import { errText, minutesLabel, PRIORITIES, PROJECT_STATUSES, ROLE_LABEL, TASK_STATUSES } from "@/lib/workspace/format";
-import { boot, createProject, createTask, listMembers, loadProjects, searchWorkspace, stopTimer } from "@/server/fns";
+import { boot, createProject, getMyAvatar, createTask, listMembers, loadProjects, searchWorkspace, stopTimer } from "@/server/fns";
 import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
 import { BrandLockup } from "./brand";
 
@@ -161,6 +162,7 @@ function hrefOf(path: string, search?: Record<string, string>) {
 export function WorkspaceFrame() {
   const queryClient = useQueryClient();
   const session = useQuery({ queryKey: ["boot"], queryFn: () => boot(), refetchInterval: 20000 });
+  const avatar = useQuery({ queryKey: ["avatar"], queryFn: () => getMyAvatar(), staleTime: 5 * 60_000 });
   const ui = useUi();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
@@ -254,10 +256,16 @@ export function WorkspaceFrame() {
             );
           })}
         </nav>
-        <div className="border-t border-line px-4 py-3">
-          <p className="truncate text-sm font-semibold">{data.member.name}</p>
-          <p className="truncate text-xs text-muted">{ROLE_LABEL[data.member.role] ?? data.member.role}</p>
-        </div>
+        <Link to="/profile" onClick={() => ui.setNavOpen(false)} className="flex items-center gap-3 border-t border-line px-4 py-3 transition-colors hover:bg-surface-2" aria-label="Open my profile">
+          <Avatar className="size-9">
+            {avatar.data ? <AvatarImage src={avatar.data} alt="" /> : null}
+            <AvatarFallback className="text-sm">{data.member.name.trim().charAt(0).toUpperCase() || "?"}</AvatarFallback>
+          </Avatar>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">{data.member.name}</span>
+            <span className="block truncate text-xs text-muted">{ROLE_LABEL[data.member.role] ?? data.member.role}</span>
+          </span>
+        </Link>
       </aside>
       <div className={ui.navCollapsed ? "md:pl-0" : "md:pl-64"}>
         <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
