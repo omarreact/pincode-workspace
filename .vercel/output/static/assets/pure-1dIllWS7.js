@@ -1,1 +1,0 @@
-function e(e){return e===`super_admin`||e===`admin`}function t(e){return e!==`viewer`}function n(t){return e(t)||t===`project_manager`}export{t as n,e as r,n as t};

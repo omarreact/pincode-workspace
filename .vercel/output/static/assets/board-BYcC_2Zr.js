@@ -1,1 +1,0 @@
-import{n as e}from"./createLucideIcon-DF4VPu8k.js";import{h as t}from"./index-Dn8E21wM.js";import{t as n}from"./work-DKKRjHlu.js";var r=e();function i(){let e=t.useSearch(),i=t.useNavigate();return(0,r.jsx)(n,{projectId:e.project,onProject:e=>void i({search:{project:e}})})}export{i as component};

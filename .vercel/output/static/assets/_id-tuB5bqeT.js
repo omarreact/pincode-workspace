@@ -1,1 +1,0 @@
-import{n as e}from"./createLucideIcon-DF4VPu8k.js";import{u as t}from"./index-Dn8E21wM.js";import{n}from"./chat-DTL7UGNd.js";var r=e();function i(){let{id:e}=t.useParams();return(0,r.jsx)(n,{id:e})}export{i as component};

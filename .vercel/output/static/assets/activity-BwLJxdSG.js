@@ -1,1 +1,0 @@
-import{t as e}from"./people-NENGY11l.js";var t=e;export{t as component};

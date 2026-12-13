@@ -1,1 +1,0 @@
-import{n as e}from"./createLucideIcon-DF4VPu8k.js";import{i as t}from"./people-NENGY11l.js";var n=e(),r=()=>(0,n.jsx)(t,{});export{r as component};
