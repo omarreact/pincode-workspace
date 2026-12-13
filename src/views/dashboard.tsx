@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { Check, Circle, SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { hrefOf, NAV } from "@/components/shell";
@@ -38,13 +40,23 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
   const memberId = mine ? me.data?.member?.userId : search.member;
   const dash = data.data;
   const visibleProjects = dash?.projects ?? [];
+  const activeFilters = [search.project, mine ? undefined : search.member, search.status, search.from, search.to].filter(Boolean).length;
+  const [showFilters, setShowFilters] = useState(false);
+  useEffect(() => { if (activeFilters > 0) setShowFilters(true); }, [activeFilters]);
 
   return (
     <Page
       title={mine ? "My dashboard" : "Overview"}
       lede={mine ? "Work assigned to you, from the live project records." : "Counts and lists come from the workspace database. Empty means nothing has been recorded yet."}
     >
-      <Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
+          <SlidersHorizontal className="size-4" /> Filters{activeFilters ? ` (${activeFilters})` : ""}
+        </Button>
+        {activeFilters ? <Button variant="outline" onClick={() => onSearch({ scope: search.scope })}>Clear filters</Button> : null}
+        <Link to="/projects" search={{ status: undefined, view: undefined }} className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm font-medium hover:bg-surface-2">New project</Link>
+      </div>
+      {showFilters ? <Card>
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
           <Filter label="Project" value={search.project ?? ""} onChange={(project) => onSearch({ ...search, project: project || undefined })}>
             <option value="">All projects</option>
@@ -67,8 +79,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             <input className="mt-1 h-11 w-full rounded-lg border border-line bg-surface px-2 text-sm text-ink" type="date" value={search.to ?? ""} onChange={(event) => onSearch({ ...search, to: event.target.value || undefined })} />
           </label>
         </div>
-      </Card>
-      <Launchpad admin={Boolean(me.data?.member && isAdmin(me.data.member.role))} />
+      </Card> : null}
       {data.isPending && !dash ? (
         <div className="rounded-lg border border-line bg-surface px-4 py-8 text-sm text-muted">Loading overview…</div>
       ) : data.isError ? (
@@ -85,12 +96,18 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
         </Card>
       ) : dash ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} />
             <Stat label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} />
             <Stat label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} warn={dash.stats.overdue > 0} />
             <Stat label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
           </div>
+          {!mine ? <GetStarted steps={[
+            { label: "Create your first project", done: dash.stats.totalProjects > 0, to: "/projects" },
+            { label: "Add a task", done: dash.stats.totalTasks > 0, to: "/tasks" },
+            { label: "Invite a teammate", done: (members.data ?? []).length > 1, to: "/admin/users" },
+            { label: "Connect GitHub", done: dash.github.length > 0, to: "/github" },
+          ]} /> : null}
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
               <h2 className="mb-3 text-sm font-semibold">Tasks by status</h2>
@@ -123,50 +140,59 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             </Card>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <TaskList title="My assigned tasks" rows={mine ? dash.upcoming.filter((task) => task.assigneeId === me.data?.member?.userId).concat(dash.mine).filter((task, index, list) => list.findIndex((item) => item.id === task.id) === index).slice(0, 8) : dash.mine} />
-            <TaskList title="Upcoming deadlines" rows={dash.upcoming} />
-            <TaskList title="Overdue" rows={dash.overdue} overdue />
-            <PeopleOverview rows={dash.workload} members={members.data ?? []} />
-            <Card>
-              <h2 className="mb-3 text-sm font-semibold">Team workload</h2>
-              {dash.workload.length ? dash.workload.map((row) => (
-                <div key={row.userId} className="mb-2">
-                  <div className="mb-1 flex justify-between text-sm"><span>{row.name}</span><span className="text-muted">{row.open} open</span></div>
-                  <div className="h-1.5 rounded-full bg-surface-2"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${Math.min(100, row.open * 12)}%` }} /></div>
-                </div>
-              )) : <p className="text-sm text-muted">No open assignments.</p>}
-            </Card>
-            <Card>
-              <h2 className="mb-3 text-sm font-semibold">Recent files</h2>
-              {dash.recentFiles.length ? dash.recentFiles.map((file) => (
-                <Link key={file.id} to="/files/$id" params={{ id: file.id }} className="flex items-center justify-between py-1 text-sm hover:text-accent">
-                  <span>{file.name}</span><span className="text-xs text-muted">{bytes(file.sizeBytes)}</span>
-                </Link>
-              )) : <p className="text-sm text-muted">No files uploaded.</p>}
-            </Card>
-            <Card>
-              <h2 className="mb-3 text-sm font-semibold">Recent discussions</h2>
-              {dash.recentMessages.length ? dash.recentMessages.map((message) => (
-                <Link key={message.id} to="/chat/$id" params={{ id: message.channelId }} className="block py-1 text-sm">
-                  <span className="font-medium">#{message.channel}</span> <span className="text-muted">{message.author}: {message.body}</span>
-                </Link>
-              )) : <p className="text-sm text-muted">Channels are quiet.</p>}
-            </Card>
-            <Card>
-              <h2 className="mb-3 text-sm font-semibold">GitHub activity</h2>
-              {dash.github.length ? dash.github.map((event) => (
-                <p key={event.id} className="py-1 text-sm"><span className="font-medium">{event.event}</span> {event.repo} · {event.summary}</p>
-              )) : <p className="text-sm text-muted">No GitHub events stored. Connect a token under Integrations when you want repository activity.</p>}
-            </Card>
             <Card>
               <h2 className="mb-3 text-sm font-semibold">Activity</h2>
               {dash.activity.length ? dash.activity.map((item) => (
                 <p key={item.id} className="py-1 text-sm"><span className="font-medium">{item.actor}</span> {item.detail} <span className="text-xs text-muted">{shortStamp(item.createdAt)}</span></p>
               )) : <p className="text-sm text-muted">No activity recorded.</p>}
             </Card>
+            <TaskList title="My assigned tasks" rows={mine ? dash.upcoming.filter((task) => task.assigneeId === me.data?.member?.userId).concat(dash.mine).filter((task, index, list) => list.findIndex((item) => item.id === task.id) === index).slice(0, 8) : dash.mine} />
+            <TaskList title="Upcoming deadlines" rows={dash.upcoming} />
+            <TaskList title="Overdue" rows={dash.overdue} overdue />
+            <PeopleOverview rows={dash.workload} members={members.data ?? []} />
+            {dash.workload.length ? (
+            <Card>
+              <h2 className="mb-3 text-sm font-semibold">Team workload</h2>
+              {dash.workload.map((row) => (
+                <div key={row.userId} className="mb-2">
+                  <div className="mb-1 flex justify-between text-sm"><span>{row.name}</span><span className="text-muted">{row.open} open</span></div>
+                  <div className="h-1.5 rounded-full bg-surface-2"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${Math.min(100, row.open * 12)}%` }} /></div>
+                </div>
+              ))}
+            </Card>
+            ) : null}
+            {dash.recentFiles.length ? (
+            <Card>
+              <h2 className="mb-3 text-sm font-semibold">Recent files</h2>
+              {dash.recentFiles.map((file) => (
+                <Link key={file.id} to="/files/$id" params={{ id: file.id }} className="flex items-center justify-between py-1 text-sm hover:text-accent">
+                  <span>{file.name}</span><span className="text-xs text-muted">{bytes(file.sizeBytes)}</span>
+                </Link>
+              ))}
+            </Card>
+            ) : null}
+            {dash.recentMessages.length ? (
+            <Card>
+              <h2 className="mb-3 text-sm font-semibold">Recent discussions</h2>
+              {dash.recentMessages.map((message) => (
+                <Link key={message.id} to="/chat/$id" params={{ id: message.channelId }} className="block py-1 text-sm">
+                  <span className="font-medium">#{message.channel}</span> <span className="text-muted">{message.author}: {message.body}</span>
+                </Link>
+              ))}
+            </Card>
+            ) : null}
+            {dash.github.length ? (
+            <Card>
+              <h2 className="mb-3 text-sm font-semibold">GitHub activity</h2>
+              {dash.github.map((event) => (
+                <p key={event.id} className="py-1 text-sm"><span className="font-medium">{event.event}</span> {event.repo} · {event.summary}</p>
+              ))}
+            </Card>
+            ) : null}
           </div>
         </>
       ) : null}
+      <Launchpad admin={Boolean(me.data?.member && isAdmin(me.data.member.role))} />
     </Page>
   );
 }
@@ -183,7 +209,7 @@ function Launchpad({ admin }: { admin: boolean }) {
   return (
     <section aria-label="Workspace launchpad" className="space-y-3">
       <h2 className="text-sm font-semibold">Everything in your workspace</h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {NAV.map((group) => {
           const items = group.items.filter((item) => !item.admin || admin);
           if (!items.length) return null;
@@ -242,6 +268,7 @@ function Stat({ label, value, hint, warn = false }: { label: string; value: numb
 }
 
 function TaskList({ title, rows, overdue = false }: { title: string; rows: { id: string; title: string; projectCode: string; dueDate: string | null; status: string; priority: string }[]; overdue?: boolean }) {
+  if (!rows.length) return null;
   return (
     <Card>
       <h2 className="mb-3 text-sm font-semibold">{title}</h2>
@@ -254,6 +281,41 @@ function TaskList({ title, rows, overdue = false }: { title: string; rows: { id:
           <span className={overdue || isOverdue(task.dueDate, task.status) ? "text-xs text-danger" : "text-xs text-muted"}>{shortDate(task.dueDate)}</span>
         </Link>
       )) : <p className="text-sm text-muted">Nothing here.</p>}
+    </Card>
+  );
+}
+
+function GetStarted({ steps }: { steps: { label: string; done: boolean; to: string }[] }) {
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => {
+    try { setHidden(localStorage.getItem("dash-getstarted") === "off"); } catch { setHidden(false); }
+  }, []);
+  if (hidden || steps.every((step) => step.done)) return null;
+  const done = steps.filter((step) => step.done).length;
+  return (
+    <Card>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold">Get started · {done} of {steps.length} done</h2>
+          <p className="text-xs text-muted">Finish these and this card goes away.</p>
+        </div>
+        <button
+          type="button"
+          aria-label="Hide the get-started card"
+          className="cursor-pointer rounded-md p-1 text-muted hover:bg-surface-2"
+          onClick={() => { setHidden(true); try { localStorage.setItem("dash-getstarted", "off"); } catch { /* storage unavailable */ } }}
+        ><X className="size-4" /></button>
+      </div>
+      <ul className="mt-3 space-y-1">
+        {steps.map((step) => (
+          <li key={step.label}>
+            <Link to={step.to} className="flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-surface-2">
+              {step.done ? <Check className="size-4 text-ok" /> : <Circle className="size-4 text-muted" />}
+              <span className={step.done ? "text-muted line-through" : "font-medium"}>{step.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }
