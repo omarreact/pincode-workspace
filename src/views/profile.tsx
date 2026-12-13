@@ -94,7 +94,7 @@ export function ProfilePage() {
                 aria-label="Change profile picture"
                 onClick={() => fileRef.current?.click()}
                 disabled={busyPic}
-                className="absolute right-0 bottom-0 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-surface bg-accent text-accent-fg shadow transition-transform hover:scale-105 disabled:opacity-60"
+                className="keep-round absolute right-0 bottom-0 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-surface bg-accent text-accent-fg shadow transition-transform hover:scale-105 disabled:opacity-60"
               >
                 {busyPic ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />}
               </button>

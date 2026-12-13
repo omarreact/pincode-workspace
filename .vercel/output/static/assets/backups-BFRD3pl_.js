@@ -1,0 +1,1 @@
+import{n as e}from"./admin-B68Jgw7v.js";var t=e;export{t as component};

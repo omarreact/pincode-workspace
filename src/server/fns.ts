@@ -434,3 +434,22 @@ export const updateMyProfile = createServerFn({ method: "POST" })
 export const getMyAvatar = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./profile.server")).getMyAvatar(context.userId));
+
+export const listNotes = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./notes.server")).listNotes(context.userId));
+
+export const getNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).getNote(context.userId, data.id));
+
+export const saveNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id?: string; title: string; content: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).saveNote(context.userId, data));
+
+export const deleteNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).deleteNote(context.userId, data.id));

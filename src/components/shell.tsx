@@ -22,6 +22,7 @@ import {
   Menu,
   MessageSquare,
   Moon,
+  NotebookPen,
   PanelLeftClose,
   Plus,
   Search,
@@ -36,20 +37,20 @@ import {
   BookOpen,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
 import { useUi } from "@/lib/workspace/ui-store";
 import { errText, minutesLabel, PRIORITIES, PROJECT_STATUSES, ROLE_LABEL, TASK_STATUSES } from "@/lib/workspace/format";
-import { boot, createProject, getMyAvatar, createTask, listMembers, loadProjects, searchWorkspace, stopTimer } from "@/server/fns";
+import { boot, createProject, getMyAvatar, createTask, listMembers, loadProjects, stopTimer } from "@/server/fns";
 import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
 import { BrandLockup } from "./brand";
 
-type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean };
+export type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean };
 
-const NAV: { label: string; items: NavItem[] }[] = [
+export const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: "Workspace",
     items: [
@@ -107,6 +108,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
   {
     label: "Knowledge",
     items: [
+      { to: "/notepad", label: "Notepad", icon: NotebookPen },
       { to: "/knowledge", label: "Documentation", icon: FileText, search: { category: "documentation" } },
       { to: "/knowledge", label: "Technical Notes", icon: FileText, search: { category: "technical" } },
       { to: "/knowledge", label: "SOPs", icon: FileText, search: { category: "sop" } },
@@ -154,7 +156,7 @@ function pickSearch(search: Record<string, unknown>) {
   return picked;
 }
 
-function hrefOf(path: string, search?: Record<string, string>) {
+export function hrefOf(path: string, search?: Record<string, string>) {
   const query = new URLSearchParams(search ?? {}).toString();
   return query ? `${path}?${query}` : path;
 }
@@ -174,7 +176,7 @@ export function WorkspaceFrame() {
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        ui.open("search");
+        document.getElementById("header-search")?.focus();
       } else if (!typing && event.key === "c") {
         ui.open("task");
       } else if (!typing && event.key === "p" && data?.member && canManageProjects(data.member.role)) {
@@ -271,11 +273,7 @@ export function WorkspaceFrame() {
         <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
           <button className="rounded-full p-2 hover:bg-surface-2 md:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
           <button className="hidden rounded-full p-2 hover:bg-surface-2 md:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>
-          <button className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3 text-left text-sm text-muted md:max-w-md" onClick={() => ui.open("search")}>
-            <Search className="size-4" />
-            <span className="truncate">Search projects, tasks, files</span>
-            <span className="ml-auto hidden font-mono text-xs md:inline">Ctrl K</span>
-          </button>
+          <HeaderSearch />
           <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
           {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
           <ThemeButton />
@@ -289,10 +287,62 @@ export function WorkspaceFrame() {
           <Outlet />
         </main>
       </div>
-      <SearchDialog />
+      <FloatingDock pathname={pathname} />
       <TaskDialog />
       <ProjectDialog />
     </div>
+  );
+}
+
+function FloatingDock({ pathname }: { pathname: string }) {
+  const items = [
+    { to: "/nearby", label: "Nearby Share", icon: Wifi },
+    { to: "/chat", label: "Team Chat", icon: MessageSquare },
+  ] as const;
+  return (
+    <div className="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:right-6 md:bottom-6" aria-label="Quick actions">
+      {items.map(({ to, label, icon: Icon }) => {
+        const active = pathname === to || pathname.startsWith(`${to}/`);
+        return (
+          <Link
+            key={to}
+            to={to}
+            title={label}
+            aria-label={label}
+            className={`keep-round group relative grid size-12 place-items-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 ${active ? "bg-ink text-bg" : "bg-accent text-accent-fg hover:bg-accent-hover"}`}
+          >
+            <Icon className="size-5" />
+            <span className="pointer-events-none absolute right-14 hidden rounded bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-bg group-hover:block">{label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function HeaderSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      className="relative min-w-0 flex-1 md:max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void router.navigate({ to: "/search", search: { q: q.trim() } });
+      }}
+    >
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+      <input
+        id="header-search"
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Search projects, tasks, files"
+        aria-label="Search the workspace"
+        className="h-10 w-full rounded-md border border-line bg-surface pr-12 pl-9 text-sm text-ink placeholder:text-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 focus-visible:outline-none"
+      />
+      <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[10px] text-muted md:block">Ctrl K</kbd>
+    </form>
   );
 }
 
@@ -329,55 +379,6 @@ function ThemeButton() {
     >
       {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
     </button>
-  );
-}
-
-function SearchDialog() {
-  const ui = useUi();
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  const query = useQuery({
-    queryKey: ["search", q],
-    queryFn: () => searchWorkspace({ data: { q } }),
-    enabled: ui.dialog === "search" && q.trim().length >= 2,
-  });
-  const groups = useMemo(() => {
-    const data = query.data;
-    if (!data) return [];
-    return [
-      { label: "Projects", items: data.projects.map((item) => ({ ...item, to: `/projects/${item.id}` })) },
-      { label: "Tasks", items: data.tasks.map((item) => ({ ...item, to: `/tasks?task=${item.id}` })) },
-      { label: "Documents", items: data.documents.map((item) => ({ ...item, to: `/knowledge/${item.id}` })) },
-      { label: "Files", items: data.files.map((item) => ({ ...item, to: `/files/${item.id}` })) },
-      { label: "Messages", items: data.messages.map((item) => ({ ...item, to: `/chat/${item.id}` })) },
-    ].filter((group) => group.items.length);
-  }, [query.data]);
-
-  return (
-    <Modal open={ui.dialog === "search"} title="Search the workspace" onClose={ui.close}>
-      <Input autoFocus value={q} onChange={(event) => setQ(event.target.value)} placeholder="At least 2 characters" />
-      <div className="mt-4 space-y-3">
-        {groups.map((group) => (
-          <div key={group.label}>
-            <p className="mb-1 text-xs font-medium text-muted">{group.label}</p>
-            {group.items.map((item) => (
-              <button
-                key={item.to + item.label}
-                className="flex w-full items-center justify-between rounded-md px-2 py-2 text-left text-sm hover:bg-surface-2"
-                onClick={() => {
-                  ui.close();
-                  void router.navigate({ href: item.to });
-                }}
-              >
-                <span>{item.label}</span>
-                <span className="text-xs text-muted">{item.hint}</span>
-              </button>
-            ))}
-          </div>
-        ))}
-        {q.trim().length >= 2 && !query.isFetching && groups.length === 0 ? <p className="text-sm text-muted">Nothing matched.</p> : null}
-      </div>
-    </Modal>
   );
 }
 

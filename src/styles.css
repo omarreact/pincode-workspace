@@ -26,10 +26,12 @@
   --color-ok-soft: #dff8ef;
   --color-warn: #8a5a00;
   --color-warn-soft: #fff1d6;
-  --radius-sm: 0.625rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.125rem;
-  --radius-xl: 1.75rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
   --shadow-card: 0 18px 52px rgba(11, 54, 37, 0.08);
   --tracking-brand: 0.14em;
 }
@@ -193,3 +195,37 @@ html.dark .pin-header {
   .pin-rise, .pin-shake, .pin-pop { animation: none; }
   .pin-card-glow { display: none; }
 }
+
+
+/* Calm, professional corners: pill-shaped buttons and links become softly squared.
+   Avatars, dots, switches and the floating action buttons stay round. */
+button.rounded-full:not(.keep-round),
+a.rounded-full:not(.keep-round),
+.pin-btn-primary:not(.keep-round) {
+  border-radius: var(--radius-md);
+}
+
+/* Notepad: a white "sheet" like a word processor, independent of dark mode. */
+.notepad-prose { min-height: 22rem; outline: none; font-size: 1rem; line-height: 1.65; color: #171717; }
+.notepad-prose p { margin: 0 0 0.75rem; }
+.notepad-prose h1 { font-size: 1.9rem; font-weight: 700; margin: 1.4rem 0 0.6rem; line-height: 1.2; }
+.notepad-prose h2 { font-size: 1.45rem; font-weight: 650; margin: 1.2rem 0 0.5rem; line-height: 1.25; }
+.notepad-prose h3 { font-size: 1.15rem; font-weight: 650; margin: 1rem 0 0.4rem; }
+.notepad-prose ul, .notepad-prose ol { margin: 0 0 0.75rem 1.4rem; padding: 0; }
+.notepad-prose ul { list-style: disc; } .notepad-prose ol { list-style: decimal; }
+.notepad-prose ul[data-type="taskList"] { list-style: none; margin-left: 0; }
+.notepad-prose ul[data-type="taskList"] li { display: flex; gap: 0.5rem; align-items: flex-start; }
+.notepad-prose ul[data-type="taskList"] li > label { margin-top: 0.3rem; }
+.notepad-prose ul[data-type="taskList"] li > div { flex: 1; }
+.notepad-prose blockquote { margin: 0.75rem 0; padding: 0.1rem 1rem; border-left: 3px solid #cfcfcf; color: #525252; }
+.notepad-prose code { background: #f1f1f1; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.9em; }
+.notepad-prose pre { background: #f4f4f4; padding: 0.75rem 1rem; border-radius: 4px; overflow-x: auto; margin: 0 0 0.75rem; }
+.notepad-prose pre code { background: none; padding: 0; }
+.notepad-prose a { color: #0b57d0; text-decoration: underline; }
+.notepad-prose mark { background: #fff3a3; }
+.notepad-prose hr { border: 0; border-top: 1px solid #d4d4d4; margin: 1.2rem 0; }
+.notepad-prose table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; table-layout: fixed; }
+.notepad-prose th, .notepad-prose td { border: 1px solid #a3a3a3; padding: 0.35rem 0.55rem; vertical-align: top; min-width: 3rem; }
+.notepad-prose th { background: #f1f1f1; text-align: left; }
+.notepad-prose .selectedCell { background: #dbeafe; }
+.notepad-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #a3a3a3; float: left; height: 0; pointer-events: none; }
