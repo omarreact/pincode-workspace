@@ -40,6 +40,7 @@ import { Pool } from "pg";
 import { ensureDbReady, getPglite, getSql } from "../db";
 import { assertInsecureLanAllowed, lanOrigins, lanSignupAllowed, resolveDeploymentMode } from "../deploy-policy";
 import { emailAndPasswordEnabled } from "./email-password";
+import { mailConfigured, sendMail, verificationEmail, verificationRequired } from "./mail.server";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { GROK_PROVIDERS } from "./providers";
 import { pgliteDialect } from "./pglite-dialect";
@@ -285,7 +286,22 @@ export const auth = betterAuth({
           maxPasswordLength: 128,
           // A password reset must kill every existing session of that account.
           revokeSessionsOnPasswordReset: true,
+          // Only blocks sign-in when mail is configured AND EMAIL_VERIFICATION_REQUIRED=1.
+          requireEmailVerification: verificationRequired(),
         },
+        // Verification links are sent only when a mail service is configured.
+        ...(mailConfigured()
+          ? {
+              emailVerification: {
+                sendOnSignUp: true,
+                sendOnSignIn: verificationRequired(),
+                autoSignInAfterVerification: true,
+                sendVerificationEmail: async ({ user, url }: { user: { email: string; name: string }; url: string }) => {
+                  await sendMail(user.email, verificationEmail(user.name, url));
+                },
+              },
+            }
+          : {}),
       }
     : {}),
 
