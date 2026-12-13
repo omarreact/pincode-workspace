@@ -54,7 +54,9 @@ export function Field({
 const control = "h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, props.className)} {...props} />;
+  // Placeholder-only fields still need a name for screen readers.
+  const named = props["aria-label"] || props["aria-labelledby"] || props.id || props.type === "hidden" ? undefined : props.placeholder;
+  return <input className={cn(control, props.className)} aria-label={named} {...props} />;
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -62,7 +64,13 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(control, className)} {...props} />;
+  // Unlabelled selects (filters, pickers) get their first option as a name, e.g. "All projects".
+  const nameIt = (el: HTMLSelectElement | null) => {
+    if (!el || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.id || el.closest("label")) return;
+    const first = el.options[0]?.text?.trim();
+    if (first) el.setAttribute("aria-label", first);
+  };
+  return <select className={cn(control, className)} {...props} ref={nameIt} />;
 }
 
 export function Badge({
