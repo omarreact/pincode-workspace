@@ -20,6 +20,7 @@ function SetupPage() {
   const [jobTitle, setJobTitle] = useState("");
   const [department, setDepartment] = useState("Engineering");
   const [workspaceName, setWorkspaceName] = useState("PINCODE IT");
+  const [setupToken, setSetupToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [seeded, setSeeded] = useState(false);
 
@@ -38,7 +39,7 @@ function SetupPage() {
     event.preventDefault();
     setBusy(true);
     try {
-      await completeSetup({ data: { name, jobTitle, department, workspaceName } });
+      await completeSetup({ data: { name, jobTitle, department, workspaceName, setupToken } });
       await client.invalidateQueries({ queryKey: ["boot"] });
       toast.success("Workspace is ready.");
       await router.navigate({ to: "/dashboard" });
@@ -57,6 +58,23 @@ function SetupPage() {
           <h1 className="mt-5 text-2xl font-semibold">Set up the workspace</h1>
           <p className="mt-1 text-sm text-muted">This account becomes Super Admin. No default password is created for anyone else.</p>
         </div>
+        {query.data?.setupMode === "locked" ? (
+          <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">
+            Setup is locked. The site owner must set a SETUP_TOKEN on the server before the first account can be created.
+          </p>
+        ) : null}
+        {query.data?.setupMode === "token" ? (
+          <Field label="Setup code">
+            <Input
+              type="password"
+              value={setupToken}
+              onChange={(event) => setSetupToken(event.target.value)}
+              autoComplete="off"
+              placeholder="The code set by the site owner"
+              required
+            />
+          </Field>
+        ) : null}
         <Field label="Workspace name">
           <Input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} required />
         </Field>
@@ -69,7 +87,7 @@ function SetupPage() {
         <Field label="Department">
           <Input value={department} onChange={(event) => setDepartment(event.target.value)} required />
         </Field>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || query.data?.setupMode === "locked"}>
           {busy ? "Creating…" : "Create workspace"}
         </Button>
       </form>

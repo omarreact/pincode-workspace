@@ -16,7 +16,7 @@ export const boot = createServerFn({ method: "POST" })
 
 export const completeSetup = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { name: string; jobTitle: string; department: string; workspaceName: string }) => input)
+  .validator((input: { name: string; jobTitle: string; department: string; workspaceName: string; setupToken?: string }) => input)
   .handler(async ({ context, data }) => (await import("./people.server")).completeSetup(context.userId, data));
 
 export const updateMe = createServerFn({ method: "POST" })
