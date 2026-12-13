@@ -210,6 +210,21 @@ export const issuePasswordReset = createServerFn({ method: "POST" })
   .validator(pass<{ userId: string }>)
   .handler(async ({ context, data }) => (await import("./people.server")).issuePasswordReset(context.userId, data.userId));
 
+export const previewMemberMerge = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ fromUserId: string; intoUserId: string }>)
+  .handler(async ({ context, data }) => (await import("./people.server")).previewMemberMerge(context.userId, data));
+
+export const mergeMembers = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ fromUserId: string; intoUserId: string; confirmEmail: string }>)
+  .handler(async ({ context, data }) => (await import("./people.server")).mergeMembers(context.userId, data));
+
+export const setGithubPhoto = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ username: string }>)
+  .handler(async ({ context, data }) => (await import("./profile.server")).setGithubPhoto(context.userId, data.username));
+
 export const completePasswordReset = createServerFn({ method: "POST" })
   .validator(pass<{ token: string; password: string }>)
   .handler(async ({ data }) => (await import("./people.server")).completePasswordReset(data));

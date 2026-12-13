@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, Empty, Field, Input, Page, Select } from "@/components/ui";
 import { isAdmin } from "@/lib/workspace/pure";
 import { errText, minutesLabel, ROLE_LABEL, ROLES, shortStamp } from "@/lib/workspace/format";
-import { boot, inviteMember, issuePasswordReset, listDepartments, listInvites, listMembers, loadActivity, loadNotifications, loadWorkload, readAllNotifications, readNotification, renameDepartment, revokeInvite, updateMe, updateMember } from "@/server/fns";
+import { boot, inviteMember, issuePasswordReset, listDepartments, listInvites, listMembers, loadActivity, loadNotifications, loadWorkload, readAllNotifications, readNotification, renameDepartment, revokeInvite, updateMe, updateMember, mergeMembers, previewMemberMerge } from "@/server/fns";
 
 export function TeamPage({ tab }: { tab?: string }) {
   const client = useQueryClient();
@@ -180,7 +180,63 @@ export function PersonPage({ id }: { id: string }) {
           <p className="text-sm text-muted">{ROLE_LABEL[person.role]} in {person.department}. {person.jobTitle}</p>
         )}
       </Card>
+      {self && session.data?.member?.role === "super_admin" ? (
+        <MergeAccounts intoId={id} others={(members.data ?? []).filter((member) => member.userId !== id)} onDone={() => client.invalidateQueries()} />
+      ) : null}
     </Page>
+  );
+}
+
+type MergePreview = Awaited<ReturnType<typeof previewMemberMerge>>;
+
+function MergeAccounts({ intoId, others, onDone }: { intoId: string; others: { userId: string; name: string; email: string }[]; onDone: () => unknown }) {
+  const [fromId, setFromId] = useState("");
+  const [preview, setPreview] = useState<MergePreview | null>(null);
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (others.length === 0) return null;
+  const total = preview?.moves.reduce((sum, item) => sum + item.rows, 0) ?? 0;
+
+  return (
+    <Card className="mt-4">
+      <h2 className="text-sm font-semibold">Merge another account into this one</h2>
+      <p className="mt-1 text-sm text-muted">
+        For two accounts that belong to the same person. Their sign-in methods (GitHub, Google, X) and everything they own move to this account, then the other account is deleted. A password on the other account is dropped. This cannot be undone.
+      </p>
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <Field label="Account to merge away">
+          <Select value={fromId} onChange={(event) => { setFromId(event.target.value); setPreview(null); setConfirm(""); }}>
+            <option value="">Choose an account</option>
+            {others.map((member) => <option key={member.userId} value={member.userId}>{member.name} · {member.email}</option>)}
+          </Select>
+        </Field>
+        <Button type="button" variant="outline" disabled={!fromId || busy} onClick={async () => {
+          setBusy(true);
+          try { setPreview(await previewMemberMerge({ data: { fromUserId: fromId, intoUserId: intoId } })); } catch (error) { toast.error(errText(error)); } finally { setBusy(false); }
+        }}>Check what will move</Button>
+      </div>
+      {preview ? (
+        <div className="mt-3 space-y-2 text-sm">
+          <p><strong>{preview.from.email}</strong> will be merged into <strong>{preview.into.email}</strong>.</p>
+          <p className="text-muted">
+            {total} item{total === 1 ? "" : "s"} will move. Sign-in methods moved: {preview.signInMethodsMoved.length ? preview.signInMethodsMoved.join(", ") : "none"}.
+            {preview.passwordDropped ? " Its password will be dropped." : ""}
+          </p>
+          <Field label={`Type ${preview.from.email} to confirm`}>
+            <Input value={confirm} onChange={(event) => setConfirm(event.target.value)} autoComplete="off" />
+          </Field>
+          <Button type="button" variant="danger" disabled={busy || confirm.trim().toLowerCase() !== preview.from.email.toLowerCase()} onClick={async () => {
+            setBusy(true);
+            try {
+              const done = await mergeMembers({ data: { fromUserId: fromId, intoUserId: intoId, confirmEmail: confirm } });
+              toast.success(`Merged ${done.removed} into ${done.kept}.`);
+              setPreview(null); setFromId(""); setConfirm("");
+              await onDone();
+            } catch (error) { toast.error(errText(error)); } finally { setBusy(false); }
+          }}>Merge and delete the other account</Button>
+        </div>
+      ) : null}
+    </Card>
   );
 }
 

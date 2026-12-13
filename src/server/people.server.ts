@@ -629,3 +629,107 @@ export async function completePasswordReset(input: { token: string; password: st
 }
 
 export { DOC_CATEGORIES, cleanColor, cleanPriority, cleanStatus };
+
+
+// ---------------------------------------------------------------------------
+// Merge two accounts that belong to the same person.
+// ---------------------------------------------------------------------------
+
+/** Columns that hold a member's user id as plain text (no foreign key). */
+const REF_COLUMNS = ["user_id", "created_by", "owner_id", "to_user", "from_user", "invited_by", "granted_by", "creator_id", "assignee_id"];
+/** Auth tables are handled explicitly; the rest hold nothing worth carrying over. */
+const MERGE_SKIP_TABLES = new Set(["members", "user", "session", "account", "verification", "twoFactor", "_migrations", "nearby_peers", "nearby_signals", "rate_limits", "password_resets"]);
+
+const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
+
+async function mergeTargets(sql: Awaited<ReturnType<typeof db>>): Promise<{ table: string; column: string }[]> {
+  const rows = await sql.query<Row>(
+    `select c.table_name, c.column_name
+       from information_schema.columns c
+       join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
+      where c.table_schema = current_schema() and t.table_type = 'BASE TABLE'
+        and c.data_type = 'text' and c.column_name = any($1)
+      order by c.table_name, c.column_name`,
+    [REF_COLUMNS],
+  );
+  return rows.map((row) => ({ table: str(row, "table_name"), column: str(row, "column_name") })).filter((item) => !MERGE_SKIP_TABLES.has(item.table));
+}
+
+async function loadMergePair(userId: string, fromId: string, intoId: string) {
+  const sql = await db();
+  const actor = requireActive(await loadMember(sql, userId));
+  if (actor.role !== "super_admin") throw new Error("Only a Super Admin can merge accounts.");
+  if (!fromId || !intoId || fromId === intoId) throw new Error("Choose two different accounts.");
+  if (actor.userId === fromId) throw new Error("Sign in as the account you want to keep, then merge the other one into it.");
+  const from = await loadMember(sql, fromId);
+  const into = await loadMember(sql, intoId);
+  if (!from || !into) throw new Error("Account not found.");
+  if (into.status !== "active") throw new Error("The account you keep must be active.");
+  return { sql, actor, from, into };
+}
+
+export async function previewMemberMerge(userId: string, input: { fromUserId: string; intoUserId: string }) {
+  const { sql, from, into } = await loadMergePair(userId, input.fromUserId, input.intoUserId);
+  const targets = await mergeTargets(sql);
+  const counts: { table: string; column: string; rows: number }[] = [];
+  for (const target of targets) {
+    const found = await sql.query<Row>(`select count(*)::int as n from ${quote(target.table)} where ${quote(target.column)} = $1`, [from.userId]);
+    const rows = num(found[0] ?? {}, "n");
+    if (rows > 0) counts.push({ ...target, rows });
+  }
+  const accounts = await sql.query<Row>(`select "providerId" from "account" where "userId" = $1`, [from.userId]);
+  const providers = accounts.map((row) => str(row, "providerId"));
+  return {
+    from: { userId: from.userId, name: from.name, email: from.email, role: from.role },
+    into: { userId: into.userId, name: into.name, email: into.email, role: into.role },
+    moves: counts,
+    signInMethodsMoved: providers.filter((name) => name !== "credential"),
+    passwordDropped: providers.includes("credential"),
+  };
+}
+
+/**
+ * Moves everything the source account owns onto the account being kept, then
+ * deletes the source. Each step is safe to repeat and the source account is
+ * only deleted last, so a failure part-way leaves nothing lost; run it again.
+ */
+export async function mergeMembers(userId: string, input: { fromUserId: string; intoUserId: string; confirmEmail: string }) {
+  const { sql, actor, from, into } = await loadMergePair(userId, input.fromUserId, input.intoUserId);
+  if (input.confirmEmail.trim().toLowerCase() !== from.email.trim().toLowerCase()) throw new Error("Type the email of the account being merged away to confirm.");
+
+  // 1. Sign-in methods (GitHub, Google, X) now log in to the kept account. A password
+  //    on the old account is dropped so the kept account never has two.
+  await sql.query(`delete from "account" where "userId" = $1 and "providerId" = 'credential'`, [from.userId]);
+  await sql.query(`update "account" set "userId" = $1 where "userId" = $2`, [into.userId, from.userId]);
+
+  // 2. Everything the old account created or owns.
+  let moved = 0;
+  for (const target of await mergeTargets(sql)) {
+    const table = quote(target.table);
+    const column = quote(target.column);
+    try {
+      const rows = await sql.query<Row>(`with u as (update ${table} set ${column} = $1 where ${column} = $2 returning 1) select count(*)::int as n from u`, [into.userId, from.userId]);
+      moved += num(rows[0] ?? {}, "n");
+    } catch (error) {
+      // Both accounts already have the same row (for example the same channel membership): keep the kept account's.
+      if (!/duplicate key|unique/i.test(error instanceof Error ? error.message : String(error))) throw error;
+      await sql.query(`delete from ${table} where ${column} = $1`, [from.userId]);
+    }
+  }
+
+  // 3. Keep the better profile details.
+  await sql`
+    update members set
+      avatar_url = coalesce(nullif(avatar_url, ''), (select nullif(avatar_url, '') from members where user_id = ${from.userId})),
+      phone = case when phone = '' then (select phone from members where user_id = ${from.userId}) else phone end,
+      location = case when location = '' then (select location from members where user_id = ${from.userId}) else location end,
+      bio = case when bio = '' then (select bio from members where user_id = ${from.userId}) else bio end,
+      updated_at = now()
+    where user_id = ${into.userId}
+  `;
+
+  // 4. Last: remove the old account (its sessions and member row go with it).
+  await sql.query(`delete from "user" where "id" = $1`, [from.userId]);
+  await logActivity(sql, actor.userId, "member.merge", "member", into.userId, `Merged ${from.email} into ${into.email}`);
+  return { moved, kept: into.email, removed: from.email };
+}

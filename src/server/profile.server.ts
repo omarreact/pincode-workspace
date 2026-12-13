@@ -142,3 +142,24 @@ export async function getMyAvatar(userId: string): Promise<string | null> {
   const rows = await sql<Row>`select avatar_url from members where user_id = ${userId}`;
   return rows[0] ? str(rows[0], "avatar_url") || null : null;
 }
+
+/**
+ * Sets the picture from a public GitHub avatar. Only github.com/<name>.png is
+ * fetched (it redirects to avatars.githubusercontent.com), the result must be
+ * a small PNG/JPEG/WebP, and it is stored the same way as an uploaded picture.
+ */
+export async function setGithubPhoto(userId: string, username: string) {
+  const sql = await db();
+  requireActive(await loadMember(sql, userId));
+  const name = username.trim().replace(/^@/, "");
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(name)) throw new Error("Enter a valid GitHub username.");
+  const res = await fetch(`https://github.com/${name}.png?size=160`, { redirect: "follow", headers: { Accept: "image/*" } });
+  if (!res.ok) throw new Error("GitHub has no picture for that username.");
+  const host = new URL(res.url).hostname;
+  if (host !== "github.com" && !host.endsWith(".githubusercontent.com")) throw new Error("GitHub returned an unexpected address.");
+  const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+  if (!["image/png", "image/jpeg", "image/webp"].includes(type)) throw new Error("GitHub returned an unsupported image.");
+  const bytes = Buffer.from(await res.arrayBuffer());
+  if (bytes.length > 100_000) throw new Error("That GitHub picture is too large.");
+  return updateMyProfile(userId, { avatarUrl: `data:${type};base64,${bytes.toString("base64")}` });
+}

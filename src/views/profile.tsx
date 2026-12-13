@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Clock, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ta
 import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABEL } from "@/lib/workspace/format";
-import { getMyProfile, updateMyProfile } from "@/server/fns";
+import { getMyProfile, updateMyProfile, setGithubPhoto } from "@/server/fns";
 
 type Profile = Awaited<ReturnType<typeof getMyProfile>>;
 
@@ -44,6 +45,25 @@ export function ProfilePage() {
   const profile = useQuery({ queryKey: ["profile"], queryFn: () => getMyProfile() });
   const [busyPic, setBusyPic] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [ghName, setGhName] = useState("");
+  const [ghOpen, setGhOpen] = useState(false);
+
+  async function fromGithub(e: React.FormEvent) {
+    e.preventDefault();
+    setBusyPic(true);
+    try {
+      const next = await setGithubPhoto({ data: { username: ghName } });
+      qc.setQueryData(["profile"], next);
+      void qc.invalidateQueries({ queryKey: ["boot"] });
+      void qc.invalidateQueries({ queryKey: ["avatar"] });
+      toast.success("Profile picture set from GitHub");
+      setGhOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not use that GitHub picture.");
+    } finally {
+      setBusyPic(false);
+    }
+  }
 
   async function save(input: Parameters<typeof updateMyProfile>[0]["data"], message = "Saved") {
     try {
@@ -108,11 +128,22 @@ export function ProfilePage() {
                 <span className="flex items-center gap-1 text-xs text-muted"><Mail className="size-3.5" /> {p.email}</span>
               </div>
             </div>
-            {p.avatarUrl ? (
-              <Button variant="outline" size="sm" className="sm:mt-3" onClick={() => void save({ avatarUrl: null }, "Profile picture removed")}>
-                <Trash2 className="size-4" /> Remove picture
-              </Button>
-            ) : null}
+            <div className="flex flex-col items-start gap-2 sm:mt-3">
+              {ghOpen ? (
+                <form onSubmit={fromGithub} className="flex items-center gap-2">
+                  <Input aria-label="GitHub username" placeholder="GitHub username" value={ghName} onChange={(e) => setGhName(e.target.value)} className="h-9 w-44" autoFocus />
+                  <Button type="submit" size="sm" disabled={busyPic || !ghName.trim()}>Use photo</Button>
+                  <Button type="button" size="sm" variant="outline" onClick={() => setGhOpen(false)}>Cancel</Button>
+                </form>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setGhOpen(true)}>Use my GitHub photo</Button>
+              )}
+              {p.avatarUrl ? (
+                <Button variant="outline" size="sm" onClick={() => void save({ avatarUrl: null }, "Profile picture removed")}>
+                  <Trash2 className="size-4" /> Remove picture
+                </Button>
+              ) : null}
+            </div>
           </div>
         </div>
       </Card>
@@ -127,7 +158,20 @@ export function ProfilePage() {
         <TabsContent value="overview"><Overview p={p} /></TabsContent>
         <TabsContent value="details"><Details p={p} save={save} /></TabsContent>
         <TabsContent value="notifications"><Notifications p={p} save={save} /></TabsContent>
-        <TabsContent value="security"><Security /></TabsContent>
+        <TabsContent value="security">
+          <Security />
+          {p.role === "super_admin" ? (
+            <Card className="mt-4">
+              <CardHeader>
+                <CardTitle>Two accounts for the same person?</CardTitle>
+                <CardDescription>As Super Admin you can merge a second account into this one: its sign-in methods and data move here and the extra account is removed.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Link to="/team/$id" params={{ id: p.userId }} className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm font-medium hover:bg-surface-2">Open merge tool</Link>
+              </CardContent>
+            </Card>
+          ) : null}
+        </TabsContent>
       </Tabs>
     </Page>
   );
