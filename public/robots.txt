@@ -1,0 +1,3 @@
+# Private team workspace: ask every crawler (including Google) to stay out.
+User-agent: *
+Disallow: /

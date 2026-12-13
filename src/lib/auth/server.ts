@@ -30,8 +30,10 @@
  * a verified id via `@/lib/auth/middleware`.
  */
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { bearer, genericOAuth } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { verifyTurnstile } from "./turnstile.server";
 import { getCookie } from "@tanstack/react-start/server";
 import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
@@ -327,6 +329,20 @@ export const auth = betterAuth({
           account_data: { name: "pincode-auth.account_data" },
           dont_remember: { name: "pincode-auth.dont_remember" },
         },
+  },
+  hooks: {
+    // Cloudflare Turnstile: credential and social sign-in endpoints need a fresh
+    // captcha token (header `x-turnstile-token`) once TURNSTILE_SECRET_KEY is set.
+    before: createAuthMiddleware(async (ctx) => {
+      const guarded = ["/sign-in/email", "/sign-up/email", "/request-password-reset", "/sign-in/social"];
+      if (!guarded.includes(ctx.path)) return;
+      const headers = ctx.headers;
+      const token = headers?.get("x-turnstile-token");
+      const ip = headers?.get("x-vercel-forwarded-for") ?? headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      if (!(await verifyTurnstile(token, ip))) {
+        throw new APIError("FORBIDDEN", { message: "Captcha check failed. Please try again.", code: "CAPTCHA_FAILED" });
+      }
+    }),
   },
   databaseHooks: {
     user: {
