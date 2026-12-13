@@ -78,6 +78,7 @@
     "date-fns": "^4.0.0",
     "html2pdf.js": "^0.14.0",
     "jose": "6.2.9",
+    "jspdf": "^4.2.1",
     "kysely": "^0.28.5",
     "lightningcss": "^1.28.0",
     "lucide-react": "^0.510.0",
