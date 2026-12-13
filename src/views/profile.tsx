@@ -271,6 +271,95 @@ function deviceName(ua?: string | null) {
   return os ? `${browser} on ${os}` : browser;
 }
 
+function TwoFactorCard({ enabled }: { enabled: boolean }) {
+  const qc = useQueryClient();
+  const [password, setPassword] = useState("");
+  const [setup, setSetup] = useState<{ qr: string; secret: string; codes: string[] } | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [shownCodes, setShownCodes] = useState<string[] | null>(null);
+
+  async function refresh() {
+    await authClient.getSession({ query: { disableCookieCache: true } });
+    void qc.invalidateQueries();
+  }
+
+  async function begin(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const res = await authClient.twoFactor.enable({ password });
+    setBusy(false);
+    if (res.error || !res.data) return setError(res.error?.message ?? "Could not start setup. Check your password.");
+    const uri = res.data.totpURI;
+    const secret = new URL(uri).searchParams.get("secret") ?? "";
+    const QR = await import("qrcode");
+    setSetup({ qr: await QR.toDataURL(uri, { margin: 1, width: 192 }), secret, codes: res.data.backupCodes });
+    setPassword("");
+  }
+
+  async function confirm(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const res = await authClient.twoFactor.verifyTotp({ code: code.replace(/\s+/g, "") });
+    setBusy(false);
+    if (res.error) return setError(res.error.message ?? "That code did not match. Try the next one.");
+    setShownCodes(setup?.codes ?? null);
+    setSetup(null); setCode("");
+    toast.success("Two-factor sign-in is on.");
+    await refresh();
+  }
+
+  async function turnOff(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const res = await authClient.twoFactor.disable({ password });
+    setBusy(false);
+    if (res.error) return setError(res.error.message ?? "Could not turn it off. Check your password.");
+    setPassword(""); setShownCodes(null);
+    toast.success("Two-factor sign-in is off.");
+    await refresh();
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><ShieldCheck className="size-4" /> Two-factor sign-in {enabled ? <Badge variant="success">On</Badge> : <Badge variant="secondary">Off</Badge>}</CardTitle>
+        <CardDescription>Ask for a 6-digit code from an authenticator app (Google Authenticator, Authy, 1Password) after your password.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {shownCodes ? (
+          <div className="rounded-lg border border-line p-3">
+            <p className="text-sm font-medium">Save these backup codes now</p>
+            <p className="text-xs text-muted">Each works once if you lose your phone. They are not shown again.</p>
+            <div className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm">{shownCodes.map((c) => <span key={c}>{c}</span>)}</div>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => setShownCodes(null)}>I saved them</Button>
+          </div>
+        ) : null}
+        {setup ? (
+          <form onSubmit={confirm} className="space-y-3">
+            <p className="text-sm">Scan this with your authenticator app, then enter the code it shows.</p>
+            <img src={setup.qr} alt="Two-factor setup QR code" width={192} height={192} className="rounded-lg border border-line bg-white" />
+            <p className="break-all text-xs text-muted">Can't scan? Enter this key: <span className="font-mono">{setup.secret}</span></p>
+            <Input inputMode="numeric" autoComplete="one-time-code" placeholder="123456" aria-label="6-digit code" value={code} onChange={(e) => setCode(e.target.value)} />
+            <div className="flex gap-2">
+              <Button type="submit" disabled={busy || code.trim().length < 6}>{busy ? <Loader2 className="size-4 animate-spin" /> : null} Verify and turn on</Button>
+              <Button type="button" variant="outline" onClick={() => { setSetup(null); setCode(""); }}>Cancel</Button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={enabled ? turnOff : begin} className="space-y-3">
+            <Label htmlFor="tf-pw">{enabled ? "Password to turn it off" : "Password to start setup"}</Label>
+            <Input id="tf-pw" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Button type="submit" variant={enabled ? "outline" : "default"} disabled={busy || !password}>{busy ? <Loader2 className="size-4 animate-spin" /> : null} {enabled ? "Turn off" : "Set up"}</Button>
+          </form>
+        )}
+        {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+      </CardContent>
+    </Card>
+  );
+}
+
 function Security() {
   const session = authClient.useSession();
   const currentToken = (session.data?.session as { token?: string } | undefined)?.token;
@@ -320,6 +409,7 @@ function Security() {
       </Card>
 
       <div className="space-y-4">
+        {hasPassword ? <TwoFactorCard enabled={Boolean((session.data?.user as { twoFactorEnabled?: boolean } | undefined)?.twoFactorEnabled)} /> : null}
         <Card>
           <CardHeader><CardTitle>Sign-in methods</CardTitle><CardDescription>How you can get into your account.</CardDescription></CardHeader>
           <CardContent className="flex flex-wrap gap-2">

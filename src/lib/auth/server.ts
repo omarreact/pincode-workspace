@@ -31,7 +31,7 @@
  */
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { bearer, genericOAuth } from "better-auth/plugins";
+import { bearer, genericOAuth, twoFactor } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { verifyTurnstile } from "./turnstile.server";
 import { getCookie } from "@tanstack/react-start/server";
@@ -300,6 +300,8 @@ export const auth = betterAuth({
       "/sign-in/email": { window: 300, max: 8 },
       "/sign-up/email": { window: 3600, max: 6 },
       "/request-password-reset": { window: 900, max: 5 },
+      "/two-factor/verify-totp": { window: 300, max: 8 },
+      "/two-factor/verify-backup-code": { window: 300, max: 8 },
     },
   },
 
@@ -379,6 +381,10 @@ export const auth = betterAuth({
     // fires when an Authorization header is present, so the cookie path
     // (deployed apps) is unaffected.
     bearer(),
+
+    // Opt-in TOTP two-factor sign-in (Profile → Security). Nobody is forced to
+    // use it, so no one can be locked out by deploying this.
+    twoFactor({ issuer: "PINCODE IT Team Workspace" }),
 
     // Bridges Better Auth's Set-Cookie into TanStack Start responses. MUST be
     // last so it runs after every other plugin's hooks.

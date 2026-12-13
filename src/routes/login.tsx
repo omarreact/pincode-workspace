@@ -84,6 +84,9 @@ function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [done, setDone] = useState(false);
+  const [needCode, setNeedCode] = useState(false);
+  const [code, setCode] = useState("");
+  const [useBackup, setUseBackup] = useState(false);
   const [captcha, setCaptcha] = useState<string | null>(null);
   const captchaRef = useRef<TurnstileHandle>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -156,6 +159,34 @@ function LoginPage() {
       if (result.error) {
         const rateLimited = (result.error as { status?: number }).status === 429;
         fail(friendlyError(rateLimited ? { code: "TOO_MANY_REQUESTS" } : result.error, mode));
+        return;
+      }
+      if ((result.data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
+        setNeedCode(true);
+        return;
+      }
+      storeEmail(remember ? email.trim() : null);
+      setDone(true);
+      await router.invalidate();
+      await router.navigate({ to: "/" });
+    } catch (err) {
+      fail(errText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyCode(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const value = code.trim();
+      const result = useBackup
+        ? await authClient.twoFactor.verifyBackupCode({ code: value })
+        : await authClient.twoFactor.verifyTotp({ code: value.replace(/\s+/g, ""), trustDevice: false });
+      if (result.error) {
+        fail(result.error.message ?? "That code did not work. Try again.");
         return;
       }
       storeEmail(remember ? email.trim() : null);
@@ -238,7 +269,41 @@ function LoginPage() {
             ))}
           </div>
 
-          <form className="mt-5 space-y-4" onSubmit={submit} noValidate>
+          {needCode ? (
+            <form className="mt-5 space-y-4" onSubmit={verifyCode} noValidate>
+              <div>
+                <h2 className="text-base font-semibold">Two-factor check</h2>
+                <p className="mt-1 text-sm text-muted">
+                  {useBackup ? "Enter one of your backup codes. Each code works once." : "Enter the 6-digit code from your authenticator app."}
+                </p>
+              </div>
+              <input
+                autoFocus
+                inputMode={useBackup ? "text" : "numeric"}
+                autoComplete="one-time-code"
+                aria-label={useBackup ? "Backup code" : "6-digit code"}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={useBackup ? "xxxxx-xxxxx" : "123456"}
+                className="h-11 w-full rounded-lg border border-line bg-surface px-3 text-center text-lg tracking-widest"
+              />
+              {error ? (
+                <p role="alert" className="flex items-center gap-2 text-sm text-danger"><AlertCircle className="size-4" /> {error}</p>
+              ) : null}
+              <button type="submit" disabled={busy || code.trim().length < 6} className="pin-btn-primary inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70">
+                {busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Verify and sign in
+              </button>
+              <div className="flex justify-between text-sm">
+                <button type="button" className="cursor-pointer text-muted underline" onClick={() => { setUseBackup(!useBackup); setCode(""); setError(null); }}>
+                  {useBackup ? "Use authenticator code" : "Use a backup code"}
+                </button>
+                <button type="button" className="cursor-pointer text-muted underline" onClick={async () => { await authClient.signOut(); setNeedCode(false); setCode(""); setError(null); }}>
+                  Start over
+                </button>
+              </div>
+            </form>
+          ) : null}
+          <form className={cn("mt-5 space-y-4", needCode && "hidden")} onSubmit={submit} noValidate>
             {/* Name field — slides open in create-account mode */}
             <div className={cn("grid transition-all duration-300 ease-out", mode === "up" ? "grid-rows-[1fr] opacity-100" : "-mb-4 grid-rows-[0fr] opacity-0")} aria-hidden={mode !== "up"}>
               <div className="overflow-hidden">
