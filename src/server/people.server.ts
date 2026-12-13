@@ -32,6 +32,7 @@ import {
   uid,
 } from "@/lib/workspace/pure";
 import type { Boot, Member } from "@/lib/workspace/types";
+import { assertSetupAllowed, setupMode } from "./setup-guard.server";
 
 async function workspaceName(sql: Awaited<ReturnType<typeof db>>): Promise<string> {
   const rows = await sql<Row>`select name from workspace_settings where id = 1`;
@@ -49,6 +50,7 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
     if (total === 0) {
       return {
         needsSetup: true,
+        setupMode: setupMode(),
         suggestedName: who.name,
         suggestedEmail: who.email,
         workspaceName: name,
@@ -142,7 +144,8 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
   };
 }
 
-export async function completeSetup(userId: string, input: { name: string; jobTitle: string; department: string; workspaceName: string }) {
+export async function completeSetup(userId: string, input: { name: string; jobTitle: string; department: string; workspaceName: string; setupToken?: string }) {
+  assertSetupAllowed(input.setupToken);
   const sql = await db();
   const countRows = await sql<Row>`select count(*)::int as n from members`;
   if (num(countRows[0] ?? {}, "n") > 0) throw new Error("This workspace is already set up.");
@@ -603,7 +606,7 @@ export async function completePasswordReset(input: { token: string; password: st
   const password = input.password ?? "";
   const token = (input.token ?? "").trim();
   if (token.length < 16) throw new Error("Reset link is invalid or expired.");
-  if (password.length < 8 || password.length > 200) throw new Error("Use a password of at least 8 characters.");
+  if (password.length < 12 || password.length > 128) throw new Error("Use a password of 12 to 128 characters.");
   const sql = await db();
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const rows = await sql<Row>`

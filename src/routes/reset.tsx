@@ -30,7 +30,7 @@ function ResetPage() {
           }
         }}>
           <Field label="Reset code"><Input value={token} onChange={(event) => setToken(event.target.value)} autoComplete="off" /></Field>
-          <Field label="New password"><Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required /></Field>
+          <Field label="New password"><Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={12} required /></Field>
           <Button type="submit">Update password</Button>
         </form>
       )}

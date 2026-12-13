@@ -207,6 +207,22 @@ function waitForPopupToken(popup: Window): Promise<string | null> {
 }
 
 /**
+ * Sign in with GitHub through Better Auth's native GitHub provider (requires
+ * GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET on the server). Full-page redirect.
+ */
+export async function signInWithGithub(
+  opts: { callbackURL?: string; errorCallbackURL?: string } = {},
+): Promise<void> {
+  const { data, error } = await authClient.signIn.social({
+    provider: "github",
+    callbackURL: opts.callbackURL ?? "/",
+    errorCallbackURL: opts.errorCallbackURL ?? "/login",
+  });
+  if (error) throw new Error(error.message ?? "GitHub sign-in failed");
+  if (data?.url) window.location.href = data.url;
+}
+
+/**
  * Sign out of THIS app's local session, clear the preview token, then redirect.
  *
  * Use this, never `authClient.signOut()` — see the note on `authClient`.

@@ -15,6 +15,8 @@ export type Member = {
 
 export type Boot = {
   needsSetup: boolean;
+  /** How first-run setup is protected: no code needed, a setup code is required, or setup is locked. */
+  setupMode?: "open" | "token" | "locked";
   suggestedName: string;
   suggestedEmail: string;
   workspaceName: string;

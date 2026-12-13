@@ -116,8 +116,10 @@ const baseURL = explicitBaseURL ?? {
 
 // Origins Better Auth accepts on credentialed POSTs (sign-up/sign-in, etc.).
 // Missing entries here surface as FORBIDDEN "Invalid origin".
+// Hardened: when BETTER_AUTH_URL is set (deployed), trust ONLY that origin —
+// loopback origins are a dev convenience and must not be trusted in production.
 const trustedOrigins: string[] = explicitBaseURL
-  ? [explicitBaseURL, ...LOCAL_DEV_ORIGINS]
+  ? [explicitBaseURL]
   : [
       // Host wildcards (matched against Origin's host)
       ...previewAllowedHosts,
@@ -125,6 +127,13 @@ const trustedOrigins: string[] = explicitBaseURL
       ...previewAllowedHosts.flatMap((host) => [`https://${host}`, `http://${host}`]),
       ...LOCAL_DEV_ORIGINS,
     ];
+
+// Native GitHub sign-in (your own GitHub OAuth App — independent of the Grok broker).
+// Enabled only when both credentials are set, so a deploy without them keeps working.
+// Callback URL to register on GitHub: `<BETTER_AUTH_URL>/api/auth/callback/github`.
+const githubClientId = env("GITHUB_CLIENT_ID");
+const githubClientSecret = env("GITHUB_CLIENT_SECRET");
+export const githubLoginConfigured = Boolean(githubClientId && githubClientSecret);
 
 const databaseUrl = env("DATABASE_URL");
 const deploymentMode = resolveDeploymentMode({
@@ -145,7 +154,8 @@ for (const origin of lanOrigins({ mode: deploymentMode, configured: env("LAN_ORI
 const insecureLan = env("AUTH_INSECURE_LAN") === "1" && deploymentMode === "lan";
 assertInsecureLanAllowed({ enabled: insecureLan, baseUrl: explicitBaseURL ?? "http://192.168.1.8" });
 const cookieSecure = !insecureLan;
-const sessionHours = Number(env("SESSION_HOURS") || (deploymentMode === "lan" ? "12" : "168"));
+// Shorter default for a hosted workspace: 24h, refreshed while the user is active.
+const sessionHours = Number(env("SESSION_HOURS") || (deploymentMode === "lan" ? "12" : "24"));
 const sessionSeconds = Number.isFinite(sessionHours) ? Math.min(24 * 30, Math.max(1, Math.round(sessionHours))) * 3600 : 12 * 3600;
 
 // Static broker OAuth endpoints (skip OIDC discovery on every sign-in / callback).
@@ -193,11 +203,22 @@ const grokOAuthPlugin = authConfigured
     })
   : null;
 
+// Fail closed: a hosted deployment must never sign sessions with a random
+// per-instance fallback (sessions would not survive across serverless instances
+// and the signing key would be unpredictable). Require a real secret instead.
+const configuredSecret = env("BETTER_AUTH_SECRET");
+if (deploymentMode !== "preview" && (!configuredSecret || configuredSecret.length < 32)) {
+  throw new Error(
+    "BETTER_AUTH_SECRET must be set to a random value of at least 32 characters (try: openssl rand -hex 32).",
+  );
+}
+const rateLimitOn = deploymentMode !== "preview";
+
 export const auth = betterAuth({
   baseURL,
   // Deployed apps inject BETTER_AUTH_SECRET. Preview: process-stable secret on
   // globalThis so HMR doesn't invalidate PGLite-backed sessions (see above).
-  secret: env("BETTER_AUTH_SECRET") ?? previewAuthSecret(),
+  secret: configuredSecret ?? previewAuthSecret(),
   database,
 
   // CSRF / origin check for credentialed auth POSTs (email sign-up/sign-in, …).
@@ -218,10 +239,15 @@ export const auth = betterAuth({
       trustedProviders: [
         ...GROK_PROVIDERS.map((p) => p.providerId),
         GATE_PROVIDER_ID,
+        // GitHub verifies the account email, so it is safe to link by email.
+        "github",
       ],
-      // X's synthetic email is never "verified", so don't gate linking on the
-      // local user's email-verified state.
-      requireLocalEmailVerified: false,
+      // Hardened: never attach a social identity to a local account whose email
+      // is unverified. Otherwise someone could pre-register a victim's email with
+      // a password they know, and the victim's later Google/GitHub sign-in would
+      // be linked into that attacker-controlled account. Brand-new social users
+      // and already-linked identities are unaffected.
+      requireLocalEmailVerified: true,
     },
   },
 
@@ -232,11 +258,48 @@ export const auth = betterAuth({
   session: {
     expiresIn: sessionSeconds,
     updateAge: 60 * 60,
-    cookieCache: { enabled: true, maxAge: Math.min(300, sessionSeconds) },
+    // Short cache so a revoked session stops working within about a minute.
+    cookieCache: { enabled: true, maxAge: Math.min(60, sessionSeconds) },
   },
 
+  // GitHub OAuth (only when GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET are set).
+  ...(githubLoginConfigured
+    ? {
+        socialProviders: {
+          github: {
+            clientId: githubClientId as string,
+            clientSecret: githubClientSecret as string,
+          },
+        },
+      }
+    : {}),
+
   // Local email/password — toggled only via `./email-password` (not a plugin).
-  ...(emailAndPasswordEnabled ? { emailAndPassword: { enabled: true } } : {}),
+  ...(emailAndPasswordEnabled
+    ? {
+        emailAndPassword: {
+          enabled: true,
+          minPasswordLength: 12,
+          maxPasswordLength: 128,
+          // A password reset must kill every existing session of that account.
+          revokeSessionsOnPasswordReset: true,
+        },
+      }
+    : {}),
+
+  // Shared, database-backed rate limiting (in-memory limits do not work across
+  // serverless instances). Stricter rules on the credential endpoints.
+  rateLimit: {
+    enabled: rateLimitOn,
+    window: 60,
+    max: 100,
+    storage: "database",
+    customRules: {
+      "/sign-in/email": { window: 300, max: 8 },
+      "/sign-up/email": { window: 3600, max: 6 },
+      "/request-password-reset": { window: 900, max: 5 },
+    },
+  },
 
   // `__Host-` prefixed cookies: the browser REFUSES any same-named cookie that
   // carries a `Domain` attribute, so a sibling `*.grok.me` app cannot "toss" a
@@ -246,6 +309,9 @@ export const auth = betterAuth({
   // Secure + the names ourselves. (Browsers allow Secure cookies on
   // `http://localhost`, so local dev still works.)
   advanced: {
+    // Real client IP for rate limiting. `x-vercel-forwarded-for` is set by
+    // Vercel's edge and cannot be spoofed by the client.
+    ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"] },
     useSecureCookies: false,
     defaultCookieAttributes: { secure: cookieSecure, sameSite: "lax", path: "/" },
     cookies: cookieSecure
