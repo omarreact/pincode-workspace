@@ -87,6 +87,7 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
     if (invite) {
       await sql`update invites set accepted_at = now() where id = ${str(invite, "id")}`;
       await joinPublicChannels(sql, userId);
+      await (await import("./welcome.server")).onMemberActivated(userId);
     }
     member = await loadMember(sql, userId);
     const admins = await sql<Row>`select user_id from members where role in ('super_admin', 'admin') and status = 'active'`;
@@ -173,6 +174,7 @@ export async function completeSetup(userId: string, input: { name: string; jobTi
     await sql`insert into channel_members (channel_id, user_id, last_read_at) values (${id}, ${userId}, now())`;
   }
   await logActivity(sql, userId, "workspace.setup", "workspace", "1", `Created workspace ${company}`);
+  await (await import("./welcome.server")).onMemberActivated(userId);
   return bootWorkspace(userId);
 }
 
@@ -224,6 +226,7 @@ export async function updateMember(userId: string, input: { userId: string; role
     where user_id = ${target.userId}
   `;
   if (status === "active") await joinPublicChannels(sql, target.userId);
+  if (status === "active" && target.status !== "active") await (await import("./welcome.server")).onMemberActivated(target.userId);
   await logActivity(sql, actor.userId, "member.update", "member", target.userId, `${target.name} is now ${role} (${status})`);
   if (status !== target.status || role !== target.role) {
     await notify(sql, target.userId, "access", "Account updated", `Your role is ${role} and your status is ${status}.`, "/my");

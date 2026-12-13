@@ -29,7 +29,9 @@ export function verificationEmail(name: string, url: string): { subject: string;
   };
 }
 
-export async function sendMail(to: string, mail: { subject: string; html: string; text: string }): Promise<void> {
+export type MailAttachment = { filename: string; content: string };
+
+export async function sendMail(to: string, mail: { subject: string; html: string; text: string; attachments?: MailAttachment[] }): Promise<void> {
   if (!mailConfigured()) return;
   const res = await fetch(ENDPOINT, {
     method: "POST",

@@ -60,7 +60,7 @@ test("application migrations are globbed and the auth source remains beside them
   const migrationsDir = join(projectRoot(), "migrations");
   assert.deepEqual(
     pendingMigrations(readdirSync(migrationsDir), []).map((item) => item.name),
-    ["0001_auth.sql", "0002_workspace.sql", "0003_storage.sql", "0004_rate_limit.sql", "0005_nearby.sql", "0006_profile.sql", "0007_notes.sql", "0008_two_factor.sql"],
+    ["0001_auth.sql", "0002_workspace.sql", "0003_storage.sql", "0004_rate_limit.sql", "0005_nearby.sql", "0006_profile.sql", "0007_notes.sql", "0008_two_factor.sql", "0009_welcome.sql"],
   );
   assert.ok(readdirSync(join(migrationsDir, "auth")).includes("0001_auth.sql"));
 });

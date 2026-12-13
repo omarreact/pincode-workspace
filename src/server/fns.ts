@@ -468,3 +468,17 @@ export const deleteNote = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ id: string }>)
   .handler(async ({ context, data }) => (await import("./notes.server")).deleteNote(context.userId, data.id));
+
+export const getMyWelcomeDocs = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./welcome.server")).myWelcomeDocs(context.userId));
+
+export const resendWelcomeEmail = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { mailConfigured } = await import("@/lib/auth/mail.server");
+    if (!mailConfigured()) throw new Error("Email is not set up on this workspace yet. Download the documents instead.");
+    const sent = await (await import("./welcome.server")).sendWelcomeOnce(context.userId, true);
+    if (!sent) throw new Error("The email could not be sent. Try again in a minute.");
+    return { ok: true };
+  });

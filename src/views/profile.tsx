@@ -1,7 +1,7 @@
 import { InlineLoader } from "@/components/preloader";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Clock, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
+import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Clock, FileText, IdCard, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/ta
 import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
 import { ROLE_LABEL } from "@/lib/workspace/format";
-import { getMyProfile, updateMyProfile, setGithubPhoto } from "@/server/fns";
+import { getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail } from "@/server/fns";
 
 type Profile = Awaited<ReturnType<typeof getMyProfile>>;
 
@@ -156,7 +156,7 @@ export function ProfilePage() {
           <TabsTrigger value="notifications"><Bell className="size-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="security"><KeyRound className="size-4" /> Security</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><Overview p={p} /></TabsContent>
+        <TabsContent value="overview"><div className="space-y-4"><Overview p={p} /><WelcomeDocs /></div></TabsContent>
         <TabsContent value="details"><Details p={p} save={save} /></TabsContent>
         <TabsContent value="notifications"><Notifications p={p} save={save} /></TabsContent>
         <TabsContent value="security">
@@ -175,6 +175,55 @@ export function ProfilePage() {
         </TabsContent>
       </Tabs>
     </Page>
+  );
+}
+
+function saveBase64Pdf(b64: string, filename: string) {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function WelcomeDocs() {
+  const [busy, setBusy] = useState<"letter" | "card" | "mail" | null>(null);
+  async function get(which: "letter" | "card") {
+    setBusy(which);
+    try {
+      const d = await getMyWelcomeDocs();
+      saveBase64Pdf(which === "letter" ? d.letter : d.card, which === "letter" ? "Joining letter.pdf" : `ID card ${d.code}.pdf`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not create the document.");
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function mail() {
+    setBusy("mail");
+    try {
+      await resendWelcomeEmail();
+      toast.success("Sent to your email address.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not send the email.");
+    } finally {
+      setBusy(null);
+    }
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Joining letter and ID card</CardTitle>
+        <CardDescription>Made from your profile. Add your photo first and it appears on the card.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => get("letter")} disabled={busy !== null}>{busy === "letter" ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />} Joining letter (PDF)</Button>
+        <Button variant="outline" onClick={() => get("card")} disabled={busy !== null}>{busy === "card" ? <Loader2 className="size-4 animate-spin" /> : <IdCard className="size-4" />} ID card (PDF)</Button>
+        <Button variant="ghost" onClick={mail} disabled={busy !== null}>{busy === "mail" ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} Email them to me</Button>
+      </CardContent>
+    </Card>
   );
 }
 
