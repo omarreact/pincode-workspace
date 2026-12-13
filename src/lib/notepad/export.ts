@@ -1,7 +1,7 @@
 /** Notepad exports: everything runs in the browser, nothing is uploaded. */
 
 export const PROSE_CSS = `
-  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #111; line-height: 1.55; font-size: 11pt; }
+  body { font-family: Calibri, "Segoe UI", Arial, "Noto Sans Bengali", "Nirmala UI", Vrinda, sans-serif; color: #111; line-height: 1.55; font-size: 11pt; }
   h1 { font-size: 22pt; margin: 18pt 0 8pt; } h2 { font-size: 16pt; margin: 14pt 0 6pt; } h3 { font-size: 13pt; margin: 12pt 0 4pt; }
   p { margin: 0 0 8pt; } ul, ol { margin: 0 0 8pt 20pt; padding: 0; }
   blockquote { margin: 8pt 0; padding: 2pt 12pt; border-left: 3px solid #bbb; color: #444; }
@@ -12,7 +12,7 @@ export const PROSE_CSS = `
   ul[data-type="taskList"] { list-style: none; margin-left: 0; } ul[data-type="taskList"] li { display: flex; gap: 6pt; }
 `;
 
-export const safeName = (title: string) => (title.trim() || "Untitled note").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Untitled note";
+export const safeName = (title: string) => (title.trim() || "Untitled note").replace(/[^\p{L}\p{M}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 80) || "Untitled note";
 
 export function download(name: string, mime: string, data: BlobPart) {
   const url = URL.createObjectURL(new Blob([data], { type: mime }));
@@ -54,23 +54,20 @@ export async function toMarkdown(title: string, html: string): Promise<string> {
 
 export async function toPdf(title: string, html: string) {
   const { default: html2pdf } = await import("html2pdf.js");
-  const host = document.createElement("div");
-  host.style.cssText = "position:fixed;left:-10000px;top:0;width:794px;background:#fff;padding:0";
-  host.innerHTML = `<style>${PROSE_CSS}</style><div style="padding:0 8px">${title ? `<h1>${esc(title)}</h1>` : ""}${html}</div>`;
-  document.body.appendChild(host);
-  try {
-    await html2pdf()
-      .set({
-        margin: [16, 16, 16, 16],
-        filename: `${safeName(title)}.pdf`,
-        image: { type: "jpeg", quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h1", "h2", "h3", "blockquote", "pre"] },
-      } as never)
-      .from(host)
-      .save();
-  } finally {
-    host.remove();
-  }
+  // html2pdf clones this element into its own on-screen overlay, so it must carry its own styles and no off-screen positioning.
+  const sheet = document.createElement("div");
+  sheet.style.cssText = "background:#fff;color:#111";
+  sheet.innerHTML = `<style>${PROSE_CSS}</style>${title ? `<h1>${esc(title)}</h1>` : ""}${html}`;
+  await document.fonts.ready;
+  await html2pdf()
+    .set({
+      margin: [16, 16, 16, 16],
+      filename: `${safeName(title)}.pdf`,
+      image: { type: "jpeg", quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h1", "h2", "h3", "blockquote", "pre"] },
+    } as never)
+    .from(sheet)
+    .save();
 }

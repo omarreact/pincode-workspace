@@ -206,7 +206,7 @@ a.rounded-full:not(.keep-round),
 }
 
 /* Notepad: a white "sheet" like a word processor, independent of dark mode. */
-.notepad-prose { min-height: 22rem; outline: none; font-size: 1rem; line-height: 1.65; color: #171717; }
+.notepad-prose { font-family: "Inter Variable", "Noto Sans Bengali", system-ui, sans-serif; min-height: 22rem; outline: none; font-size: 1rem; line-height: 1.65; color: #171717; }
 .notepad-prose p { margin: 0 0 0.75rem; }
 .notepad-prose h1 { font-size: 1.9rem; font-weight: 700; margin: 1.4rem 0 0.6rem; line-height: 1.2; }
 .notepad-prose h2 { font-size: 1.45rem; font-weight: 650; margin: 1.2rem 0 0.5rem; line-height: 1.25; }

@@ -1,0 +1,23 @@
+/* Bangla + Latin subsets only, so only the needed font files are downloaded. */
+@import "@fontsource/noto-sans-bengali/bengali-400.css";
+@import "@fontsource/noto-sans-bengali/latin-400.css";
+@import "@fontsource/noto-sans-bengali/bengali-700.css";
+@import "@fontsource/noto-sans-bengali/latin-700.css";
+@import "@fontsource/hind-siliguri/bengali-400.css";
+@import "@fontsource/hind-siliguri/latin-400.css";
+@import "@fontsource/hind-siliguri/bengali-700.css";
+@import "@fontsource/hind-siliguri/latin-700.css";
+@import "@fontsource/anek-bangla/bengali-400.css";
+@import "@fontsource/anek-bangla/latin-400.css";
+@import "@fontsource/anek-bangla/bengali-700.css";
+@import "@fontsource/anek-bangla/latin-700.css";
+@import "@fontsource/baloo-da-2/bengali-400.css";
+@import "@fontsource/baloo-da-2/latin-400.css";
+@import "@fontsource/baloo-da-2/bengali-700.css";
+@import "@fontsource/baloo-da-2/latin-700.css";
+@import "@fontsource/noto-serif-bengali/bengali-400.css";
+@import "@fontsource/noto-serif-bengali/latin-400.css";
+@import "@fontsource/noto-serif-bengali/bengali-700.css";
+@import "@fontsource/noto-serif-bengali/latin-700.css";
+@import "@fontsource/tiro-bangla/bengali-400.css";
+@import "@fontsource/tiro-bangla/latin-400.css";

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
-import { TextStyle, Color } from "@tiptap/extension-text-style";
+import { TextStyle, Color, FontFamily } from "@tiptap/extension-text-style";
 import Highlight from "@tiptap/extension-highlight";
 import Placeholder from "@tiptap/extension-placeholder";
 import CharacterCount from "@tiptap/extension-character-count";
@@ -12,12 +12,16 @@ import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, ChevronDown, Code, Download, FilePlus2, Highlighter, Italic, Link2, List, ListChecks,
-  ListOrdered, Minus, Quote, Redo2, Strikethrough, Subscript as SubIcon, Superscript as SupIcon, Table2, Trash2, Underline as UnderlineIcon, Undo2,
+  Languages, ListOrdered, Minus, Quote, Redo2, Strikethrough, Subscript as SubIcon, Superscript as SupIcon, Table2, Trash2, Underline as UnderlineIcon, Undo2,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button, Page, Select } from "@/components/ui";
 import { cn } from "@/components/ui";
+import { AvroTyping } from "@/lib/notepad/avro-extension";
+import { AvroTyper } from "@/lib/notepad/avro";
+import { BANGLA_FONTS } from "@/lib/notepad/fonts";
+import "@/lib/notepad/fonts.css";
 import { download, fullHtml, safeName, toMarkdown, toPdf, wordDoc } from "@/lib/notepad/export";
 import { deleteNote, getNote, listNotes, saveNote } from "@/server/fns";
 import { errText, shortStamp } from "@/lib/workspace/format";
@@ -43,7 +47,7 @@ function Tool({ label, active, disabled, onClick, children }: { label: string; a
 
 const Sep = () => <span className="mx-1 h-5 w-px shrink-0 bg-line" aria-hidden />;
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({ editor, avro, onAvro }: { editor: Editor; avro: boolean; onAvro: (on: boolean) => void }) {
   const [, force] = useState(0);
   useEffect(() => {
     const bump = () => force((n) => n + 1);
@@ -73,6 +77,11 @@ function Toolbar({ editor }: { editor: Editor }) {
         <option value="h2">Heading 2</option>
         <option value="h3">Heading 3</option>
       </Select>
+      <Select aria-label="Font" value={(editor.getAttributes("textStyle").fontFamily as string) || ""} onChange={(e) => (e.target.value ? c().setFontFamily(e.target.value).run() : c().unsetFontFamily().run())} className="h-8 w-40 py-0 text-sm">
+        <option value="">Default font</option>
+        {BANGLA_FONTS.map((f) => (<option key={f.name} value={f.stack}>{f.label}</option>))}
+      </Select>
+      <Tool label={avro ? "Bangla typing is ON (Avro phonetic) — click to turn off" : "Turn on Bangla typing (Avro phonetic): type ami to get আমি"} active={avro} onClick={() => onAvro(!avro)}><Languages className="size-4" /></Tool>
       <Sep />
       <Tool label="Bold (Ctrl+B)" active={editor.isActive("bold")} onClick={() => c().toggleBold().run()}><Bold className="size-4" /></Tool>
       <Tool label="Italic (Ctrl+I)" active={editor.isActive("italic")} onClick={() => c().toggleItalic().run()}><Italic className="size-4" /></Tool>
@@ -128,6 +137,10 @@ export function NotepadPage() {
   const loading = useRef(false);
   const timer = useRef<number | null>(null);
   const saving = useRef<Promise<void> | null>(null);
+  const [avro, setAvro] = useState(false);
+  const titleEl = useRef<HTMLInputElement | null>(null);
+  const titleTyper = useRef(new AvroTyper());
+  const titleCaret = useRef(-1);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -136,6 +149,8 @@ export function NotepadPage() {
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TextStyle,
       Color,
+      FontFamily,
+      AvroTyping,
       Highlight,
       Subscript,
       Superscript,
@@ -154,6 +169,39 @@ export function NotepadPage() {
       markDirty();
     },
   });
+
+  // Remember the Bangla-typing choice on this device.
+  useEffect(() => {
+    try { if (window.localStorage.getItem("notepad-avro") === "1") setAvro(true); } catch { /* storage unavailable */ }
+  }, []);
+  useEffect(() => {
+    if (editor) (editor.storage as unknown as { avro: { enabled: boolean } }).avro.enabled = avro;
+    titleTyper.current.reset();
+    try { window.localStorage.setItem("notepad-avro", avro ? "1" : "0"); } catch { /* storage unavailable */ }
+  }, [avro, editor]);
+
+  function onTitleKey(e: ReactKeyboardEvent<HTMLInputElement>) {
+    const el = e.currentTarget;
+    const typer = titleTyper.current;
+    if (!avro) return;
+    if (e.key !== "Shift" && (e.ctrlKey || e.metaKey || e.altKey || (e.key.length > 1 && e.key !== "Backspace"))) { typer.reset(); return; }
+    const collapsed = el.selectionStart === el.selectionEnd;
+    if (el.selectionStart !== titleCaret.current || !collapsed) typer.reset();
+    const edit = e.key === "Backspace" ? (collapsed ? typer.backspace() : null) : e.key.length === 1 ? typer.key(e.key) : null;
+    if (!edit) return;
+    e.preventDefault();
+    const start = (el.selectionStart ?? 0) - edit.remove;
+    const end = el.selectionEnd ?? 0;
+    const next = (el.value.slice(0, start) + edit.insert + el.value.slice(end)).slice(0, 160);
+    const pos = Math.min(start + edit.insert.length, next.length);
+    titleCaret.current = pos;
+    // Update the field synchronously so fast typing never sees a stale caret, then tell React.
+    el.value = next;
+    el.setSelectionRange(pos, pos);
+    setTitle(next);
+    titleRef.current = next;
+    markDirty();
+  }
 
   const flush = useCallback(async () => {
     if (!editor || !dirty.current) return;
@@ -326,12 +374,14 @@ export function NotepadPage() {
         </aside>
 
         <section className="overflow-hidden rounded-md border border-line bg-surface-2" aria-label="Editor">
-          {editor ? <Toolbar editor={editor} /> : <div className="h-11 border-b border-line bg-surface" />}
+          {editor ? <Toolbar editor={editor} avro={avro} onAvro={setAvro} /> : <div className="h-11 border-b border-line bg-surface" />}
           <div className="max-h-[calc(100vh-17rem)] min-h-[28rem] overflow-y-auto p-3 sm:p-6">
             <div className="notepad-sheet mx-auto max-w-[820px] bg-white px-6 py-8 text-neutral-900 shadow-sm ring-1 ring-black/5 sm:px-12 sm:py-12">
               <input
                 value={title}
                 onChange={(e) => { setTitle(e.target.value); titleRef.current = e.target.value; markDirty(); }}
+                ref={titleEl}
+                onKeyDown={onTitleKey}
                 placeholder="Untitled note"
                 aria-label="Note title"
                 maxLength={160}
@@ -341,7 +391,7 @@ export function NotepadPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-3 py-1.5 text-xs text-muted">
-            <span aria-live="polite" className={state === "error" ? "text-danger" : undefined}>{stateText}</span>
+            <span aria-live="polite" className={state === "error" ? "text-danger" : undefined}>{stateText}{avro ? " · বাংলা typing on (ami → আমি, . → ।)" : ""}</span>
             <span>{words} words · {chars} characters</span>
           </div>
         </section>

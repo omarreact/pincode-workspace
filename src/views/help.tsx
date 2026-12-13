@@ -144,6 +144,22 @@ const SECTIONS: Section[] = [
     ),
   },
   {
+    id: "notepad",
+    title: "Notepad and Bangla typing",
+    body: (
+      <>
+        <P>The <B>Notepad</B> (Knowledge group in the sidebar) is your private word processor. Only you can open your notes, and they save automatically a moment after you stop typing.</P>
+        <UL>
+          <li>Use the toolbar for headings, bold, italic, underline, colours, highlight, alignment, lists, checklists, quotes, links and tables.</li>
+          <li>Choose <B>Download</B> to get the note as a PDF, a Word file (.doc), plain text (.txt), Markdown (.md) or a web page (.html).</li>
+          <li>The <B>Font</B> menu has six free Bangla fonts: Noto Sans Bengali, Hind Siliguri, Anek Bangla, Baloo Da 2, Noto Serif Bengali and Tiro Bangla.</li>
+        </UL>
+        <P><B>Bangla typing (Avro style).</B> Click the language button in the toolbar to turn it on. Then type English letters the way the word sounds and Bangla appears as you type: <B>ami</B> becomes আমি, <B>bangla</B> becomes বাংলা and <B>tumi</B> becomes তুমি. A full stop becomes the danda (।), numbers become Bangla digits, and Backspace steps back one letter at a time. Press the backtick key (`) to stop letters from joining together. It works in the title and the note body, and your choice is remembered on this device.</P>
+        <Tip>On a phone, Avro-style typing works best with a physical keyboard. On-screen keyboards can use their own Bangla keyboard instead; the Bangla fonts work either way.</Tip>
+      </>
+    ),
+  },
+  {
     id: "github",
     title: "GitHub and reports",
     body: (
