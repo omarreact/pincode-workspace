@@ -411,3 +411,13 @@ export const loadWorkload = createServerFn({ method: "POST" })
   .handler(async ({ context }) => (await import("./admin.server")).workload(context.userId));
 
 void run;
+
+export const nearbyPoll = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ after?: number }>)
+  .handler(async ({ context, data }) => (await import("./nearby.server")).nearbyPoll(context.userId, data));
+
+export const nearbySend = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ to: string; kind: string; payload: string }>)
+  .handler(async ({ context, data }) => (await import("./nearby.server")).nearbySend(context.userId, data));

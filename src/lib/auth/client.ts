@@ -17,12 +17,19 @@ import { GROK_PROVIDERS } from "./providers";
  * leaves the bearer token in place, and `onRequest` keeps re-attaching it, so
  * the visitor stays signed in.
  */
+let turnstileToken: string | null = null;
+/** Set by the login page's Turnstile widget; sent with every auth request. */
+export function setTurnstileToken(token: string | null): void {
+  turnstileToken = token;
+}
+
 export const authClient = createAuthClient({
   plugins: [genericOAuthClient()],
   fetchOptions: {
     onRequest(ctx) {
       const token = getBearerToken();
       if (token) ctx.headers.set("Authorization", `Bearer ${token}`);
+      if (turnstileToken) ctx.headers.set("x-turnstile-token", turnstileToken);
       return ctx;
     },
   },

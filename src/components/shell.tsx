@@ -32,6 +32,7 @@ import {
   Timer,
   Trash2,
   Users,
+  Wifi,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -93,6 +94,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     label: "Files",
     items: [
       { to: "/files", label: "File Manager", icon: FolderOpen },
+      { to: "/nearby", label: "Nearby Share", icon: Wifi },
       { to: "/files", label: "Shared With Me", icon: Users, search: { view: "shared" } },
       { to: "/files", label: "Recent", icon: Activity, search: { view: "recent" } },
       { to: "/files", label: "Starred", icon: Star, search: { view: "starred" } },

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandLockup } from "@/components/brand";
 import { GithubIcon, GoogleIcon, XIcon } from "@/components/provider-icons";
 import { cn } from "@/components/ui";
-import { authClient, authEnabled, GROK_PROVIDERS, signIn, signInWithGithub } from "@/lib/auth/client";
+import { Turnstile, turnstileEnabled, type TurnstileHandle } from "@/components/turnstile";
+import { authClient, authEnabled, GROK_PROVIDERS, setTurnstileToken, signIn, signInWithGithub } from "@/lib/auth/client";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { errText } from "@/lib/workspace/format";
@@ -83,6 +84,8 @@ function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [done, setDone] = useState(false);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileHandle>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -96,7 +99,12 @@ function LoginPage() {
   const nameOk = name.trim().length >= 2;
   const strength = useMemo(() => passwordStrength(password), [password]);
   const formValid = emailOk && pwOk && (mode === "in" || nameOk);
+  const captchaOk = !turnstileEnabled || captcha !== null;
   const working = busy || provider !== null || done;
+  function onCaptcha(token: string | null) {
+    setCaptcha(token);
+    setTurnstileToken(token);
+  }
 
   if (isPending) {
     return (
@@ -111,6 +119,7 @@ function LoginPage() {
   if (!authEnabled) return <RedirectToSignIn />;
 
   function fail(message: string) {
+    captchaRef.current?.reset();
     setError(message);
     setShake((n) => n + 1);
   }
@@ -342,9 +351,11 @@ function LoginPage() {
               </div>
             ) : null}
 
+            <Turnstile ref={captchaRef} onToken={onCaptcha} />
+
             <button
               type="submit"
-              disabled={working}
+              disabled={working || !captchaOk}
               className="pin-btn-primary group relative inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
             >
               {done ? (
@@ -374,7 +385,7 @@ function LoginPage() {
             <SocialButton
               label="GitHub"
               loading={provider === "github"}
-              disabled={working}
+              disabled={working || !captchaOk}
               icon={<GithubIcon />}
               onClick={() => social("github", () => signInWithGithub({ callbackURL: "/", errorCallbackURL: "/login" }))}
             />
