@@ -19,6 +19,7 @@ import { Route as WsBoardRouteImport } from './routes/_ws/board'
 import { Route as WsCalendarRouteImport } from './routes/_ws/calendar'
 import { Route as WsDashboardRouteImport } from './routes/_ws/dashboard'
 import { Route as WsGithubRouteImport } from './routes/_ws/github'
+import { Route as WsHelpRouteImport } from './routes/_ws/help'
 import { Route as WsMilestonesRouteImport } from './routes/_ws/milestones'
 import { Route as WsNearbyRouteImport } from './routes/_ws/nearby'
 import { Route as WsNotificationsRouteImport } from './routes/_ws/notifications'
@@ -101,6 +102,11 @@ const WsDashboardRoute = WsDashboardRouteImport.update({
 const WsGithubRoute = WsGithubRouteImport.update({
   id: '/github',
   path: '/github',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsHelpRoute = WsHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
   getParentRoute: () => WsRoute,
 } as any)
 const WsMilestonesRoute = WsMilestonesRouteImport.update({
@@ -284,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof WsCalendarRoute
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
+  '/help': typeof WsHelpRoute
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notifications': typeof WsNotificationsRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByTo {
   '/calendar': typeof WsCalendarRoute
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
+  '/help': typeof WsHelpRoute
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notifications': typeof WsNotificationsRoute
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/_ws/calendar': typeof WsCalendarRoute
   '/_ws/dashboard': typeof WsDashboardRoute
   '/_ws/github': typeof WsGithubRoute
+  '/_ws/help': typeof WsHelpRoute
   '/_ws/milestones': typeof WsMilestonesRoute
   '/_ws/nearby': typeof WsNearbyRoute
   '/_ws/notifications': typeof WsNotificationsRoute
@@ -423,6 +432,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/dashboard'
     | '/github'
+    | '/help'
     | '/milestones'
     | '/nearby'
     | '/notifications'
@@ -468,6 +478,7 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/dashboard'
     | '/github'
+    | '/help'
     | '/milestones'
     | '/nearby'
     | '/notifications'
@@ -514,6 +525,7 @@ export interface FileRouteTypes {
     | '/_ws/calendar'
     | '/_ws/dashboard'
     | '/_ws/github'
+    | '/_ws/help'
     | '/_ws/milestones'
     | '/_ws/nearby'
     | '/_ws/notifications'
@@ -636,6 +648,13 @@ declare module '@tanstack/react-router' {
       path: '/github'
       fullPath: '/github'
       preLoaderRoute: typeof WsGithubRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/help': {
+      id: '/_ws/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof WsHelpRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/milestones': {
@@ -885,6 +904,7 @@ interface WsRouteChildren {
   WsCalendarRoute: typeof WsCalendarRoute
   WsDashboardRoute: typeof WsDashboardRoute
   WsGithubRoute: typeof WsGithubRoute
+  WsHelpRoute: typeof WsHelpRoute
   WsMilestonesRoute: typeof WsMilestonesRoute
   WsNearbyRoute: typeof WsNearbyRoute
   WsNotificationsRoute: typeof WsNotificationsRoute
@@ -919,6 +939,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsCalendarRoute: WsCalendarRoute,
   WsDashboardRoute: WsDashboardRoute,
   WsGithubRoute: WsGithubRoute,
+  WsHelpRoute: WsHelpRoute,
   WsMilestonesRoute: WsMilestonesRoute,
   WsNearbyRoute: WsNearbyRoute,
   WsNotificationsRoute: WsNotificationsRoute,

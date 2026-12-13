@@ -33,6 +33,7 @@ import {
   Trash2,
   Users,
   Wifi,
+  BookOpen,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -123,6 +124,10 @@ const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/admin/roles", label: "Roles & Permissions", icon: Shield, admin: true },
       { to: "/team", label: "Workload", icon: Activity, search: { tab: "workload" } },
     ],
+  },
+  {
+    label: "Help",
+    items: [{ to: "/help", label: "Help & Guide", icon: BookOpen }],
   },
   {
     label: "Administration",
