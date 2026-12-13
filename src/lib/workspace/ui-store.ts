@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type DialogName = "search" | "task" | "project" | null;
+export type DialogName = "task" | "project" | null;
 
 type UiState = {
   dialog: DialogName;

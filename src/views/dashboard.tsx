@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { hrefOf, NAV } from "@/components/shell";
 import { Badge, Button, Card, Page, Select, statusTone } from "@/components/ui";
-import { bytes, errText, isOverdue, labelOf, shortDate, shortStamp, TASK_STATUS_LABEL } from "@/lib/workspace/format";
+import { isAdmin } from "@/lib/workspace/pure";
+import { bytes, errText, isOverdue, labelOf, shortDate, shortStamp, TASK_STATUS_LABEL, ROLE_LABEL } from "@/lib/workspace/format";
 import { classifyLoadError } from "@/lib/deploy-policy";
 import { listMembers, loadDashboard, loadProjects } from "@/server/fns";
 
@@ -66,6 +68,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
           </label>
         </div>
       </Card>
+      <Launchpad admin={Boolean(me.data?.member && isAdmin(me.data.member.role))} />
       {data.isPending && !dash ? (
         <div className="rounded-lg border border-line bg-surface px-4 py-8 text-sm text-muted">Loading overview…</div>
       ) : data.isError ? (
@@ -123,6 +126,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             <TaskList title="My assigned tasks" rows={mine ? dash.upcoming.filter((task) => task.assigneeId === me.data?.member?.userId).concat(dash.mine).filter((task, index, list) => list.findIndex((item) => item.id === task.id) === index).slice(0, 8) : dash.mine} />
             <TaskList title="Upcoming deadlines" rows={dash.upcoming} />
             <TaskList title="Overdue" rows={dash.overdue} overdue />
+            <PeopleOverview rows={dash.workload} members={members.data ?? []} />
             <Card>
               <h2 className="mb-3 text-sm font-semibold">Team workload</h2>
               {dash.workload.length ? dash.workload.map((row) => (
@@ -172,6 +176,58 @@ function Filter({ label, value, onChange, children }: { label: string; value: st
     <label className="text-xs text-muted">{label}
       <Select className="mt-1" value={value} onChange={(event) => onChange(event.target.value)}>{children}</Select>
     </label>
+  );
+}
+
+function Launchpad({ admin }: { admin: boolean }) {
+  return (
+    <section aria-label="Workspace launchpad" className="space-y-3">
+      <h2 className="text-sm font-semibold">Everything in your workspace</h2>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {NAV.map((group) => {
+          const items = group.items.filter((item) => !item.admin || admin);
+          if (!items.length) return null;
+          return (
+            <Card key={group.label} className="p-0">
+              <p className="border-b border-line px-4 py-2.5 text-xs font-semibold tracking-wide text-accent uppercase">{group.label}</p>
+              <ul className="p-1.5">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.to + item.label}>
+                      <Link to={item.to as "/dashboard"} search={item.search as never} className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-ink/90 transition-colors hover:bg-surface-2 hover:text-ink" data-href={hrefOf(item.to, item.search)}>
+                        <Icon className="size-4 shrink-0 text-muted" />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PeopleOverview({ rows, members }: { rows: { userId: string; name: string; open: number }[]; members: { userId: string; name: string; role: string; jobTitle: string; status: string }[] }) {
+  const open = new Map(rows.map((r) => [r.userId, r.open]));
+  const active = members.filter((m) => m.status === "active");
+  return (
+    <Card className="p-0">
+      <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Team overview</h2>
+      {active.length === 0 ? <p className="p-4 text-sm text-muted">No active members yet.</p> : (
+        <ul className="divide-y divide-line">
+          {active.map((m) => (
+            <li key={m.userId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+              <span className="min-w-0"><span className="block truncate font-medium">{m.name}</span><span className="block truncate text-xs text-muted">{m.jobTitle || "—"}</span></span>
+              <span className="flex shrink-0 items-center gap-2"><Badge tone="neutral">{labelOf(ROLE_LABEL, m.role)}</Badge><span className="w-14 text-right text-xs text-muted">{open.get(m.userId) ?? 0} open</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

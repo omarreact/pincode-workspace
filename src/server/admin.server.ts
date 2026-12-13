@@ -13,12 +13,18 @@ import {
 import { isAdmin, uid } from "@/lib/workspace/pure";
 import { readDeployment } from "@/lib/deploy-policy";
 import { restoreStoredBackup, storeBackup } from "./backup.server";
+import { isEncrypted, openSecret, sealSecret } from "./secret-box.server";
 
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
 async function tokenOf(sql: Awaited<ReturnType<typeof db>>): Promise<string> {
   const rows = await sql<Row>`select github_token from workspace_settings where id = 1`;
-  return rows[0] ? str(rows[0], "github_token") : "";
+  const stored = rows[0] ? str(rows[0], "github_token") : "";
+  if (stored && !isEncrypted(stored)) {
+    // Upgrade a legacy plaintext token the first time it is used.
+    await sql`update workspace_settings set github_token = ${sealSecret(stored)} where id = 1`;
+  }
+  return openSecret(stored);
 }
 
 async function gh(token: string, path: string): Promise<unknown> {
@@ -59,11 +65,11 @@ export async function saveGithub(userId: string, input: { token?: string; webhoo
   assertAdmin(member);
   if (input.clearToken) await sql`update workspace_settings set github_token = null where id = 1`;
   else if (input.token && input.token.trim()) {
-    await sql`update workspace_settings set github_token = ${input.token.trim()} where id = 1`;
+    await sql`update workspace_settings set github_token = ${sealSecret(input.token.trim())} where id = 1`;
   }
   if (input.clearSecret) await sql`update workspace_settings set github_webhook_secret = null where id = 1`;
   else if (input.webhookSecret && input.webhookSecret.trim()) {
-    await sql`update workspace_settings set github_webhook_secret = ${input.webhookSecret.trim()} where id = 1`;
+    await sql`update workspace_settings set github_webhook_secret = ${sealSecret(input.webhookSecret.trim())} where id = 1`;
   }
   await logActivity(sql, member.userId, "github.settings", "integration", "github", "Updated GitHub connection settings");
   return githubState(userId);
@@ -150,7 +156,11 @@ export async function githubBrowse(userId: string, repo: string) {
 export async function handleGithubWebhook(request: Request): Promise<Response> {
   const sql = await db();
   const settings = await sql<Row>`select github_webhook_secret from workspace_settings where id = 1`;
-  const secret = settings[0] ? str(settings[0], "github_webhook_secret") : "";
+  const stored = settings[0] ? str(settings[0], "github_webhook_secret") : "";
+  if (stored && !isEncrypted(stored)) {
+    await sql`update workspace_settings set github_webhook_secret = ${sealSecret(stored)} where id = 1`;
+  }
+  const secret = openSecret(stored);
   if (!secret) return new Response("Webhook secret is not configured", { status: 503 });
   const body = await request.text();
   const header = request.headers.get("x-hub-signature-256") ?? "";

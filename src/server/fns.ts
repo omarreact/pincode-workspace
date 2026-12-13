@@ -421,3 +421,35 @@ export const nearbySend = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ to: string; kind: string; payload: string }>)
   .handler(async ({ context, data }) => (await import("./nearby.server")).nearbySend(context.userId, data));
+
+export const getMyProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./profile.server")).getMyProfile(context.userId));
+
+export const updateMyProfile = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<import("./profile.server").ProfileInput>)
+  .handler(async ({ context, data }) => (await import("./profile.server")).updateMyProfile(context.userId, data));
+
+export const getMyAvatar = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./profile.server")).getMyAvatar(context.userId));
+
+export const listNotes = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./notes.server")).listNotes(context.userId));
+
+export const getNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).getNote(context.userId, data.id));
+
+export const saveNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id?: string; title: string; content: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).saveNote(context.userId, data));
+
+export const deleteNote = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./notes.server")).deleteNote(context.userId, data.id));

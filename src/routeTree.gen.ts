@@ -19,11 +19,15 @@ import { Route as WsBoardRouteImport } from './routes/_ws/board'
 import { Route as WsCalendarRouteImport } from './routes/_ws/calendar'
 import { Route as WsDashboardRouteImport } from './routes/_ws/dashboard'
 import { Route as WsGithubRouteImport } from './routes/_ws/github'
+import { Route as WsHelpRouteImport } from './routes/_ws/help'
 import { Route as WsMilestonesRouteImport } from './routes/_ws/milestones'
 import { Route as WsNearbyRouteImport } from './routes/_ws/nearby'
+import { Route as WsNotepadRouteImport } from './routes/_ws/notepad'
 import { Route as WsNotificationsRouteImport } from './routes/_ws/notifications'
+import { Route as WsProfileRouteImport } from './routes/_ws/profile'
 import { Route as WsReportsRouteImport } from './routes/_ws/reports'
 import { Route as WsRoadmapRouteImport } from './routes/_ws/roadmap'
+import { Route as WsSearchRouteImport } from './routes/_ws/search'
 import { Route as WsTasksRouteImport } from './routes/_ws/tasks'
 import { Route as WsTimeRouteImport } from './routes/_ws/time'
 import { Route as WsAdminIndexRouteImport } from './routes/_ws/admin/index'
@@ -103,6 +107,11 @@ const WsGithubRoute = WsGithubRouteImport.update({
   path: '/github',
   getParentRoute: () => WsRoute,
 } as any)
+const WsHelpRoute = WsHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => WsRoute,
+} as any)
 const WsMilestonesRoute = WsMilestonesRouteImport.update({
   id: '/milestones',
   path: '/milestones',
@@ -113,9 +122,19 @@ const WsNearbyRoute = WsNearbyRouteImport.update({
   path: '/nearby',
   getParentRoute: () => WsRoute,
 } as any)
+const WsNotepadRoute = WsNotepadRouteImport.update({
+  id: '/notepad',
+  path: '/notepad',
+  getParentRoute: () => WsRoute,
+} as any)
 const WsNotificationsRoute = WsNotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsProfileRoute = WsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => WsRoute,
 } as any)
 const WsReportsRoute = WsReportsRouteImport.update({
@@ -126,6 +145,11 @@ const WsReportsRoute = WsReportsRouteImport.update({
 const WsRoadmapRoute = WsRoadmapRouteImport.update({
   id: '/roadmap',
   path: '/roadmap',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsSearchRoute = WsSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => WsRoute,
 } as any)
 const WsTasksRoute = WsTasksRouteImport.update({
@@ -284,11 +308,15 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof WsCalendarRoute
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
+  '/help': typeof WsHelpRoute
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
+  '/notepad': typeof WsNotepadRoute
   '/notifications': typeof WsNotificationsRoute
+  '/profile': typeof WsProfileRoute
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
+  '/search': typeof WsSearchRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
   '/admin/backups': typeof WsAdminBackupsRoute
@@ -329,11 +357,15 @@ export interface FileRoutesByTo {
   '/calendar': typeof WsCalendarRoute
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
+  '/help': typeof WsHelpRoute
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
+  '/notepad': typeof WsNotepadRoute
   '/notifications': typeof WsNotificationsRoute
+  '/profile': typeof WsProfileRoute
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
+  '/search': typeof WsSearchRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
   '/admin/backups': typeof WsAdminBackupsRoute
@@ -376,11 +408,15 @@ export interface FileRoutesById {
   '/_ws/calendar': typeof WsCalendarRoute
   '/_ws/dashboard': typeof WsDashboardRoute
   '/_ws/github': typeof WsGithubRoute
+  '/_ws/help': typeof WsHelpRoute
   '/_ws/milestones': typeof WsMilestonesRoute
   '/_ws/nearby': typeof WsNearbyRoute
+  '/_ws/notepad': typeof WsNotepadRoute
   '/_ws/notifications': typeof WsNotificationsRoute
+  '/_ws/profile': typeof WsProfileRoute
   '/_ws/reports': typeof WsReportsRoute
   '/_ws/roadmap': typeof WsRoadmapRoute
+  '/_ws/search': typeof WsSearchRoute
   '/_ws/tasks': typeof WsTasksRoute
   '/_ws/time': typeof WsTimeRoute
   '/_ws/admin/backups': typeof WsAdminBackupsRoute
@@ -423,11 +459,15 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/dashboard'
     | '/github'
+    | '/help'
     | '/milestones'
     | '/nearby'
+    | '/notepad'
     | '/notifications'
+    | '/profile'
     | '/reports'
     | '/roadmap'
+    | '/search'
     | '/tasks'
     | '/time'
     | '/admin/backups'
@@ -468,11 +508,15 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/dashboard'
     | '/github'
+    | '/help'
     | '/milestones'
     | '/nearby'
+    | '/notepad'
     | '/notifications'
+    | '/profile'
     | '/reports'
     | '/roadmap'
+    | '/search'
     | '/tasks'
     | '/time'
     | '/admin/backups'
@@ -514,11 +558,15 @@ export interface FileRouteTypes {
     | '/_ws/calendar'
     | '/_ws/dashboard'
     | '/_ws/github'
+    | '/_ws/help'
     | '/_ws/milestones'
     | '/_ws/nearby'
+    | '/_ws/notepad'
     | '/_ws/notifications'
+    | '/_ws/profile'
     | '/_ws/reports'
     | '/_ws/roadmap'
+    | '/_ws/search'
     | '/_ws/tasks'
     | '/_ws/time'
     | '/_ws/admin/backups'
@@ -638,6 +686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsGithubRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/help': {
+      id: '/_ws/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof WsHelpRouteImport
+      parentRoute: typeof WsRoute
+    }
     '/_ws/milestones': {
       id: '/_ws/milestones'
       path: '/milestones'
@@ -652,11 +707,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsNearbyRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/notepad': {
+      id: '/_ws/notepad'
+      path: '/notepad'
+      fullPath: '/notepad'
+      preLoaderRoute: typeof WsNotepadRouteImport
+      parentRoute: typeof WsRoute
+    }
     '/_ws/notifications': {
       id: '/_ws/notifications'
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof WsNotificationsRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/profile': {
+      id: '/_ws/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof WsProfileRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/reports': {
@@ -671,6 +740,13 @@ declare module '@tanstack/react-router' {
       path: '/roadmap'
       fullPath: '/roadmap'
       preLoaderRoute: typeof WsRoadmapRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/search': {
+      id: '/_ws/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof WsSearchRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/tasks': {
@@ -885,11 +961,15 @@ interface WsRouteChildren {
   WsCalendarRoute: typeof WsCalendarRoute
   WsDashboardRoute: typeof WsDashboardRoute
   WsGithubRoute: typeof WsGithubRoute
+  WsHelpRoute: typeof WsHelpRoute
   WsMilestonesRoute: typeof WsMilestonesRoute
   WsNearbyRoute: typeof WsNearbyRoute
+  WsNotepadRoute: typeof WsNotepadRoute
   WsNotificationsRoute: typeof WsNotificationsRoute
+  WsProfileRoute: typeof WsProfileRoute
   WsReportsRoute: typeof WsReportsRoute
   WsRoadmapRoute: typeof WsRoadmapRoute
+  WsSearchRoute: typeof WsSearchRoute
   WsTasksRoute: typeof WsTasksRoute
   WsTimeRoute: typeof WsTimeRoute
   WsAdminBackupsRoute: typeof WsAdminBackupsRoute
@@ -919,11 +999,15 @@ const WsRouteChildren: WsRouteChildren = {
   WsCalendarRoute: WsCalendarRoute,
   WsDashboardRoute: WsDashboardRoute,
   WsGithubRoute: WsGithubRoute,
+  WsHelpRoute: WsHelpRoute,
   WsMilestonesRoute: WsMilestonesRoute,
   WsNearbyRoute: WsNearbyRoute,
+  WsNotepadRoute: WsNotepadRoute,
   WsNotificationsRoute: WsNotificationsRoute,
+  WsProfileRoute: WsProfileRoute,
   WsReportsRoute: WsReportsRoute,
   WsRoadmapRoute: WsRoadmapRoute,
+  WsSearchRoute: WsSearchRoute,
   WsTasksRoute: WsTasksRoute,
   WsTimeRoute: WsTimeRoute,
   WsAdminBackupsRoute: WsAdminBackupsRoute,
