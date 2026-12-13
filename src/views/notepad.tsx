@@ -1,3 +1,4 @@
+import { InlineLoader } from "@/components/preloader";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -350,7 +351,7 @@ export function NotepadPage() {
       <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <aside className="rounded-md border border-line bg-surface lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto" aria-label="Your notes">
           <p className="border-b border-line px-3 py-2 text-xs font-semibold tracking-wide text-muted uppercase">Your notes ({list.length})</p>
-          {notes.isPending ? <p className="p-3 text-sm text-muted">Loading…</p> : null}
+          {notes.isPending ? <InlineLoader /> : null}
           {!notes.isPending && list.length === 0 ? <p className="p-3 text-sm text-muted">No notes yet. Start typing — it saves automatically.</p> : null}
           <ul>
             {list.map((n) => (

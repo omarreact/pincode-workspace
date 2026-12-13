@@ -231,6 +231,8 @@ a.rounded-full:not(.keep-round),
 .notepad-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #a3a3a3; float: left; height: 0; pointer-events: none; }
 
 /* ---- Preloader ---------------------------------------------------------- */
+.pl-screen { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: var(--color-bg); color: var(--color-ink); }
+.pl-inline { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1.5rem 0; width: 100%; }
 #app-preloader {
   position: fixed;
   inset: 0;
@@ -248,29 +250,29 @@ a.rounded-full:not(.keep-round),
   visibility: hidden;
   pointer-events: none;
 }
-#app-preloader .pl-card {
+#app-preloader .pl-card, .pl-screen .pl-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
   animation: pl-rise 0.5s ease both;
 }
-#app-preloader .pl-mark {
+#app-preloader .pl-mark, .pl-screen .pl-mark, .pl-inline .pl-mark {
   width: 3.5rem;
   height: 3.5rem;
   margin-bottom: 0.75rem;
   animation: pl-pulse 1.6s ease-in-out infinite;
 }
-#app-preloader .pl-name {
+#app-preloader .pl-name, .pl-screen .pl-name, .pl-inline .pl-name {
   font-weight: 700;
   letter-spacing: 0.04em;
   font-size: 1.125rem;
 }
-#app-preloader .pl-sub {
+#app-preloader .pl-sub, .pl-screen .pl-sub, .pl-inline .pl-sub {
   font-size: 0.8125rem;
   color: var(--color-muted);
 }
-#app-preloader .pl-bar {
+#app-preloader .pl-bar, .pl-screen .pl-bar, .pl-inline .pl-bar {
   margin-top: 1.25rem;
   width: 9rem;
   height: 3px;
@@ -278,7 +280,7 @@ a.rounded-full:not(.keep-round),
   border-radius: 999px;
   background: var(--color-line);
 }
-#app-preloader .pl-bar span {
+#app-preloader .pl-bar span, .pl-screen .pl-bar span, .pl-inline .pl-bar span {
   display: block;
   width: 40%;
   height: 100%;
@@ -286,6 +288,8 @@ a.rounded-full:not(.keep-round),
   background: var(--color-accent);
   animation: pl-slide 1.2s ease-in-out infinite;
 }
+.pl-inline .pl-mark { width: 1.75rem; height: 1.75rem; margin-bottom: 0; }
+.pl-inline .pl-bar { margin-top: 0; width: 6rem; }
 @keyframes pl-slide { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
 @keyframes pl-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.07); opacity: 0.85; } }
 @keyframes pl-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

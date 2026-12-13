@@ -1,3 +1,4 @@
+import { InlineLoader } from "@/components/preloader";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Circle, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -81,7 +82,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
         </div>
       </Card> : null}
       {data.isPending && !dash ? (
-        <div className="rounded-lg border border-line bg-surface px-4 py-8 text-sm text-muted">Loading overview…</div>
+        <InlineLoader />
       ) : data.isError ? (
         <Card>
           <h2 className="text-sm font-semibold">

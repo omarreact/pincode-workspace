@@ -1,3 +1,4 @@
+import { InlineLoader } from "@/components/preloader";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Clock, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
@@ -457,7 +458,7 @@ function Security() {
         <Card>
           <CardHeader><CardTitle>Sign-in methods</CardTitle><CardDescription>How you can get into your account.</CardDescription></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            {accounts.isPending ? <span className="text-sm text-muted">Loading…</span> : providers.length ? providers.map((n) => <Badge key={n} variant="secondary">{n}</Badge>) : <span className="text-sm text-muted">None found.</span>}
+            {accounts.isPending ? <InlineLoader className="!w-auto !py-1" /> : providers.length ? providers.map((n) => <Badge key={n} variant="secondary">{n}</Badge>) : <span className="text-sm text-muted">None found.</span>}
           </CardContent>
         </Card>
         <Card>

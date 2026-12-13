@@ -29,3 +29,27 @@ export function PreloaderDone() {
   }, []);
   return null;
 }
+
+/** Same look as the first-load screen, for every later loading state. */
+export function PageLoader() {
+  return (
+    <div className="pl-screen" role="status" aria-live="polite" aria-label="Loading">
+      <div className="pl-card">
+        <img src="/brand/pincode-mark.svg" alt="" width={56} height={56} className="pl-mark" />
+        <div className="pl-name">PINCODE IT</div>
+        <div className="pl-sub">Team Workspace</div>
+        <div className="pl-bar" aria-hidden="true"><span /></div>
+      </div>
+    </div>
+  );
+}
+
+/** Small version for a card, list or panel that is still loading. */
+export function InlineLoader({ className = "" }: { className?: string }) {
+  return (
+    <div className={`pl-inline ${className}`} role="status" aria-live="polite" aria-label="Loading">
+      <img src="/brand/pincode-mark.svg" alt="" width={28} height={28} className="pl-mark" />
+      <div className="pl-bar" aria-hidden="true"><span /></div>
+    </div>
+  );
+}
