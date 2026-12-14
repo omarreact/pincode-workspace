@@ -354,7 +354,7 @@ export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
   doc.setFont("InterTight", "bold").setFontSize(8.6); text(doc, DEEP);
   doc.text("PINCODE IT", X + 11, Y + 7.8);
 
-  const qr = await QRCode.toDataURL(`${siteUrl()}/team/${data.userId}`, { margin: 0, width: 300 });
+  const qr = await QRCode.toDataURL(`${siteUrl()}/team/${data.userId}`, { margin: 0, width: 300, color: { dark: "#0B3D2E", light: "#FFFFFF" } });
   const qs = 24.2, qx = X + W - 4.5 - qs, qy = Y + 3.6;
   fill(doc, [255, 255, 255]); doc.roundedRect(qx, qy, qs, qs, 3.5, 3.5, "F");
   doc.addImage(qr, "PNG", qx + 1.9, qy + 1.9, qs - 3.8, qs - 3.8);
