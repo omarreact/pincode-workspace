@@ -79,7 +79,7 @@ export function ChatRoom({ id }: { id: string }) {
 
 function ChatShell({ scope, id }: { scope?: string; id?: string }) {
   return (
-    <div className="flex h-[calc(100dvh-8rem)] min-h-[520px] overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+    <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-surface">
       <ChatList scope={scope} activeId={id} className={id ? "hidden lg:flex" : "flex"} />
       <section className={`min-w-0 flex-1 ${id ? "flex" : "hidden lg:flex"}`}>
         {id ? <Conversation key={id} id={id} /> : <ChatPlaceholder />}

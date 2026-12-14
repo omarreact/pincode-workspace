@@ -341,7 +341,7 @@ export function WorkspaceFrame() {
           </Link>
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className="mx-auto w-full max-w-7xl px-3 py-5 md:px-6">
+        <main className={pathname.startsWith("/chat") ? "w-full" : "mx-auto w-full max-w-7xl px-3 py-5 md:px-6"}>
           <Outlet />
         </main>
       </div>
