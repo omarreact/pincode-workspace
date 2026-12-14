@@ -25,9 +25,10 @@ import { toast } from "sonner";
 import { Button, Input, Modal } from "@/components/ui";
 import { UserAvatar } from "@/components/user-avatar";
 import { errText } from "@/lib/workspace/format";
+import { scopeOf } from "@/lib/workspace/permissions";
 import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
 import type { Channel, ChatMessage } from "@/lib/workspace/types";
-import { boot, createChannel, createDm, createMeeting, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
+import { boot, createChannel, createDm, createMeeting, deleteChannel, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
 
 const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const EMOJI = "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😍 🥰 😘 😎 🤩 🥳 😇 🤔 😐 😴 😢 😭 😡 🤯 😱 🙄 😬 🤗 🫡 👍 👎 👏 🙌 🙏 💪 👌 ✌️ 🤝 👀 🔥 ✨ 🎉 ❤️ 💙 💯 ✅ ❌ ⚠️ 🚀 💡 📌 📎 📅 ⏰ ☕ 🍕".split(" ");
@@ -428,6 +429,26 @@ function Conversation({ id }: { id: string }) {
         <button disabled={calling} className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Video call" title="Start video call" onClick={() => void startCall(false)}><Video className="size-5" /></button>
         <button disabled={calling} className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Voice call" title="Start voice call" onClick={() => void startCall(true)}><Phone className="size-5" /></button>
         <button className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Search in chat" onClick={() => { setSearching((s) => !s); setFilter(""); }}><Search className="size-5" /></button>
+        {scopeOf(session.data?.member?.role ?? "viewer", "channel", "delete") !== "none" && channel?.name !== "general" && channel?.name !== "announcements" ? (
+          <button
+            className="grid size-10 place-items-center rounded-full text-danger hover:bg-surface-2"
+            aria-label={isDm ? "Delete conversation" : "Delete channel"}
+            title={isDm ? "Delete conversation" : "Delete channel"}
+            onClick={async () => {
+              if (!window.confirm(`${isDm ? "Delete this conversation" : "Delete this channel"} with all its messages? Shared files move to the trash.`)) return;
+              try {
+                await deleteChannel({ data: { id } });
+                toast.success("Deleted.");
+                await client.invalidateQueries({ queryKey: ["channels"] });
+                await navigate({ to: "/chat", search: { scope: undefined } });
+              } catch (e) {
+                toast.error(errText(e));
+              }
+            }}
+          >
+            <Trash2 className="size-5" />
+          </button>
+        ) : null}
       </header>
 
       {searching ? (

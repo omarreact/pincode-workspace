@@ -561,3 +561,37 @@ export const driveShare = createServerFn({ method: "POST" })
 export const driveDisconnect = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./drive.server")).driveDisconnect(context.userId));
+
+export const deleteProject = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string; confirmName: string }>)
+  .handler(async ({ context, data }) => (await import("./crud.server")).deleteProject(context.userId, data));
+
+export const deleteTask = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./crud.server")).deleteTask(context.userId, data));
+
+export const deleteChannel = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./crud.server")).deleteChannel(context.userId, data));
+
+export const integrationStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./integrations.server")).integrationStatus(context.userId));
+
+export const saveIntegrationKey = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ provider: string; key: string; value: string }>)
+  .handler(async ({ context, data }) => (await import("./integrations.server")).saveIntegrationKey(context.userId, data));
+
+export const clearIntegrationKey = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ key: string }>)
+  .handler(async ({ context, data }) => (await import("./integrations.server")).clearIntegrationKey(context.userId, data));
+
+export const testIntegration = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ provider: string }>)
+  .handler(async ({ context, data }) => (await import("./integrations.server")).testIntegration(context.userId, data));

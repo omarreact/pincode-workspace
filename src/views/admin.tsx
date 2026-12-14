@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, Empty, Field, Input, Page } from "@/components/ui";
-import { bytes, errText, ROLE_LABEL, shortStamp } from "@/lib/workspace/format";
+import { bytes, errText, ROLE_LABEL, ROLES, shortStamp } from "@/lib/workspace/format";
+import { RESOURCES, RESOURCE_LABEL, SCOPE_LABEL, scopeOf } from "@/lib/workspace/permissions";
 import { createBackup, loadAudit, loadBackups, loadHealth, loadSettings, loadStorage, restoreBackup, saveSettings } from "@/server/fns";
 
 export function SettingsPage() {
@@ -135,23 +136,36 @@ export function BackupsPage() {
 }
 
 export function RolesPage() {
-  const rows = [
-    ["Super Admin", "Users, storage, backups, audit, every project"],
-    ["Administrator", "Projects, team, tasks, files, settings"],
-    ["Project Manager", "Assigned projects, tasks, discussions, announcements"],
-    ["Developer", "Assigned projects, tasks, files, documentation"],
-    ["Designer", "Assigned projects, design files, own tasks"],
-    ["Viewer", "Read-only on permitted projects"],
-  ];
+  const [role, setRole] = useState("admin");
   return (
-    <Page title="Roles and permissions" lede="These rules are checked on the server for every change.">
-      <div className="space-y-2">
-        {rows.map(([role, access]) => (
-          <Card key={role}><p className="font-medium">{role}</p><p className="text-sm text-muted">{access}</p></Card>
+    <Page title="Roles and permissions" lede="One table decides who can create, read, update and delete each kind of record. The server checks it on every change.">
+      <div className="flex gap-2 overflow-x-auto">
+        {ROLES.map((r) => (
+          <button key={r} className={`h-10 shrink-0 rounded-full px-4 text-sm ${role === r ? "pin-btn-primary font-semibold" : "bg-surface ring-1 ring-line"}`} onClick={() => setRole(r)}>{ROLE_LABEL[r]}</button>
         ))}
       </div>
-      <p className="text-xs text-muted">Role labels: {Object.values(ROLE_LABEL).join(", ")}.</p>
-      <Badge tone="neutral">Server enforced</Badge>
+      <Card className="overflow-x-auto p-0">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-muted">
+              <th className="px-4 py-3 font-medium">Record</th>
+              {(["create", "read", "update", "delete"] as const).map((a) => <th key={a} className="px-3 py-3 font-medium capitalize">{a}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {RESOURCES.map((res) => (
+              <tr key={res} className="border-b border-line/60 last:border-0">
+                <td className="px-4 py-2.5 font-medium">{RESOURCE_LABEL[res]}</td>
+                {(["create", "read", "update", "delete"] as const).map((a) => {
+                  const scope = res === "member" && a === "delete" && role !== "super_admin" ? "none" : scopeOf(role, res, a);
+                  return <td key={a} className="px-3 py-2.5"><Badge tone={scope === "none" ? "neutral" : "accent"}>{SCOPE_LABEL[scope]}</Badge></td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <p className="text-xs text-muted">"Own projects" means projects the person belongs to. "Own items" means records they created. Administrators see every project.</p>
     </Page>
   );
 }

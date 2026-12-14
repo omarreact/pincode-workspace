@@ -148,7 +148,8 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/admin/backups", label: "Backups", icon: Archive, admin: true },
       { to: "/admin/security", label: "Security & Audit", icon: Shield, admin: true },
       { to: "/admin/health", label: "Server Health", icon: HeartPulse, admin: true },
-      { to: "/github", label: "Integrations", icon: Github, admin: true },
+      { to: "/admin/integrations", label: "Integrations", icon: Github, admin: true },
+      { to: "/admin/roles", label: "Roles & Permissions", icon: Shield, admin: true },
     ],
   },
 ];

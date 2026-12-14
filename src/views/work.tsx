@@ -5,10 +5,12 @@ import { toast } from "sonner";
 import { Badge, Button, Card, Empty, Field, Input, Modal, Page, priorityTone, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canWrite } from "@/lib/workspace/pure";
+import { scopeOf } from "@/lib/workspace/permissions";
 import { errText, isOverdue, labelOf, minutesLabel, PRIORITIES, PRIORITY_LABEL, shortDate, shortStamp, TASK_STATUSES, TASK_STATUS_LABEL } from "@/lib/workspace/format";
 import {
   addComment,
   boot,
+  deleteTask,
   bulkUpdateTasks,
   createTask,
   deleteMilestone,
@@ -381,6 +383,8 @@ export function TaskDrawer({ id, onClose }: { id: string; onClose: () => void })
   const client = useQueryClient();
   const task = useQuery({ queryKey: ["task", id], queryFn: () => loadTask({ data: { id } }) });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => loadProjects({ data: {} }) });
+  const session = useQuery({ queryKey: ["boot"], queryFn: () => boot() });
+  const role = session.data?.member?.role ?? "viewer";
   const [comment, setComment] = useState("");
   const [subtask, setSubtask] = useState("");
   const [dependsOn, setDependsOn] = useState("");
@@ -490,7 +494,28 @@ export function TaskDrawer({ id, onClose }: { id: string; onClose: () => void })
             {detail.activity.map((item) => <p key={item.id} className="text-xs text-muted">{shortStamp(item.createdAt)} · {item.actor} {item.action} {item.detail}</p>)}
           </div>
           <p className="text-xs text-muted">Project {projects.data?.find((project) => project.id === detail.task.projectId)?.name}. <Link to="/projects/$id" params={{ id: detail.task.projectId }} className="text-accent">Open project</Link></p>
-          <Button variant="ghost" onClick={() => void startTimer({ data: { taskId: id, projectId: detail.task.projectId } }).then(() => client.invalidateQueries({ queryKey: ["boot"] }))}>Track time on this task</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => void startTimer({ data: { taskId: id, projectId: detail.task.projectId } }).then(() => client.invalidateQueries({ queryKey: ["boot"] }))}>Track time on this task</Button>
+            {scopeOf(role, "task", "delete") !== "none" ? (
+              <Button
+                variant="ghost"
+                className="text-danger"
+                onClick={async () => {
+                  if (!window.confirm("Delete this task and its subtasks? This cannot be undone.")) return;
+                  try {
+                    await deleteTask({ data: { id } });
+                    toast.success("Task deleted.");
+                    onClose();
+                    await client.invalidateQueries();
+                  } catch (error) {
+                    toast.error(errText(error));
+                  }
+                }}
+              >
+                Delete task
+              </Button>
+            ) : null}
+          </div>
         </div>
       )}
     </Modal>

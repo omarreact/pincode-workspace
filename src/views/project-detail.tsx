@@ -1,12 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, Empty, Field, Input, Page, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canManageProjects, canWrite } from "@/lib/workspace/pure";
+import { scopeOf } from "@/lib/workspace/permissions";
 import { errText, labelOf, PRIORITIES, PRIORITY_LABEL, PROJECT_STATUSES, PROJECT_STATUS_LABEL, shortDate, shortStamp, TASK_STATUS_LABEL } from "@/lib/workspace/format";
-import { boot, listMembers, loadDocs, loadProject, loadTasks, setProjectMembers, updateProject } from "@/server/fns";
+import { boot, deleteProject, listMembers, loadDocs, loadProject, loadTasks, setProjectMembers, updateProject } from "@/server/fns";
 import { TaskDrawer } from "./work";
 
 const TABS = ["overview", "tasks", "board", "files", "discussions", "documentation", "timeline", "members", "activity"] as const;
@@ -22,6 +23,7 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
   const role = session.data?.member?.role ?? "viewer";
   const project = detail.data?.project;
   const [editing, setEditing] = useState(false);
+  const navigate = useNavigate();
 
   if (detail.isPending) return <div className="h-40 animate-pulse rounded-lg bg-surface-2" />;
   if (detail.isError || !project) return <Empty title="Project unavailable" body={detail.error ? errText(detail.error) : "Not found."} />;
@@ -53,6 +55,20 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
     }
   }
 
+  async function remove() {
+    if (!project) return;
+    const typed = window.prompt(`This deletes the project, its tasks, milestones and discussions. Its files move to the trash.\n\nType "${project.name}" to confirm.`);
+    if (typed == null) return;
+    try {
+      await deleteProject({ data: { id, confirmName: typed } });
+      toast.success("Project deleted.");
+      await client.invalidateQueries();
+      await navigate({ to: "/projects", search: {} as never });
+    } catch (error) {
+      toast.error(errText(error));
+    }
+  }
+
   return (
     <Page
       title={project.name}
@@ -61,6 +77,7 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
         <>
           {canWrite(role) ? <Button onClick={() => ui.open("task", id)}>Add task</Button> : null}
           {canManageProjects(role) ? <Button variant="outline" onClick={() => setEditing((value) => !value)}>{editing ? "Close editor" : "Edit"}</Button> : null}
+          {scopeOf(role, "project", "delete") === "all" ? <Button variant="outline" className="text-danger" onClick={() => void remove()}>Delete</Button> : null}
         </>
       }
     >
