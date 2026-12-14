@@ -47,8 +47,8 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
 
   return (
     <Page
-      title={mine ? "My dashboard" : "Overview"}
-      lede={mine ? "Work assigned to you, from the live project records." : "Counts and lists come from the workspace database. Empty means nothing has been recorded yet."}
+      title={mine ? "My dashboard" : greeting(me.data?.member?.name)}
+      lede={mine ? "Work assigned to you, from the live project records." : dash ? (dash.upcoming.length ? `${dash.upcoming.length} upcoming deadline${dash.upcoming.length === 1 ? "" : "s"} across ${dash.stats.activeProjects} active project${dash.stats.activeProjects === 1 ? "" : "s"}.` : "Nothing is due soon. Counts and lists come from the live workspace records.") : "Loading the latest from the workspace."}
     >
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
@@ -103,7 +103,21 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} />
             <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
           </div>
-          <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "completed")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
+          <div className="grid gap-4 lg:grid-cols-5">
+            <div className="lg:col-span-2">
+              <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "completed")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
+            </div>
+            <Card className="lg:col-span-3">
+              <h2 className="mb-2 text-lg">Recent activity</h2>
+              {dash.activity.length ? dash.activity.slice(0, 6).map((item) => (
+                <div key={item.id} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent-ink">{(item.actor || "?").charAt(0).toUpperCase()}</span>
+                  <p className="min-w-0 flex-1 text-sm"><span className="font-semibold">{item.actor}</span> <span className="text-muted">{item.detail}</span></p>
+                  <span className="shrink-0 text-xs text-muted">{shortStamp(item.createdAt)}</span>
+                </div>
+              )) : <p className="text-sm text-muted">No activity recorded yet.</p>}
+            </Card>
+          </div>
           {!mine ? <GetStarted steps={[
             { label: "Create your first project", done: dash.stats.totalProjects > 0, to: "/projects" },
             { label: "Add a task", done: dash.stats.totalTasks > 0, to: "/tasks" },
@@ -142,12 +156,6 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             </Card>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <h2 className="mb-3 text-sm font-semibold">Activity</h2>
-              {dash.activity.length ? dash.activity.map((item) => (
-                <p key={item.id} className="py-1 text-sm"><span className="font-medium">{item.actor}</span> {item.detail} <span className="text-xs text-muted">{shortStamp(item.createdAt)}</span></p>
-              )) : <p className="text-sm text-muted">No activity recorded.</p>}
-            </Card>
             <TaskList title="My assigned tasks" rows={mine ? dash.upcoming.filter((task) => task.assigneeId === me.data?.member?.userId).concat(dash.mine).filter((task, index, list) => list.findIndex((item) => item.id === task.id) === index).slice(0, 8) : dash.mine} />
             <TaskList title="Upcoming deadlines" rows={dash.upcoming} />
             <TaskList title="Overdue" rows={dash.overdue} overdue />
@@ -257,6 +265,13 @@ function PeopleOverview({ rows, members }: { rows: { userId: string; name: strin
       )}
     </Card>
   );
+}
+
+function greeting(name?: string): string {
+  const h = new Date().getHours();
+  const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  const first = name?.trim().split(/\s+/)[0];
+  return first ? `${part}, ${first}` : "Overview";
 }
 
 const TILE: Record<string, string> = {
