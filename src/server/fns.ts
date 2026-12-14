@@ -543,3 +543,21 @@ export const deleteLicense = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ id: string }>)
   .handler(async ({ context, data }) => (await import("./licenses.server")).deleteLicense(context.userId, data.id));
+
+export const driveStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./drive.server")).driveStatus(context.userId));
+
+export const driveUploadTarget = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ sub: "Received files" | "Files" }>)
+  .handler(async ({ context, data }) => (await import("./drive.server")).driveUploadTarget(context.userId, data.sub));
+
+export const driveShare = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ fileId: string }>)
+  .handler(async ({ context, data }) => (await import("./drive.server")).driveShare(context.userId, data.fileId));
+
+export const driveDisconnect = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./drive.server")).driveDisconnect(context.userId));

@@ -1,8 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Ban, Check, ClipboardCopy, Download, FileUp, Globe, History, Loader2, MessageSquareText, RotateCw, Send, Shield, Trash2, Users, Video, Wifi, X, Zap } from "lucide-react";
+import { Ban, Check, Cloud, ClipboardCopy, Download, FileUp, Globe, History, Loader2, MessageSquareText, RotateCw, Send, Shield, Trash2, Users, Video, Wifi, X, Zap } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Empty, Modal, Page } from "@/components/ui";
+import { saveToDrive, shareDriveFile } from "@/lib/drive";
 import { fmt, useNearby, type Peer, type Transfer } from "@/lib/nearby/provider";
 import { errText } from "@/lib/workspace/format";
 import { createMeeting } from "@/server/fns";
@@ -249,7 +250,13 @@ export function NearbyPage() {
                         ) : t.state === "failed" || t.state === "cancelled" || t.state === "declined" ? (
                           t.dir === "send" && (t.file || t.kind === "text") ? <button className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-sm" onClick={() => retry(t)}><RotateCw className="size-4" /> Retry</button> : null
                         ) : t.state === "done" ? (
-                          <Check className="size-5 text-ok" />
+                          <>
+                            {t.dir === "receive" && t.blob && !t.drive ? (
+                              <button className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-xs hover:bg-surface-2" onClick={() => void saveToDrive(t.blob as Blob, t.name, "Received files").then((r) => { toast.success("Saved to your Google Drive."); void shareDriveFile(r.id); }).catch((e) => toast.error(errText(e)))}><Cloud className="size-3.5" /> Save to Drive</button>
+                            ) : null}
+                            {t.drive ? <a className="text-xs text-accent underline" href={t.drive} target="_blank" rel="noreferrer">Open in Drive</a> : null}
+                            <Check className="size-5 text-ok" />
+                          </>
                         ) : null}
                       </div>
                     </div>

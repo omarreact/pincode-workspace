@@ -1,7 +1,7 @@
 import { InlineLoader } from "@/components/preloader";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Clock, FileText, IdCard, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
+import { Activity, Bell, Briefcase, Calendar, Camera, CheckCircle2, Cloud, Clock, FileText, IdCard, KeyRound, Laptop, Loader2, LogOut, Mail, MapPin, Phone, ShieldCheck, Trash2, User2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
@@ -12,7 +12,8 @@ import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
 import { saveBase64Pdf } from "@/lib/save-pdf";
 import { ROLE_LABEL } from "@/lib/workspace/format";
-import { getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail, getMyOfficialEmail } from "@/server/fns";
+import { getAutoSave, setAutoSave } from "@/lib/drive";
+import { driveDisconnect, driveStatus, getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail, getMyOfficialEmail } from "@/server/fns";
 
 type Profile = Awaited<ReturnType<typeof getMyProfile>>;
 
@@ -157,7 +158,7 @@ export function ProfilePage() {
           <TabsTrigger value="notifications"><Bell className="size-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="security"><KeyRound className="size-4" /> Security</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><div className="space-y-4"><Overview p={p} /><OfficialEmailCard /><WelcomeDocs /></div></TabsContent>
+        <TabsContent value="overview"><div className="space-y-4"><Overview p={p} /><OfficialEmailCard /><DriveCard /><WelcomeDocs /></div></TabsContent>
         <TabsContent value="details"><Details p={p} save={save} /></TabsContent>
         <TabsContent value="notifications"><Notifications p={p} save={save} /></TabsContent>
         <TabsContent value="security">
@@ -566,5 +567,55 @@ function Security() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function DriveCard() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["drive-status"], queryFn: () => driveStatus() });
+  const [auto, setAuto] = useState(getAutoSave());
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const state = p.get("drive");
+    if (!state) return;
+    if (state === "connected") toast.success("Google Drive connected.");
+    else if (state === "denied") toast.error("Google Drive was not connected.");
+    else if (state === "unconfigured") toast.error("Google Drive is not set up on this server yet.");
+    else toast.error(p.get("msg") || "Could not connect Google Drive.");
+    void qc.invalidateQueries({ queryKey: ["drive-status"] });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [qc]);
+  const d = q.data;
+  if (!d) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Cloud className="size-4" /> Google Drive</CardTitle>
+        <CardDescription>Save files to your own Google Drive and get a share link. The workspace only sees the PINCODE Workspace folder it creates, never the rest of your Drive.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {d.connected ? (
+          <>
+            <p className="font-medium">{d.email ? `Connected as ${d.email}` : "Connected"}</p>
+            <label className="flex items-center gap-3">
+              <Switch checked={auto} onCheckedChange={(on) => { setAuto(on); setAutoSave(on); }} />
+              <span>Automatically save files I receive on Nearby share to <b>PINCODE Workspace / Received files</b> (this browser)</span>
+            </label>
+          </>
+        ) : d.configured ? (
+          <p className="text-muted">Not connected. Press Connect and choose your Google account.</p>
+        ) : (
+          <p className="text-muted">An administrator still needs to turn on Google Drive for this workspace.</p>
+        )}
+      </CardContent>
+      <CardFooter className="gap-2">
+        {d.connected ? (
+          <Button variant="outline" disabled={busy} onClick={async () => { setBusy(true); try { await driveDisconnect(); await qc.invalidateQueries({ queryKey: ["drive-status"] }); toast.success("Google Drive disconnected."); } finally { setBusy(false); } }}>Disconnect</Button>
+        ) : d.configured ? (
+          <a className={buttonVariants({ variant: "default" })} href="/api/drive/connect">Connect Google Drive</a>
+        ) : null}
+      </CardFooter>
+    </Card>
   );
 }

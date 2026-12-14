@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { getAutoSave, saveToDrive, shareDriveFile } from "@/lib/drive";
 import { playSound, showSystemNotification } from "@/lib/sound";
 import { declineCall, nearbyIce, nearbyPoll, nearbySend } from "@/server/fns";
 
@@ -23,6 +24,8 @@ export type Transfer = {
   error?: string;
   file?: File;
   kind?: "file" | "text";
+  blob?: Blob;
+  drive?: string;
   text?: string;
   speed?: number;
   at?: number;
@@ -301,7 +304,16 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 60_000);
               }
-              patch(id, { state: "done", done: session.meta?.size ?? received });
+              patch(id, { state: "done", done: session.meta?.size ?? received, blob: blob ?? undefined });
+              if (blob && session.meta && getAutoSave()) {
+                const name = session.meta.name;
+                void saveToDrive(blob, name, "Received files")
+                  .then((saved) => {
+                    patch(id, { drive: saved.link });
+                    toast.success(`${name} saved to your Google Drive`, { action: { label: "Copy share link", onClick: () => void shareDriveFile(saved.id) } });
+                  })
+                  .catch((e) => toast.error(e instanceof Error ? e.message : "Could not save to Google Drive."));
+              }
               session.pc.close();
             }
             return;
@@ -508,7 +520,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     if (!session?.dc || !meta) return;
     try {
       const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<any> };
-      if (w.showSaveFilePicker) {
+      if (w.showSaveFilePicker && !getAutoSave()) {
         const handle = await w.showSaveFilePicker({ suggestedName: meta.name });
         const writable = await handle.createWritable();
         session.sink = { write: (c) => writable.write(c), close: async () => (await writable.close(), null) };

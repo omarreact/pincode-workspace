@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Cloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, Empty, Field, Input, Page, Select } from "@/components/ui";
 import { bytes, errText, shortStamp } from "@/lib/workspace/format";
+import { saveToDrive, shareDriveFile } from "@/lib/drive";
 import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
 import { createFolder, createShare, fileAction, grantFile, listMembers, loadFiles, loadProjects, readFile, revokeShare } from "@/server/fns";
 
@@ -113,8 +115,19 @@ export function FileDetail({ id }: { id: string }) {
       : <p className="text-sm text-muted">Preview is not available for this type. Download streams the file instead of loading it into the page.</p>;
 
   return (
-    <Page title={data.file.name} lede={`${bytes(data.file.sizeBytes)} · version ${data.file.version} · ${data.file.ownerName}${data.sha256 ? ` · ${data.sha256.slice(0, 12)}` : ""}`} actions={
+    <Page title={data.file.name} lede={`${bytes(data.file.sizeBytes)} · version ${data.file.version} · ${data.file.ownerName}${data.sha256 ? ` · ${data.sha256.slice(0, 12)}` : ""}`} actions={<>
       <a className="pin-btn-primary inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold" href={fileDownloadUrl(id)}>Download</a>
+      <Button variant="outline" onClick={async () => {
+        try {
+          const res = await fetch(fileDownloadUrl(id), { credentials: "include" });
+          if (!res.ok) throw new Error("Could not read the file.");
+          const saved = await saveToDrive(await res.blob(), data.file.name, "Files");
+          toast.success("Saved to your Google Drive.");
+          await shareDriveFile(saved.id);
+        } catch (e) {
+          toast.error(e instanceof Error ? e.message : "Could not save to Google Drive.");
+        }
+      }}><Cloud className="size-4" /> Save to Drive + share link</Button></>
     }>
       <Card>{preview}</Card>
       <div className="grid gap-4 lg:grid-cols-2">

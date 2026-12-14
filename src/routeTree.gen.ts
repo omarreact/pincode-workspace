@@ -56,6 +56,8 @@ import { Route as WsTeamIndexRouteImport } from './routes/_ws/team/index'
 import { Route as WsTeamIdRouteImport } from './routes/_ws/team/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
+import { Route as ApiDriveCallbackRouteImport } from './routes/api/drive/callback'
+import { Route as ApiDriveConnectRouteImport } from './routes/api/drive/connect'
 import { Route as ApiFilesCancelRouteImport } from './routes/api/files/cancel'
 import { Route as ApiFilesChunkRouteImport } from './routes/api/files/chunk'
 import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complete'
@@ -297,6 +299,16 @@ const ApiChatStreamRoute = ApiChatStreamRouteImport.update({
   path: '/api/chat/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDriveCallbackRoute = ApiDriveCallbackRouteImport.update({
+  id: '/api/drive/callback',
+  path: '/api/drive/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDriveConnectRoute = ApiDriveConnectRouteImport.update({
+  id: '/api/drive/connect',
+  path: '/api/drive/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFilesCancelRoute = ApiFilesCancelRouteImport.update({
   id: '/api/files/cancel',
   path: '/api/files/cancel',
@@ -368,6 +380,8 @@ export interface FileRoutesByFullPath {
   '/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/drive/callback': typeof ApiDriveCallbackRoute
+  '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -422,6 +436,8 @@ export interface FileRoutesByTo {
   '/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/drive/callback': typeof ApiDriveCallbackRoute
+  '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -478,6 +494,8 @@ export interface FileRoutesById {
   '/_ws/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/drive/callback': typeof ApiDriveCallbackRoute
+  '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -534,6 +552,8 @@ export interface FileRouteTypes {
     | '/team/$id'
     | '/api/auth/$'
     | '/api/chat/stream'
+    | '/api/drive/callback'
+    | '/api/drive/connect'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -588,6 +608,8 @@ export interface FileRouteTypes {
     | '/team/$id'
     | '/api/auth/$'
     | '/api/chat/stream'
+    | '/api/drive/callback'
+    | '/api/drive/connect'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -643,6 +665,8 @@ export interface FileRouteTypes {
     | '/_ws/team/$id'
     | '/api/auth/$'
     | '/api/chat/stream'
+    | '/api/drive/callback'
+    | '/api/drive/connect'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -667,6 +691,8 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiChatStreamRoute: typeof ApiChatStreamRoute
+  ApiDriveCallbackRoute: typeof ApiDriveCallbackRoute
+  ApiDriveConnectRoute: typeof ApiDriveConnectRoute
   ApiFilesCancelRoute: typeof ApiFilesCancelRoute
   ApiFilesChunkRoute: typeof ApiFilesChunkRoute
   ApiFilesCompleteRoute: typeof ApiFilesCompleteRoute
@@ -1006,6 +1032,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/drive/callback': {
+      id: '/api/drive/callback'
+      path: '/api/drive/callback'
+      fullPath: '/api/drive/callback'
+      preLoaderRoute: typeof ApiDriveCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/drive/connect': {
+      id: '/api/drive/connect'
+      path: '/api/drive/connect'
+      fullPath: '/api/drive/connect'
+      preLoaderRoute: typeof ApiDriveConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/files/cancel': {
       id: '/api/files/cancel'
       path: '/api/files/cancel'
@@ -1146,6 +1186,8 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiChatStreamRoute: ApiChatStreamRoute,
+  ApiDriveCallbackRoute: ApiDriveCallbackRoute,
+  ApiDriveConnectRoute: ApiDriveConnectRoute,
   ApiFilesCancelRoute: ApiFilesCancelRoute,
   ApiFilesChunkRoute: ApiFilesChunkRoute,
   ApiFilesCompleteRoute: ApiFilesCompleteRoute,

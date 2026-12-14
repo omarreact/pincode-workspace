@@ -108,6 +108,7 @@ const SECTIONS: Section[] = [
     title: "Team chat and notes",
     body: (
       <UL>
+        <li><B>Google Drive</B> (Profile, Overview): connect your own Google account to save files from the File Manager and received Nearby files into <B>PINCODE Workspace</B> in your Drive, with a share link. The workspace can only see that folder.</li>
         <li><B>Meetings</B> (sidebar) start video or voice calls with up to 8 people, share your screen (desktop browsers), raise a hand and chat during the call. The video and phone buttons in any chat ring that conversation.</li>
         <li><B>Team Chat</B> has public channels, <B>Project Channels</B>, <B>Direct Messages</B> and <B>Announcements</B>.</li>
         <li>Pick a channel on the left, type your message, press Enter to send. Use @name to mention someone.</li>
