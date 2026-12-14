@@ -81,8 +81,8 @@ export function ChatRoom({ id }: { id: string }) {
 function ChatShell({ scope, id }: { scope?: string; id?: string }) {
   return (
     <div className="flex h-[calc(100dvh-8rem)] min-h-[520px] overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-      <ChatList scope={scope} activeId={id} className={id ? "hidden md:flex" : "flex"} />
-      <section className={`min-w-0 flex-1 ${id ? "flex" : "hidden md:flex"}`}>
+      <ChatList scope={scope} activeId={id} className={id ? "hidden lg:flex" : "flex"} />
+      <section className={`min-w-0 flex-1 ${id ? "flex" : "hidden lg:flex"}`}>
         {id ? <Conversation key={id} id={id} /> : <ChatPlaceholder />}
       </section>
     </div>
@@ -125,7 +125,7 @@ function ChatList({ scope, activeId, className }: { scope?: string; activeId?: s
   const FILTERS = [["all", "All"], ["unread", "Unread"], ["groups", "Groups"], ["dm", "Direct"]] as const;
 
   return (
-    <aside className={`w-full shrink-0 flex-col border-r border-line md:w-[360px] ${className}`}>
+    <aside className={`w-full shrink-0 flex-col border-r border-line lg:w-[330px] xl:w-[360px] ${className}`}>
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <h1 className="text-xl font-semibold">Chats</h1>
         <button className="grid size-9 place-items-center rounded-full hover:bg-surface-2" aria-label="New chat" onClick={() => setOpen(true)}><MessageSquarePlus className="size-5" /></button>
@@ -420,7 +420,7 @@ function Conversation({ id }: { id: string }) {
       onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f) void upload(f); }}
     >
       <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2.5">
-        <Link to="/chat" search={{ scope: undefined }} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 md:hidden" aria-label="Back to chats"><ArrowLeft className="size-5" /></Link>
+        <Link to="/chat" search={{ scope: undefined }} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Back to chats"><ArrowLeft className="size-5" /></Link>
         <Avatar name={channel?.display ?? "…"} size={40} online={Boolean(other?.online)} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{channel?.display ?? "Loading…"}</p>
@@ -577,7 +577,7 @@ function Conversation({ id }: { id: string }) {
           onChange={(e) => { setBody(e.target.value); void pulseTyping({ data: { channelId: id } }); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } if (e.key === "Escape") { setReply(null); setEditing(null); } }}
           placeholder="Type a message"
-          className="max-h-36 min-h-10 flex-1 resize-none rounded-3xl bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
+          className="max-h-36 min-h-10 min-w-0 flex-1 resize-none rounded-3xl bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
         />
         <button type="submit" disabled={!body.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 disabled:bg-surface-2 disabled:text-muted" aria-label={editing ? "Save edit" : "Send"}>
           {editing ? <Check className="size-5" /> : <SendHorizontal className="size-5" />}
