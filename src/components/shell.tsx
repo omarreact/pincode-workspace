@@ -361,12 +361,12 @@ export function WorkspaceFrame() {
           <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-20 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
+        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
           <Outlet />
         </main>
       </div>
       <RevealController />
-      <FloatingDock pathname={pathname} />
+      <FloatingDock pathname={pathname} chatUnread={data?.chatUnread ?? 0} />
       <TaskDialog />
       <ProjectDialog />
     </div>
@@ -374,32 +374,40 @@ export function WorkspaceFrame() {
   );
 }
 
-function FloatingDock({ pathname }: { pathname: string }) {
+function FloatingDock({ pathname, chatUnread = 0 }: { pathname: string; chatUnread?: number }) {
   const items = [
-    { to: "/nearby", label: "Nearby Share", icon: Wifi },
-    { to: "/chat", label: "Team Chat", icon: MessageSquare },
-    { to: "/meet", label: "Meetings", icon: Video },
+    { to: "/nearby", label: "Nearby Share", icon: Wifi, badge: 0 },
+    { to: "/chat", label: "Team Chat", icon: MessageSquare, badge: chatUnread },
+    { to: "/meet", label: "Meetings", icon: Video, badge: 0 },
   ] as const;
   // Chat and meeting rooms have their own controls at the bottom edge.
   if (pathname.startsWith("/chat/") || pathname.startsWith("/meet/")) return null;
+  // One frosted pill instead of three loose circles: the open page shows its name, the rest stay icon-only.
   return (
-    <div className="fixed right-3 bottom-3 z-30 flex flex-row gap-2 md:right-6 md:bottom-6 md:flex-col md:gap-3" aria-label="Quick actions">
-      {items.map(({ to, label, icon: Icon }) => {
+    <nav
+      aria-label="Quick actions"
+      className="keep-round fixed right-3 bottom-3 z-30 flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1.5 shadow-[0_10px_30px_rgba(16,23,20,0.14)] backdrop-blur-md md:right-6 md:bottom-6"
+    >
+      {items.map(({ to, label, icon: Icon, badge }) => {
         const active = pathname === to || pathname.startsWith(`${to}/`);
         return (
           <Link
             key={to}
             to={to}
             title={label}
-            aria-label={label}
-            className={`keep-round group relative grid size-10 place-items-center md:size-12 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 ${active ? "bg-ink text-bg" : "bg-accent text-accent-fg hover:bg-accent-hover"}`}
+            aria-label={badge > 0 ? `${label}, ${badge} unread` : label}
+            aria-current={active ? "page" : undefined}
+            className={`keep-round group relative flex h-10 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors ${active ? "bg-ink px-4 text-bg" : "w-10 text-muted hover:bg-accent-soft hover:text-accent-ink"}`}
           >
-            <Icon className="size-5" />
-            <span className="pointer-events-none absolute right-14 hidden rounded bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-bg group-hover:block">{label}</span>
+            <Icon className="size-[1.15rem] shrink-0" aria-hidden />
+            {active ? <span className="hidden whitespace-nowrap sm:inline">{label}</span> : null}
+            {badge > 0 ? (
+              <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] leading-5 font-bold text-white ring-2 ring-surface">{badge > 9 ? "9+" : badge}</span>
+            ) : null}
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }
 
