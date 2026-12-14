@@ -40,6 +40,7 @@ import {
   X,
   Code2,
   LifeBuoy,
+  Palette,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -169,6 +170,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/admin/health", label: "Server Health", icon: HeartPulse, admin: true },
       { to: "/admin/integrations", label: "Integrations", icon: Github, admin: true },
       { to: "/admin/roles", label: "Roles & Permissions", icon: Shield, admin: true },
+      { to: "/admin/branding", label: "Branding", icon: Palette, admin: true },
     ],
   },
 ];

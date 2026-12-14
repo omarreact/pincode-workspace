@@ -515,6 +515,10 @@ export const getMyWelcomeCard = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./welcome.server")).myWelcomeCard(context.userId));
 
+export const getBrandingPreview = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./welcome.server")).brandingPreview(context.userId));
+
 export const getMyOfficialEmail = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ refresh?: boolean }>)

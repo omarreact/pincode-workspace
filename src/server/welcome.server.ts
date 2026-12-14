@@ -115,3 +115,16 @@ export async function onMemberActivated(userId: string): Promise<void> {
   await (await import("./official-email.server")).provisionOfficialEmail(userId);
   await sendWelcomeOnce(userId);
 }
+
+/** Admin-only: the member's own welcome package rendered for the Branding page (ID card, letter, email). */
+export async function brandingPreview(userId: string) {
+  const sql = await db();
+  const me = await loadMember(sql, userId);
+  if (!me || me.status !== "active" || !(me.role === "super_admin" || me.role === "admin")) {
+    throw new Error("Only administrators can open the Branding page.");
+  }
+  const data = await loadWelcomeData(userId);
+  const [letter, card] = await Promise.all([buildJoiningLetter(data), buildIdCard(data)]);
+  const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
+  return { letter: b64(letter), card: b64(card), emailHtml: welcomeEmail(data).html };
+}
