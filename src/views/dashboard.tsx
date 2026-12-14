@@ -1,6 +1,6 @@
 import { InlineLoader } from "@/components/preloader";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Circle, SlidersHorizontal, X } from "lucide-react";
+import { Check, CheckSquare, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -98,11 +98,12 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
       ) : dash ? (
         <>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <Stat label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} />
-            <Stat label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} />
-            <Stat label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} warn={dash.stats.overdue > 0} />
-            <Stat label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
+            <Stat tone="green" icon={FolderKanban} label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} />
+            <Stat tone="teal" icon={CheckSquare} label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} />
+            <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} />
+            <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
           </div>
+          <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "done")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
           {!mine ? <GetStarted steps={[
             { label: "Create your first project", done: dash.stats.totalProjects > 0, to: "/projects" },
             { label: "Add a task", done: dash.stats.totalTasks > 0, to: "/tasks" },
@@ -258,12 +259,49 @@ function PeopleOverview({ rows, members }: { rows: { userId: string; name: strin
   );
 }
 
-function Stat({ label, value, hint, warn = false }: { label: string; value: number; hint: string; warn?: boolean }) {
+const TILE: Record<string, string> = {
+  green: "linear-gradient(135deg, #00b980 0%, #008f64 60%, #0d4033 130%)",
+  teal: "linear-gradient(135deg, #12c2c9 0%, #0a8f9a 65%, #0a4f5c 130%)",
+  red: "linear-gradient(135deg, #ff7a59 0%, #e5484d 70%, #8f1d2c 130%)",
+  slate: "linear-gradient(135deg, #8aa399 0%, #5f7a6e 100%)",
+  ink: "linear-gradient(135deg, #1d2b25 0%, #101714 100%)",
+};
+
+function Stat({ tone, icon: Icon, label, value, hint }: { tone: keyof typeof TILE; icon: typeof Users; label: string; value: number; hint: string }) {
   return (
-    <Card className={`border-l-4 ${warn ? "border-l-danger" : "border-l-accent"}`}>
-      <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className={`mt-1 text-4xl font-extrabold tracking-tight ${warn ? "text-danger" : "text-accent-ink"}`}>{value}</p>
-      <p className="mt-1 text-xs text-muted">{hint}</p>
+    <section className="relative overflow-hidden rounded-2xl p-4 text-white shadow-card" style={{ background: TILE[tone] }}>
+      <Icon className="pointer-events-none absolute -right-3 -bottom-3 size-24 text-white/15" aria-hidden />
+      <span className="grid size-9 place-items-center rounded-full bg-white/20 backdrop-blur"><Icon className="size-4" /></span>
+      <p className="mt-3 text-xs font-semibold text-white/80">{label}</p>
+      <p className="text-4xl font-extrabold tracking-tight">{value}</p>
+      <p className="mt-1 text-xs text-white/75">{hint}</p>
+    </section>
+  );
+}
+
+function ProgressCard({ done, total, overdue, week }: { done: number; total: number; overdue: number; week: number }) {
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const r = 44;
+  const c = 2 * Math.PI * r;
+  return (
+    <Card className="flex flex-wrap items-center gap-6">
+      <div className="relative size-28 shrink-0">
+        <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-accent-soft)" strokeWidth="10" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-accent)" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
+        </svg>
+        <p className="absolute inset-0 grid place-items-center text-2xl font-extrabold tracking-tight">{pct}%</p>
+      </div>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-lg">Delivery progress</h2>
+        <p className="mt-1 text-sm text-muted">
+          {total > 0 ? `${done} of ${total} tasks are done.` : "No tasks yet. Add one to start tracking progress."}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded-full bg-accent-soft px-3 py-1 text-accent-ink">{week} done this week</span>
+          {overdue > 0 ? <span className="rounded-full bg-danger-soft px-3 py-1 text-danger">{overdue} overdue</span> : <span className="rounded-full bg-surface-2 px-3 py-1 text-muted">Nothing overdue</span>}
+        </div>
+      </div>
     </Card>
   );
 }
