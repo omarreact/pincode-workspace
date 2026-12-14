@@ -529,3 +529,17 @@ export const resendWelcomeEmail = createServerFn({ method: "POST" })
     if (!sent) throw new Error("The email could not be sent. Try again in a minute.");
     return { ok: true };
   });
+
+export const listLicenses = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./licenses.server")).listLicenses(context.userId));
+
+export const saveLicense = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<Parameters<typeof import("./licenses.server").saveLicense>[1]>)
+  .handler(async ({ context, data }) => (await import("./licenses.server")).saveLicense(context.userId, data));
+
+export const deleteLicense = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./licenses.server")).deleteLicense(context.userId, data.id));
