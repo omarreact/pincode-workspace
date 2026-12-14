@@ -383,7 +383,7 @@ export function WorkspaceFrame() {
           <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
+        <main className={pathname.startsWith("/chat") ? "pin-chat-shell mx-auto mt-2 mb-2 w-[calc(100%-1rem)] md:mt-3 md:mb-3 md:w-[calc(100%-3rem)]" : "pin-panel mx-auto mt-3 mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
           <Outlet />
         </main>
       </div>

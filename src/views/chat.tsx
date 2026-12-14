@@ -80,7 +80,7 @@ export function ChatRoom({ id }: { id: string }) {
 
 function ChatShell({ scope, id }: { scope?: string; id?: string }) {
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-surface">
+    <div className="flex h-[calc(100dvh-5rem)] overflow-hidden bg-surface md:h-[calc(100dvh-5.75rem)]">
       <ChatList scope={scope} activeId={id} className={id ? "hidden lg:flex" : "flex"} />
       <section className={`min-w-0 flex-1 ${id ? "flex" : "hidden lg:flex"}`}>
         {id ? <Conversation key={id} id={id} /> : <ChatPlaceholder />}
