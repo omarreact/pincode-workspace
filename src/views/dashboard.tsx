@@ -103,7 +103,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} />
             <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
           </div>
-          <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "done")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
+          <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "completed")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
           {!mine ? <GetStarted steps={[
             { label: "Create your first project", done: dash.stats.totalProjects > 0, to: "/projects" },
             { label: "Add a task", done: dash.stats.totalTasks > 0, to: "/tasks" },
