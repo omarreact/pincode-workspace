@@ -10,6 +10,7 @@ import { Badge, Button, buttonVariants, Input, Label, Separator, Switch, Textare
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/tabs";
 import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
+import { saveBase64Pdf } from "@/lib/save-pdf";
 import { ROLE_LABEL } from "@/lib/workspace/format";
 import { getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail } from "@/server/fns";
 
@@ -176,16 +177,6 @@ export function ProfilePage() {
       </Tabs>
     </Page>
   );
-}
-
-function saveBase64Pdf(b64: string, filename: string) {
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 function WelcomeDocs() {

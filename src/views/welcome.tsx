@@ -2,7 +2,9 @@ import { InlineLoader } from "@/components/preloader";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { getMyWelcomeCard } from "@/server/fns";
+import { toast } from "sonner";
+import { getMyWelcomeCard, getMyWelcomeDocs } from "@/server/fns";
+import { saveBase64Pdf } from "@/lib/save-pdf";
 
 type Card = Awaited<ReturnType<typeof getMyWelcomeCard>>;
 
@@ -153,6 +155,19 @@ export function WelcomePage() {
   const [done, setDone] = useState<string[]>([]);
   const [qr, setQr] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [busy, setBusy] = useState<"card" | "letter" | null>(null);
+
+  async function download(which: "card" | "letter") {
+    setBusy(which);
+    try {
+      const d = await getMyWelcomeDocs();
+      saveBase64Pdf(which === "card" ? d.card : d.letter, which === "card" ? `ID card ${d.code}.pdf` : "Joining letter.pdf");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not create the document.");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   useEffect(() => setDone(readDone()), []);
   useEffect(() => {
@@ -188,7 +203,11 @@ export function WelcomePage() {
         <h1 className="mt-3 text-4xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl" style={{ fontFamily: display, letterSpacing: "-0.04em" }}>
           Welcome to the team,<br /><span className="text-[#00E894]">{first}.</span>
         </h1>
-        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#B7D9CB]">Your workspace is live. Tap your ID card to flip it, then work through the first steps.</p>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#B7D9CB]">Your workspace is live. Tap your ID card to flip it, then work through the first steps. Your joining letter and ID card are ready to download.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button type="button" onClick={() => download("card")} disabled={busy !== null} className="rounded-full bg-gradient-to-r from-[#00E894] to-[#00D5A3] px-5 py-2.5 text-sm font-bold text-[#06241B] disabled:opacity-60">{busy === "card" ? "Preparing…" : "Download ID card (PDF)"}</button>
+          <button type="button" onClick={() => download("letter")} disabled={busy !== null} className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60">{busy === "letter" ? "Preparing…" : "Joining letter (PDF)"}</button>
+        </div>
 
         <div className="mt-10 flex justify-center">
           <button
@@ -240,9 +259,13 @@ export function WelcomePage() {
           })}
         </ul>
 
+        {count === STEPS.length ? (
+          <p className="mt-5 rounded-2xl border border-[#00E894]/40 bg-[#00E894]/10 px-4 py-3 text-sm font-semibold text-[#00E894]" role="status">
+            All set. Welcome aboard, {first}! Open your dashboard and start.
+          </p>
+        ) : null}
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link to="/dashboard" className="rounded-full bg-gradient-to-r from-[#00E894] to-[#00D5A3] px-6 py-3 text-sm font-bold text-[#06241B]">Open your dashboard &rarr;</Link>
-          <Link to="/profile" className="rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">Download letter and ID card</Link>
         </div>
       </div>
     </div>
