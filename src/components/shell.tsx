@@ -24,6 +24,7 @@ import {
   MessageSquare,
   Moon,
   NotebookPen,
+  ChevronLeft,
   PanelLeftClose,
   Plus,
   Search,
@@ -43,7 +44,7 @@ import {
   Palette,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { RevealController } from "@/components/reveal";
 import { NotificationBell, ThemePopover } from "@/components/header-menus";
@@ -196,6 +197,8 @@ export function WorkspaceFrame() {
   const avatar = useQuery({ queryKey: ["avatar"], queryFn: () => getMyAvatar(), staleTime: 5 * 60_000 });
   const ui = useUi();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const navRef = useRef<HTMLElement>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
   const data = session.data;
@@ -252,6 +255,22 @@ export function WorkspaceFrame() {
     return () => window.removeEventListener("keydown", onKey);
   }, [ui, data?.member]);
 
+  // The soft highlight under the open page slides to wherever the active link is.
+  useLayoutEffect(() => {
+    const place = () => {
+      const nav = navRef.current;
+      const active = nav?.querySelector<HTMLElement>("[data-nav-active]");
+      if (!nav || !active) return setIndicator(null);
+      const n = nav.getBoundingClientRect();
+      const a = active.getBoundingClientRect();
+      if (!a.height) return setIndicator(null);
+      setIndicator({ top: a.top - n.top + nav.scrollTop, height: a.height });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname, search, openGroups, ui.navCollapsed, ui.navOpen, session.data]);
+
   if (session.isPending) return <SkeletonPage />;
   if (session.isError || !data?.member) {
     return (
@@ -285,14 +304,16 @@ export function WorkspaceFrame() {
     <NearbyProvider>
     <div className="pin-stage min-h-screen bg-bg text-ink">
       {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
-      <aside className={`pin-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform md:translate-x-0 ${ui.navOpen ? "translate-x-0" : "-translate-x-full"} ${ui.navCollapsed ? "md:w-0 md:overflow-hidden md:border-0" : ""}`}>
+      <aside className={`pin-sidebar fixed inset-y-2 left-2 z-40 flex w-[17rem] max-w-[calc(100vw-1rem)] flex-col transition-transform md:inset-y-3 md:left-3 md:w-64 ${ui.navOpen ? "translate-x-0" : "-translate-x-[110%]"} ${ui.navCollapsed ? "md:pointer-events-none md:-translate-x-[110%]" : "md:translate-x-0"}`}>
         <div className="flex items-center justify-between gap-2 px-4 py-4">
           <Link to="/dashboard" className="min-w-0" onClick={() => ui.setNavOpen(false)}>
             <BrandLockup detail={data.workspaceName && data.workspaceName !== "PINCODE IT" ? data.workspaceName : "Coding Made Simple."} />
           </Link>
           <button className="rounded-full p-2 text-muted md:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Main">
+        <button type="button" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation" className="pin-rail-edge hidden md:grid"><ChevronLeft className="size-3.5" /></button>
+        <nav ref={navRef} className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Main">
+          {indicator ? <span aria-hidden className="pin-rail-ind" style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height }} /> : null}
           {NAV.map((group) => {
             const items = group.items.filter((item) => !item.admin || admin);
             if (!items.length) return null;
@@ -307,7 +328,7 @@ export function WorkspaceFrame() {
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpenGroups((g) => ({ ...g, [group.label]: !open }))}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface ${hasActive ? "text-ink" : "text-ink"}`}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface/70 text-ink`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {(() => { const GroupIcon = GROUP_ICON[group.label] ?? FolderOpen; return <GroupIcon className="size-4 shrink-0 text-muted" aria-hidden />; })()}
@@ -328,9 +349,10 @@ export function WorkspaceFrame() {
                           search={item.search as never}
                           onClick={() => ui.setNavOpen(false)}
                           aria-current={active ? "page" : undefined}
-                          className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-ink font-semibold text-bg" : "text-ink hover:bg-surface"}`}
+                          data-nav-active={active ? "true" : undefined}
+                          className={`relative z-10 flex min-h-10 items-center gap-2 rounded-full px-3 text-sm transition-colors ${active ? "font-semibold text-ink" : "text-ink/85 hover:bg-surface/70"}`}
                         >
-                          <Icon className="size-4 shrink-0" />
+                          <Icon className={`size-4 shrink-0 ${active ? "text-accent" : ""}`} />
                           <span className="truncate">{item.label}</span>
                           {item.to === "/notifications" && data.unread > 0 ? <Badge tone="accent">{data.unread}</Badge> : null}
                         </Link>
@@ -342,7 +364,7 @@ export function WorkspaceFrame() {
             );
           })}
         </nav>
-        <Link to="/profile" onClick={() => ui.setNavOpen(false)} className="flex items-center gap-3 border-t border-line px-4 py-3 transition-colors hover:bg-surface-2" aria-label="Open my profile">
+        <Link to="/profile" onClick={() => ui.setNavOpen(false)} className="pin-rail-user" aria-label="Open my profile">
           <UserAvatar userId={data.member.userId} name={data.member.name} size={36} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{data.member.name}</span>
@@ -350,7 +372,7 @@ export function WorkspaceFrame() {
           </span>
         </Link>
       </aside>
-      <div className={ui.navCollapsed ? "md:pl-0" : "md:pl-64"}>
+      <div className={ui.navCollapsed ? "md:pl-0" : "md:pl-[17.25rem]"}>
         <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
           <button className="rounded-full p-2 hover:bg-surface-2 md:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
           <button className="hidden rounded-full p-2 hover:bg-surface-2 md:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>

@@ -138,9 +138,70 @@ html.dark .pin-auth {
     #0c100e;
 }
 
+/* Floating glass rail: detached from the screen edge, frosted, rounded. */
 .pin-sidebar {
-  background: transparent;
+  background: color-mix(in srgb, var(--color-surface) 56%, transparent);
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  border: 1px solid color-mix(in srgb, #fff 72%, var(--color-line));
+  border-radius: 1.75rem;
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--color-accent) 11%, transparent), 0 8px 20px rgba(16, 23, 20, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
+html.dark .pin-sidebar {
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* Soft highlight that slides under the open page. */
+.pin-rail-ind {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+html.dark .pin-rail-ind {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* Round collapse button sitting on the rail's right edge. */
+.pin-rail-edge {
+  position: absolute;
+  top: 1.35rem;
+  right: -0.8rem;
+  z-index: 2;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 4px 12px rgba(16, 23, 20, 0.12);
+  transition: transform 0.2s ease;
+}
+.pin-rail-edge:hover { transform: scale(1.08); }
+/* Profile card at the bottom of the rail. */
+.pin-rail-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0.5rem 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
+  transition: background-color 0.2s ease;
+}
+.pin-rail-user:hover { background: var(--color-surface); }
+html.dark .pin-rail-user { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
 
 /* Frosted glass card: translucent white, thin bright border, soft mint-tinted lift. */
 .glass {
