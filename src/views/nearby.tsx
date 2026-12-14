@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/user-avatar";
 import { useNavigate } from "@tanstack/react-router";
 import { Ban, Check, Cloud, ClipboardCopy, Download, FileUp, Globe, History, Loader2, MessageSquareText, RotateCw, Send, Shield, Trash2, Users, Video, Wifi, X, Zap } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -8,9 +9,6 @@ import { fmt, useNearby, type Peer, type Transfer } from "@/lib/nearby/provider"
 import { errText } from "@/lib/workspace/format";
 import { createMeeting } from "@/server/fns";
 
-const COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#059669", "#0891b2", "#ca8a04", "#4f46e5"];
-const colorFor = (s: string) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 
 function rate(bytesPerSecond?: number) {
   if (!bytesPerSecond || bytesPerSecond < 1) return "";
@@ -67,9 +65,8 @@ function Radar({ peers, dropTarget, setDropTarget, onPick, onDropFiles }: {
           onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setDropTarget(null); onDropFiles(p, [...e.dataTransfer.files]); }}
           title={`Send a file to ${p.name}`}
         >
-          <span className={`relative grid size-12 place-items-center rounded-full text-sm font-semibold text-white shadow-md ring-4 ${dropTarget === p.userId ? "ring-emerald-400" : "ring-surface"}`} style={{ background: colorFor(p.name) }}>
-            {initials(p.name)}
-            <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface bg-emerald-500" />
+          <span className={`inline-block rounded-full shadow-md ring-4 ${dropTarget === p.userId ? "ring-accent" : "ring-surface"}`}>
+            <UserAvatar userId={p.userId} name={p.name} size={48} online />
           </span>
           <span className="mt-1 block max-w-24 truncate text-[11px] font-medium">{p.name.split(" ")[0]}</span>
         </button>
@@ -176,13 +173,10 @@ export function NearbyPage() {
                   onDragOver={(e) => { e.preventDefault(); setDropTarget(p.userId); }}
                   onDragLeave={() => setDropTarget(null)}
                   onDrop={(e) => { e.preventDefault(); e.stopPropagation(); setDropTarget(null); sendTo([p], [...e.dataTransfer.files]); }}
-                  className={`rounded-2xl border p-3 transition ${dropTarget === p.userId ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30" : "border-line bg-surface"}`}
+                  className={`rounded-2xl border p-3 transition ${dropTarget === p.userId ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="relative grid size-11 shrink-0 place-items-center rounded-full text-sm font-semibold text-white" style={{ background: colorFor(p.name) }}>
-                      {initials(p.name)}
-                      <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface bg-emerald-500" />
-                    </span>
+                    <UserAvatar userId={p.userId} name={p.name} size={44} online />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{p.name}</p>
                       <p className="flex items-center gap-1 text-xs text-muted">{p.nearby ? <><Wifi className="size-3" /> Same network</> : <><Globe className="size-3" /> Other network</>}</p>

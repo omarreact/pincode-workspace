@@ -139,6 +139,15 @@ html.dark .pin-sidebar {
   border-right-color: rgba(255, 255, 255, 0.08);
 }
 
+/* Chat wall: soft PINCODE green wash with a faint dot grid. */
+.pin-chat-wall {
+  background-color: var(--color-surface-2);
+  background-image:
+    radial-gradient(ellipse at 85% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 55%),
+    radial-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent) 1.1px, transparent 1.2px);
+  background-size: auto, 22px 22px;
+}
+
 .pin-header {
   background: rgba(246, 253, 250, 0.82);
   border-bottom: 1px solid rgba(255, 255, 255, 0.75);

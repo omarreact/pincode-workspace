@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
+import { User } from "lucide-react";
 import { GROK_PROVIDERS, authEnabled, signIn, signOut } from "./client";
 import { hasGateSessionMarker } from "./gate-session-marker";
 import { resolveSignInGateState } from "./sign-in-gate";
@@ -109,8 +110,8 @@ export function UserButton({ avatarUrl }: { avatarUrl?: string | null } = {}) {
             className="h-8 w-8 rounded-full object-cover"
           />
         ) : (
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink">
-            {label.charAt(0).toUpperCase()}
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-accent-ink">
+            <User className="size-4" aria-hidden />
           </span>
         )}
         <span className="hidden text-sm font-medium md:inline">{label}</span>

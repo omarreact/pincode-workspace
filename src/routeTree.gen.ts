@@ -55,6 +55,7 @@ import { Route as WsSTokenRouteImport } from './routes/_ws/s/$token'
 import { Route as WsTeamIndexRouteImport } from './routes/_ws/team/index'
 import { Route as WsTeamIdRouteImport } from './routes/_ws/team/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiAvatarUserIdRouteImport } from './routes/api/avatar/$userId'
 import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
 import { Route as ApiDriveCallbackRouteImport } from './routes/api/drive/callback'
 import { Route as ApiDriveConnectRouteImport } from './routes/api/drive/connect'
@@ -294,6 +295,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAvatarUserIdRoute = ApiAvatarUserIdRouteImport.update({
+  id: '/api/avatar/$userId',
+  path: '/api/avatar/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatStreamRoute = ApiChatStreamRouteImport.update({
   id: '/api/chat/stream',
   path: '/api/chat/stream',
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/s/$token': typeof WsSTokenRoute
   '/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
@@ -435,6 +442,7 @@ export interface FileRoutesByTo {
   '/s/$token': typeof WsSTokenRoute
   '/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
@@ -493,6 +501,7 @@ export interface FileRoutesById {
   '/_ws/s/$token': typeof WsSTokenRoute
   '/_ws/team/$id': typeof WsTeamIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
@@ -551,6 +560,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/team/$id'
     | '/api/auth/$'
+    | '/api/avatar/$userId'
     | '/api/chat/stream'
     | '/api/drive/callback'
     | '/api/drive/connect'
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/s/$token'
     | '/team/$id'
     | '/api/auth/$'
+    | '/api/avatar/$userId'
     | '/api/chat/stream'
     | '/api/drive/callback'
     | '/api/drive/connect'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/_ws/s/$token'
     | '/_ws/team/$id'
     | '/api/auth/$'
+    | '/api/avatar/$userId'
     | '/api/chat/stream'
     | '/api/drive/callback'
     | '/api/drive/connect'
@@ -690,6 +702,7 @@ export interface RootRouteChildren {
   ResetRoute: typeof ResetRoute
   SetupRoute: typeof SetupRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiAvatarUserIdRoute: typeof ApiAvatarUserIdRoute
   ApiChatStreamRoute: typeof ApiChatStreamRoute
   ApiDriveCallbackRoute: typeof ApiDriveCallbackRoute
   ApiDriveConnectRoute: typeof ApiDriveConnectRoute
@@ -1025,6 +1038,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/avatar/$userId': {
+      id: '/api/avatar/$userId'
+      path: '/api/avatar/$userId'
+      fullPath: '/api/avatar/$userId'
+      preLoaderRoute: typeof ApiAvatarUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat/stream': {
       id: '/api/chat/stream'
       path: '/api/chat/stream'
@@ -1185,6 +1205,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetRoute: ResetRoute,
   SetupRoute: SetupRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiAvatarUserIdRoute: ApiAvatarUserIdRoute,
   ApiChatStreamRoute: ApiChatStreamRoute,
   ApiDriveCallbackRoute: ApiDriveCallbackRoute,
   ApiDriveConnectRoute: ApiDriveConnectRoute,

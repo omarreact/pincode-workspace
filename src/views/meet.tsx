@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/user-avatar";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -29,9 +30,6 @@ import { playSound } from "@/lib/sound";
 import { errText } from "@/lib/workspace/format";
 import { boot, createMeeting, listMembers, meetingInfo, recentMeetings } from "@/server/fns";
 
-const COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#059669", "#0891b2", "#ca8a04", "#4f46e5"];
-const colorFor = (s: string) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 const link = (code: string) => `${window.location.origin}/meet/${code}`;
 
 /* ------------------------------------------------------------------ home */
@@ -89,10 +87,7 @@ export function MeetHome() {
                     onClick={() => setRing((r) => (on ? r.filter((x) => x !== p.userId) : [...r, p.userId]))}
                     className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${on ? "border-accent bg-accent-soft text-accent" : "border-line hover:bg-surface-2"}`}
                   >
-                    <span className="relative grid size-6 place-items-center rounded-full text-[10px] font-semibold text-white" style={{ background: colorFor(p.name) }}>
-                      {initials(p.name)}
-                      {online.has(p.userId) ? <span className="absolute -right-0.5 -bottom-0.5 size-2 rounded-full border border-surface bg-emerald-500" /> : null}
-                    </span>
+                    <UserAvatar userId={p.userId} name={p.name} size={26} online={online.has(p.userId)} />
                     {p.name}
                     {on ? <Check className="size-3.5" /> : null}
                   </button>
@@ -131,6 +126,8 @@ export function MeetHome() {
 }
 
 /* ------------------------------------------------------------------ room */
+
+const tileAvatarSize = () => (typeof window !== "undefined" && window.innerWidth >= 640 ? 96 : 80);
 
 type TileModel = { id: string; name: string; stream: MediaStream | null; mic: boolean; cam: boolean; screen: boolean; hand: boolean; local: boolean; connected: boolean };
 
@@ -191,8 +188,8 @@ function Tile({ tile, big, onPin, pinned }: { tile: TileModel; big?: boolean; on
       />
       {!showVideo ? (
         <div className="absolute inset-0 grid place-items-center">
-          <div className="grid size-20 place-items-center rounded-full text-2xl font-semibold text-white sm:size-24 sm:text-3xl" style={{ background: colorFor(tile.name), boxShadow: speaking ? "0 0 0 6px rgba(52,211,153,.35)" : undefined }}>
-            {initials(tile.name)}
+          <div className="rounded-full" style={{ boxShadow: speaking ? "0 0 0 6px color-mix(in srgb, var(--color-accent) 40%, transparent)" : undefined }}>
+            <UserAvatar userId={tile.id} name={tile.name} size={tileAvatarSize()} />
           </div>
         </div>
       ) : null}
@@ -467,7 +464,7 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
               <LobbyVideo stream={preview} show={ui.cam} />
               {!(preview && ui.cam) ? (
                 <div className="absolute inset-0 grid place-items-center">
-                  <div className="grid size-24 place-items-center rounded-full text-3xl font-semibold" style={{ background: colorFor(me?.name ?? "You") }}>{initials(me?.name ?? "You")}</div>
+                  <UserAvatar userId={me?.userId} name={me?.name ?? "You"} size={96} />
                 </div>
               ) : null}
               <div className="absolute inset-x-0 bottom-3 flex justify-center gap-3">
@@ -545,7 +542,7 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
                 {tiles.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold" style={{ background: colorFor(t.name) }}>{initials(t.name)}</span>
+                      <UserAvatar userId={t.id} name={t.name} size={28} />
                       <span className="truncate">{t.local ? `${t.name} (you)` : t.name}</span>
                     </span>
                     <span className="flex items-center gap-2 text-white/60">

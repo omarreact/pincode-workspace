@@ -3,6 +3,7 @@ import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router"
 import {
   Activity,
   Archive,
+  ChevronDown,
   Bell,
   Bug,
   Calendar,
@@ -42,7 +43,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
 import { useUi } from "@/lib/workspace/ui-store";
@@ -173,6 +174,7 @@ export function WorkspaceFrame() {
   const session = useQuery({ queryKey: ["boot"], queryFn: () => boot(), refetchInterval: 10000 });
   const avatar = useQuery({ queryKey: ["avatar"], queryFn: () => getMyAvatar(), staleTime: 5 * 60_000 });
   const ui = useUi();
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
   const data = session.data;
@@ -269,43 +271,55 @@ export function WorkspaceFrame() {
           </Link>
           <button className="rounded-full p-2 text-muted md:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
         </div>
-        <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Main">
           {NAV.map((group) => {
             const items = group.items.filter((item) => !item.admin || admin);
             if (!items.length) return null;
+            const hasActive = items.some((item) => {
+              const target = hrefOf(item.to, item.search);
+              return here === target || (!item.search && pathname.startsWith(`${item.to}/`) && !items.some((other) => hrefOf(other.to, other.search) === here));
+            });
+            const open = openGroups[group.label] ?? hasActive;
             return (
               <div key={group.label}>
-                <p className="px-3 pb-1 text-xs font-semibold tracking-brand text-accent uppercase">{group.label}</p>
-                <div className="space-y-0.5">
-                  {items.map((item) => {
-                    const target = hrefOf(item.to, item.search);
-                    const active = here === target || (!item.search && pathname.startsWith(`${item.to}/`) && !items.some((other) => hrefOf(other.to, other.search) === here));
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={target + item.label}
-                        to={item.to as "/dashboard"}
-                        search={item.search as never}
-                        onClick={() => ui.setNavOpen(false)}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex min-h-11 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink hover:bg-surface-2"}`}
-                      >
-                        <Icon className="size-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                        {item.to === "/notifications" && data.unread > 0 ? <Badge tone="accent">{data.unread}</Badge> : null}
-                      </Link>
-                    );
-                  })}
-                </div>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenGroups((g) => ({ ...g, [group.label]: !open }))}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface-2 ${hasActive ? "text-accent-ink" : "text-ink"}`}
+                >
+                  <span className="truncate">{group.label}</span>
+                  <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+                </button>
+                {open ? (
+                  <div className="mt-0.5 mb-2 ml-3 space-y-0.5 border-l border-line pl-2">
+                    {items.map((item) => {
+                      const target = hrefOf(item.to, item.search);
+                      const active = here === target || (!item.search && pathname.startsWith(`${item.to}/`) && !items.some((other) => hrefOf(other.to, other.search) === here));
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={target + item.label}
+                          to={item.to as "/dashboard"}
+                          search={item.search as never}
+                          onClick={() => ui.setNavOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink hover:bg-surface-2"}`}
+                        >
+                          <Icon className="size-4 shrink-0" />
+                          <span className="truncate">{item.label}</span>
+                          {item.to === "/notifications" && data.unread > 0 ? <Badge tone="accent">{data.unread}</Badge> : null}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
             );
           })}
         </nav>
         <Link to="/profile" onClick={() => ui.setNavOpen(false)} className="flex items-center gap-3 border-t border-line px-4 py-3 transition-colors hover:bg-surface-2" aria-label="Open my profile">
-          <Avatar className="size-9">
-            {avatar.data ? <AvatarImage src={avatar.data} alt="" /> : null}
-            <AvatarFallback className="text-sm">{data.member.name.trim().charAt(0).toUpperCase() || "?"}</AvatarFallback>
-          </Avatar>
+          <UserAvatar userId={data.member.userId} name={data.member.name} size={36} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">{data.member.name}</span>
             <span className="block truncate text-xs text-muted">{ROLE_LABEL[data.member.role] ?? data.member.role}</span>

@@ -23,22 +23,21 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, Modal } from "@/components/ui";
+import { UserAvatar } from "@/components/user-avatar";
 import { errText } from "@/lib/workspace/format";
 import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
 import type { Channel, ChatMessage } from "@/lib/workspace/types";
 import { boot, createChannel, createDm, createMeeting, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
 
-const COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#059669", "#0891b2", "#ca8a04", "#4f46e5", "#dc2626", "#0d9488"];
-const colorFor = (s: string) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const initials = (name: string) => name.replace(/^#/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
 const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 const EMOJI = "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😍 🥰 😘 😎 🤩 🥳 😇 🤔 😐 😴 😢 😭 😡 🤯 😱 🙄 😬 🤗 🫡 👍 👎 👏 🙌 🙏 💪 👌 ✌️ 🤝 👀 🔥 ✨ 🎉 ❤️ 💙 💯 ✅ ❌ ⚠️ 🚀 💡 📌 📎 📅 ⏰ ☕ 🍕".split(" ");
 
-function Avatar({ name, size = 44, online }: { name: string; size?: number; online?: boolean }) {
+/** Direct chats show the other person's picture; groups show a group icon. */
+function ChatAvatar({ userId, name, size = 44, online }: { userId?: string; name: string; size?: number; online?: boolean }) {
+  if (userId) return <UserAvatar userId={userId} name={name} size={size} online={online} />;
   return (
-    <span className="relative inline-grid shrink-0 place-items-center rounded-full font-semibold text-white" style={{ width: size, height: size, background: colorFor(name), fontSize: size * 0.36 }}>
-      {initials(name)}
-      {online ? <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface bg-emerald-500" /> : null}
+    <span className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink" style={{ width: size, height: size }} title={name}>
+      <Users style={{ width: size * 0.5, height: size * 0.5 }} aria-hidden />
     </span>
   );
 }
@@ -149,17 +148,17 @@ function ChatList({ scope, activeId, className }: { scope?: string; activeId?: s
           const active = c.id === activeId;
           return (
             <Link key={c.id} to="/chat/$id" params={{ id: c.id }} className={`flex items-center gap-3 px-3 py-3 ${active ? "bg-surface-2" : "hover:bg-surface-2/60"}`}>
-              <Avatar name={c.display} online={dmOther ? online.has(dmOther) : false} />
+              <ChatAvatar userId={dmOther} name={c.display} online={dmOther ? online.has(dmOther) : false} />
               <span className="min-w-0 flex-1 border-b border-line/60 pb-3 -mb-3">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-medium">{c.display}</span>
-                  <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-emerald-600" : "text-muted"}`}>{listStamp(c.lastAt)}</span>
+                  <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-accent-ink" : "text-muted"}`}>{listStamp(c.lastAt)}</span>
                 </span>
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-sm text-muted">
                     {c.lastBody ? <>{c.kind !== "dm" && c.lastAuthor ? <span>{c.lastAuthor.split(" ")[0]}: </span> : null}{c.lastBody}</> : c.description || (c.kind === "dm" ? "Say hello 👋" : "No messages yet")}
                   </span>
-                  {c.unread ? <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-emerald-500 px-1.5 text-[11px] font-bold text-white">{c.unread > 99 ? "99+" : c.unread}</span> : null}
+                  {c.unread ? <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-fg">{c.unread > 99 ? "99+" : c.unread}</span> : null}
                 </span>
               </span>
             </Link>
@@ -222,7 +221,7 @@ function NewChatDialog({ open, onClose }: { open: boolean; onClose: () => void }
             {people.map((m) => (
               <li key={m.userId}>
                 <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-surface-2" onClick={() => void openDm(m.userId)}>
-                  <Avatar name={m.name} size={38} />
+                  <UserAvatar userId={m.userId} name={m.name} size={38} />
                   <span><span className="block text-sm font-medium">{m.name}</span><span className="block text-xs text-muted">{m.jobTitle || m.department}</span></span>
                 </button>
               </li>
@@ -405,7 +404,7 @@ function Conversation({ id }: { id: string }) {
   if (room.isError) return <div className="grid w-full place-items-center p-8 text-center text-sm text-muted">{errText(room.error)}</div>;
 
   const subtitle = typing.length
-    ? <span className="text-emerald-600">{typing.map((t) => t.name.split(" ")[0]).join(", ")} typing…</span>
+    ? <span className="text-accent-ink">{typing.map((t) => t.name.split(" ")[0]).join(", ")} typing…</span>
     : link === "offline"
       ? "Reconnecting…"
       : isDm
@@ -421,7 +420,7 @@ function Conversation({ id }: { id: string }) {
     >
       <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2.5">
         <Link to="/chat" search={{ scope: undefined }} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Back to chats"><ArrowLeft className="size-5" /></Link>
-        <Avatar name={channel?.display ?? "…"} size={40} online={Boolean(other?.online)} />
+        <ChatAvatar userId={other?.userId} name={channel?.display ?? "…"} size={40} online={Boolean(other?.online)} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{channel?.display ?? "Loading…"}</p>
           <p className="truncate text-xs text-muted">{subtitle}</p>
@@ -446,14 +445,13 @@ function Conversation({ id }: { id: string }) {
 
       <div
         ref={scroller}
-        className="min-h-0 flex-1 overflow-y-auto bg-[#efeae2] px-3 py-4 md:px-[7%] dark:bg-[#0b141a]"
-        style={{ backgroundImage: "radial-gradient(rgba(120,120,120,.10) 1px, transparent 1px)", backgroundSize: "22px 22px" }}
+        className="pin-chat-wall min-h-0 flex-1 overflow-y-auto px-2.5 py-4 sm:px-4 md:px-[6%]"
         onScroll={(e) => { const el = e.currentTarget; setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80); }}
         onClick={() => { setMenu(null); setEmojiOpen(false); }}
       >
         {room.isPending ? <p className="py-10 text-center text-sm text-muted">Loading messages…</p> : null}
         {!room.isPending && shown.length === 0 ? (
-          <p className="mx-auto mt-10 w-fit rounded-xl bg-white/80 px-4 py-2 text-center text-sm text-neutral-600 shadow-sm dark:bg-[#182229] dark:text-neutral-300">{filter ? "No messages match." : "No messages yet. Say hello 👋"}</p>
+          <p className="mx-auto mt-10 w-fit rounded-xl bg-surface/90 px-4 py-2 text-center text-sm text-muted shadow-sm ring-1 ring-line">{filter ? "No messages match." : "No messages yet. Say hello 👋"}</p>
         ) : null}
         {shown.map((m, i) => {
           const prev = shown[i - 1];
@@ -463,14 +461,15 @@ function Conversation({ id }: { id: string }) {
           const quoted = m.replyToId ? byId.get(m.replyToId) : undefined;
           return (
             <div key={m.id}>
-              {newDay ? <div className="my-3 flex justify-center"><span className="rounded-lg bg-white/90 px-3 py-1 text-xs text-neutral-600 shadow-sm dark:bg-[#182229] dark:text-neutral-300">{dayLabel(m.createdAt)}</span></div> : null}
-              <div id={`m-${m.id}`} className={`group flex ${mine ? "justify-end" : "justify-start"} ${grouped ? "mt-0.5" : "mt-2"}`}>
+              {newDay ? <div className="my-3 flex justify-center"><span className="rounded-full bg-surface/90 px-3 py-1 text-xs text-muted shadow-sm ring-1 ring-line">{dayLabel(m.createdAt)}</span></div> : null}
+              <div id={`m-${m.id}`} className={`group flex items-end gap-2 ${mine ? "justify-end" : "justify-start"} ${grouped ? "mt-0.5" : "mt-2"}`}>
+                {!mine && !isDm ? (grouped ? <span className="w-[30px] shrink-0" /> : <UserAvatar userId={m.userId} name={m.author} size={30} className="self-start" />) : null}
                 <div className={`relative max-w-[85%] md:max-w-[70%] ${m.reactions.length ? "mb-4" : ""}`}>
-                  <div className={`relative rounded-lg px-2.5 py-1.5 text-[15px] shadow-sm ${mine ? "bg-[#d9fdd3] text-neutral-900 dark:bg-[#005c4b] dark:text-neutral-50" : "bg-white text-neutral-900 dark:bg-[#202c33] dark:text-neutral-50"} ${!grouped ? (mine ? "rounded-tr-none" : "rounded-tl-none") : ""}`}>
-                    {!mine && !isDm && !grouped ? <p className="text-[13px] font-semibold" style={{ color: colorFor(m.author) }}>{m.author}</p> : null}
+                  <div className={`relative rounded-2xl px-3 py-1.5 text-[15px] shadow-sm ${mine ? "bg-accent text-accent-fg" : "bg-surface text-ink ring-1 ring-line"} ${!grouped ? (mine ? "rounded-tr-md" : "rounded-tl-md") : ""}`}>
+                    {!mine && !isDm && !grouped ? <p className="text-[13px] font-semibold text-accent-ink">{m.author}</p> : null}
                     {quoted ? (
-                      <button className="mb-1 block w-full rounded-md border-l-4 bg-black/5 px-2 py-1 text-left text-xs dark:bg-white/10" style={{ borderColor: colorFor(quoted.author) }} onClick={() => document.getElementById(`m-${quoted.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>
-                        <span className="block font-semibold" style={{ color: colorFor(quoted.author) }}>{quoted.userId === me ? "You" : quoted.author}</span>
+                      <button className={`mb-1 block w-full rounded-md border-l-4 border-accent px-2 py-1 text-left text-xs ${mine ? "bg-black/15" : "bg-accent-soft"}`} onClick={() => document.getElementById(`m-${quoted.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>
+                        <span className="block font-semibold">{quoted.userId === me ? "You" : quoted.author}</span>
                         <span className="line-clamp-2 opacity-80">{quoted.deleted ? "Message removed" : quoted.body}</span>
                       </button>
                     ) : null}
@@ -484,8 +483,8 @@ function Conversation({ id }: { id: string }) {
                               <img src={fileDownloadUrl(m.fileId)} alt={m.fileName} loading="lazy" className="max-h-72 w-full object-cover" />
                             </Link>
                           ) : (
-                            <Link to="/files/$id" params={{ id: m.fileId }} className="mb-1 flex items-center gap-3 rounded-md bg-black/5 p-2.5 dark:bg-white/10">
-                              <span className="grid size-10 place-items-center rounded-lg bg-accent text-white"><FileText className="size-5" /></span>
+                            <Link to="/files/$id" params={{ id: m.fileId }} className={`mb-1 flex items-center gap-3 rounded-md p-2.5 ${mine ? "bg-black/15" : "bg-accent-soft"}`}>
+                              <span className="grid size-10 place-items-center rounded-lg bg-surface text-accent"><FileText className="size-5" /></span>
                               <span className="min-w-0 text-sm font-medium"><span className="block truncate">{m.fileName}</span><span className="text-xs opacity-60">Tap to open</span></span>
                             </Link>
                           )
@@ -496,7 +495,7 @@ function Conversation({ id }: { id: string }) {
                     <span className="absolute right-2 bottom-1 flex items-center gap-1 text-[11px] opacity-60">
                       {m.pinned ? <Pin className="size-3" /> : null}
                       {m.editedAt ? "edited" : ""} {clock(m.createdAt)}
-                      {mine && !m.deleted ? <CheckCheck className="size-4 text-sky-500" /> : null}
+                      {mine && !m.deleted ? <CheckCheck className="size-4" /> : null}
                     </span>
                     {!m.deleted ? (
                       <button
@@ -511,7 +510,7 @@ function Conversation({ id }: { id: string }) {
                   {m.reactions.length ? (
                     <div className={`absolute -bottom-3.5 flex gap-1 ${mine ? "right-2" : "left-2"}`}>
                       {m.reactions.map((r) => (
-                        <button key={r.emoji} onClick={() => react(m.id, r.emoji)} className={`rounded-full border px-1.5 text-xs shadow-sm ${me && r.userIds.includes(me) ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/50" : "border-black/10 bg-white dark:border-white/10 dark:bg-[#202c33]"}`}>
+                        <button key={r.emoji} onClick={() => react(m.id, r.emoji)} className={`rounded-full border px-1.5 text-xs shadow-sm ${me && r.userIds.includes(me) ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}>
                           {r.emoji}{r.userIds.length > 1 ? ` ${r.userIds.length}` : ""}
                         </button>
                       ))}
@@ -535,7 +534,7 @@ function Conversation({ id }: { id: string }) {
           );
         })}
         {typing.length ? (
-          <div className="mt-2 flex"><span className="rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm dark:bg-[#202c33]"><span className="inline-flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${i * 150}ms` }} />)}</span></span></div>
+          <div className="mt-2 flex"><span className="rounded-2xl rounded-tl-none bg-surface px-3 py-2 shadow-sm ring-1 ring-line"><span className="inline-flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 150}ms` }} />)}</span></span></div>
         ) : null}
       </div>
 
@@ -547,9 +546,9 @@ function Conversation({ id }: { id: string }) {
 
       {reply || editing ? (
         <div className="flex items-center gap-3 border-t border-line bg-surface-2 px-4 py-2 text-sm">
-          <span className="h-9 w-1 rounded bg-emerald-500" />
+          <span className="h-9 w-1 rounded bg-accent" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-emerald-600">{editing ? "Editing message" : `Replying to ${reply?.userId === me ? "yourself" : reply?.author}`}</p>
+            <p className="text-xs font-semibold text-accent-ink">{editing ? "Editing message" : `Replying to ${reply?.userId === me ? "yourself" : reply?.author}`}</p>
             <p className="truncate text-muted">{(editing ?? reply)?.body}</p>
           </div>
           <button aria-label="Cancel" onClick={() => { setReply(null); setEditing(null); if (editing) setBody(""); }}><X className="size-4" /></button>
@@ -579,12 +578,12 @@ function Conversation({ id }: { id: string }) {
           placeholder="Type a message"
           className="max-h-36 min-h-10 min-w-0 flex-1 resize-none rounded-3xl bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
         />
-        <button type="submit" disabled={!body.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 disabled:bg-surface-2 disabled:text-muted" aria-label={editing ? "Save edit" : "Send"}>
+        <button type="submit" disabled={!body.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:bg-accent-hover disabled:bg-surface-2 disabled:text-muted" aria-label={editing ? "Save edit" : "Send"}>
           {editing ? <Check className="size-5" /> : <SendHorizontal className="size-5" />}
         </button>
       </form>
 
-      {dragging ? <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-emerald-500/15 backdrop-blur-[1px]"><p className="rounded-2xl border-2 border-dashed border-emerald-500 bg-surface px-6 py-4 font-medium">Drop a file to send it</p></div> : null}
+      {dragging ? <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-accent/15 backdrop-blur-[1px]"><p className="rounded-2xl border-2 border-dashed border-accent bg-surface px-6 py-4 font-medium">Drop a file to send it</p></div> : null}
     </div>
   );
 }

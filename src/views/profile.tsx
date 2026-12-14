@@ -17,7 +17,6 @@ import { driveDisconnect, driveStatus, getMyProfile, updateMyProfile, setGithubP
 
 type Profile = Awaited<ReturnType<typeof getMyProfile>>;
 
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "?";
 const date = (iso: string | null) => (iso ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(iso)) : "—");
 const ago = (iso: string | null) => {
   if (!iso) return "—";
@@ -110,7 +109,7 @@ export function ProfilePage() {
             <div className="relative -mt-12 w-fit sm:-mt-14">
               <Avatar className="size-24 border-4 border-surface shadow-md sm:size-28">
                 {p.avatarUrl ? <AvatarImage src={p.avatarUrl} alt={p.name} /> : null}
-                <AvatarFallback className="text-2xl">{initials(p.name)}</AvatarFallback>
+                <AvatarFallback><User2 className="size-1/2" aria-hidden /></AvatarFallback>
               </Avatar>
               <button
                 type="button"
