@@ -260,10 +260,10 @@ function PeopleOverview({ rows, members }: { rows: { userId: string; name: strin
 
 function Stat({ label, value, hint, warn = false }: { label: string; value: number; hint: string; warn?: boolean }) {
   return (
-    <Card>
-      <p className="text-xs text-muted">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${warn ? "text-danger" : ""}`}>{value}</p>
-      <p className="text-xs text-muted">{hint}</p>
+    <Card className={`border-l-4 ${warn ? "border-l-danger" : "border-l-accent"}`}>
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <p className={`mt-1 text-4xl font-extrabold tracking-tight ${warn ? "text-danger" : "text-accent-ink"}`}>{value}</p>
+      <p className="mt-1 text-xs text-muted">{hint}</p>
     </Card>
   );
 }

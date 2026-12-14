@@ -167,13 +167,13 @@ export function Page({
 }) {
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
-          {lede ? <p className="mt-1 max-w-2xl text-sm text-muted">{lede}</p> : null}
+      <header className="pin-hero flex flex-wrap items-end justify-between gap-4 rounded-2xl px-5 py-6 md:px-8 md:py-8">
+        <div className="relative min-w-0">
+          <h1 className="text-3xl font-extrabold text-white md:text-4xl">{title}</h1>
+          {lede ? <p className="mt-2 max-w-2xl text-sm text-white/75 md:text-base">{lede}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-      </div>
+        {actions ? <div className="relative flex flex-wrap gap-2">{actions}</div> : null}
+      </header>
       {children}
     </div>
   );

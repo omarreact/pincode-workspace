@@ -161,15 +161,35 @@ html.dark .pin-auth {
   backdrop-filter: blur(22px) saturate(160%);
 }
 
-/* Hero panel from the pincodeit.com services page: white-to-mint wash, soft rings, frosted edge. */
+/* Calm frosted card: white-to-mint, no repeating decoration. Every third card leans warmer mint. */
 .glass {
   background:
-    radial-gradient(circle at 100% 0%, transparent 0 34%, rgba(0, 185, 128, 0.09) 34% 34.6%, transparent 34.6% 50%, rgba(0, 185, 128, 0.06) 50% 50.6%, transparent 50.6%),
-    radial-gradient(ellipse 80% 70% at 100% 100%, rgba(190, 240, 214, 0.55), transparent 70%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(232, 250, 240, 0.78));
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 22px 68px rgba(14, 67, 41, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 251, 246, 0.82) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 14px 44px rgba(14, 67, 41, 0.08), inset 0 1px 0 #ffffff;
   backdrop-filter: blur(18px) saturate(160%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.glass:nth-child(3n + 2) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(226, 247, 236, 0.85) 100%);
+}
+.glass:nth-child(3n) {
+  background: linear-gradient(200deg, rgba(255, 255, 255, 0.94) 0%, rgba(236, 250, 243, 0.8) 100%);
+}
+a.glass:hover, button.glass:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 56px rgba(14, 67, 41, 0.14), inset 0 1px 0 #ffffff;
+}
+
+/* The one hero moment per page: deep forest panel with the services-page rings. */
+.pin-hero {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 92% 8%, transparent 0 22%, rgba(120, 255, 200, 0.22) 22% 22.5%, transparent 22.5% 34%, rgba(120, 255, 200, 0.14) 34% 34.5%, transparent 34.5% 48%, rgba(120, 255, 200, 0.08) 48% 48.5%, transparent 48.5%),
+    linear-gradient(115deg, #0d4033 0%, #0a5a43 58%, #008f64 100%);
+  box-shadow: 0 22px 60px rgba(8, 60, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 /* Small spaced green label, like "PINCODE IT / SERVICES". */
@@ -182,9 +202,7 @@ html.dark .pin-auth {
 }
 
 html.dark .glass {
-  background:
-    radial-gradient(circle at 100% 0%, transparent 0 34%, rgba(0, 185, 128, 0.12) 34% 34.6%, transparent 34.6%),
-    linear-gradient(135deg, rgba(20, 30, 26, 0.86), rgba(13, 64, 51, 0.5));
+  background: linear-gradient(160deg, rgba(20, 30, 26, 0.86), rgba(13, 64, 51, 0.45));
   border-color: rgba(255, 255, 255, 0.08);
 }
 
