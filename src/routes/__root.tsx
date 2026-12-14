@@ -50,7 +50,7 @@ function Root() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <Outlet />
-            <Toaster richColors position="top-right" />
+            <Toaster position="bottom-right" />
           </AuthProvider>
         </QueryClientProvider>
         <Scripts />

@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { RevealController } from "@/components/reveal";
 import { UserAvatar } from "@/components/user-avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
@@ -345,6 +346,7 @@ export function WorkspaceFrame() {
           <Outlet />
         </main>
       </div>
+      <RevealController />
       <FloatingDock pathname={pathname} />
       <TaskDialog />
       <ProjectDialog />

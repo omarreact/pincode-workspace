@@ -1,3 +1,4 @@
+import { CountUp, useCountUp } from "@/components/count-up";
 import { InlineLoader } from "@/components/preloader";
 import { useQuery } from "@tanstack/react-query";
 import { Check, CheckSquare, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
@@ -289,14 +290,15 @@ function Stat({ tone, icon: Icon, label, value, hint }: { tone: keyof typeof CHI
         <p className="text-sm font-medium text-muted">{label}</p>
         <span className={`grid size-9 place-items-center rounded-full ${CHIP[tone] ?? CHIP.slate}`}><Icon className="size-4" /></span>
       </div>
-      <p className="mt-3 text-4xl font-bold tracking-tight text-ink">{value}</p>
+      <p className="mt-3 text-4xl font-bold tracking-tight text-ink"><CountUp value={value} /></p>
       <p className="mt-2 inline-flex rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">{hint}</p>
     </section>
   );
 }
 
 function ProgressCard({ done, total, overdue, week }: { done: number; total: number; overdue: number; week: number }) {
-  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const target = total > 0 ? Math.round((done / total) * 100) : 0;
+  const pct = Math.round(useCountUp(target, 1100));
   const r = 44;
   const c = 2 * Math.PI * r;
   return (
