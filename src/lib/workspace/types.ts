@@ -22,6 +22,7 @@ export type Boot = {
   workspaceName: string;
   member: Member | null;
   unread: number;
+  chatUnread: number;
   online: { userId: string; name: string }[];
   running: {
     id: string;

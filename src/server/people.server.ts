@@ -56,6 +56,7 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
         workspaceName: name,
         member: null,
         unread: 0,
+        chatUnread: 0,
         online: [],
         running: null,
       };
@@ -107,6 +108,12 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
     await joinPublicChannels(sql, userId);
   }
   const unreadRows = await sql<Row>`select count(*)::int as n from notifications where user_id = ${userId} and read_at is null`;
+  const chatRows = await sql<Row>`
+    select count(*)::int as n from messages m
+    join channel_members cm on cm.channel_id = m.channel_id and cm.user_id = ${userId}
+    where m.deleted_at is null and m.user_id <> ${userId}
+      and m.created_at > coalesce(cm.last_read_at, '1970-01-01'::timestamptz)
+  `;
   const onlineRows = await sql<Row>`
     select user_id, name from members
     where status = 'active' and last_active_at > now() - interval '70 seconds'
@@ -131,6 +138,7 @@ export async function bootWorkspace(userId: string): Promise<Boot> {
     workspaceName: name,
     member,
     unread: num(unreadRows[0] ?? {}, "n"),
+    chatUnread: num(chatRows[0] ?? {}, "n"),
     online: onlineRows.map((row) => ({ userId: str(row, "user_id"), name: str(row, "name") })),
     running: running
       ? {

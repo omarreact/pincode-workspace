@@ -134,13 +134,13 @@ const SECTIONS: Section[] = [
       <>
         <P>Send big files straight to a teammate. The file goes device to device and is never stored on the server. Teammates on the same Wi-Fi connect fastest; teammates on other networks work too, through an encrypted relay when needed.</P>
         <OL>
-          <li>Both of you open <B>Files → Nearby Share</B> and keep the page open.</li>
+          <li>You are online for Nearby Share automatically while the workspace is open in any tab; you do not need to be on the Nearby page. A teammate who is online appears under <B>On your network</B> or <B>Online elsewhere</B>.</li>
           <li>Your teammate appears under <B>On your network</B> (same Wi-Fi) or <B>Online elsewhere</B> within a few seconds.</li>
           <li>Click <B>Send file</B> next to their name and choose one or more files.</li>
-          <li>They click <B>Accept</B> and pick where to save it. The progress bar shows the transfer.</li>
+          <li>They get a pop-up with a sound (and a desktop notification if the tab is in the background). They click <B>Accept</B> and pick where to save it. The progress bar shows the transfer.</li>
           <li>If a transfer fails, click <B>Retry</B>.</li>
         </OL>
-        <Tip>Keep both tabs open until the transfer is done (the screen stays awake on supported phones). Someone who is not online appears under Offline; for them, upload to File Manager instead.</Tip>
+        <Tip>Use the speaker icon in the top bar to turn alert sounds on or off and change the volume. Keep both tabs open until the transfer is done (the screen stays awake on supported phones). Someone who is not online appears under Offline; for them, upload to File Manager instead.</Tip>
       </>
     ),
   },
