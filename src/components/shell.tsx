@@ -361,7 +361,7 @@ export function WorkspaceFrame() {
           <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 md:w-[calc(100%-3rem)] md:p-8"}>
+        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-20 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
           <Outlet />
         </main>
       </div>
@@ -383,7 +383,7 @@ function FloatingDock({ pathname }: { pathname: string }) {
   // Chat and meeting rooms have their own controls at the bottom edge.
   if (pathname.startsWith("/chat/") || pathname.startsWith("/meet/")) return null;
   return (
-    <div className="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:right-6 md:bottom-6" aria-label="Quick actions">
+    <div className="fixed right-3 bottom-3 z-30 flex flex-row gap-2 md:right-6 md:bottom-6 md:flex-col md:gap-3" aria-label="Quick actions">
       {items.map(({ to, label, icon: Icon }) => {
         const active = pathname === to || pathname.startsWith(`${to}/`);
         return (
@@ -392,7 +392,7 @@ function FloatingDock({ pathname }: { pathname: string }) {
             to={to}
             title={label}
             aria-label={label}
-            className={`keep-round group relative grid size-12 place-items-center rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 ${active ? "bg-ink text-bg" : "bg-accent text-accent-fg hover:bg-accent-hover"}`}
+            className={`keep-round group relative grid size-10 place-items-center md:size-12 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 ${active ? "bg-ink text-bg" : "bg-accent text-accent-fg hover:bg-accent-hover"}`}
           >
             <Icon className="size-5" />
             <span className="pointer-events-none absolute right-14 hidden rounded bg-ink px-2 py-1 text-xs font-medium whitespace-nowrap text-bg group-hover:block">{label}</span>

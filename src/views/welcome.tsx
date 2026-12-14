@@ -32,7 +32,7 @@ function confetti(canvas: HTMLCanvasElement) {
   if (!ctx) return;
   const w = (canvas.width = canvas.offsetWidth);
   const h = (canvas.height = canvas.offsetHeight);
-  const colors = ["#00E894", "#00B6B9", "#0B8F62", "#0B3D2E", "#CDEEDD"];
+  const colors = ["#00E894", "#00B6B9", "#0B8F62", "#101714", "#CDEEDD"];
   const bits = Array.from({ length: 110 }, () => ({
     x: w / 2 + (Math.random() - 0.5) * 80,
     y: h * 0.35,
@@ -113,7 +113,7 @@ function CardFront({ c }: { c: Card }) {
       </div>
       <div style={{ position: "absolute", left: 18, right: 18, bottom: 14, display: "flex", alignItems: "center" }}>
         <div style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.8, color: "#4F6A5F" }}>BUILD · IMPROVE · SUPPORT</div>
-        <div style={{ marginLeft: "auto", background: "#0B3D2E", color: "#fff", borderRadius: 99, padding: "5px 12px", fontSize: 7.5, fontWeight: 800, letterSpacing: 1.4 }}>{c.role}</div>
+        <div style={{ marginLeft: "auto", background: "#101714", color: "#fff", borderRadius: 99, padding: "5px 12px", fontSize: 7.5, fontWeight: 800, letterSpacing: 1.4 }}>{c.role}</div>
       </div>
     </Face>
   );
@@ -142,7 +142,7 @@ function CardBack({ c, qr }: { c: Card; qr: string | null }) {
         </div>
         <div style={{ position: "absolute", left: 18, right: 18, bottom: 14, display: "flex", alignItems: "center" }}>
           <div style={{ fontSize: 7, fontWeight: 700, letterSpacing: 1.8, color: "#4F6A5F" }}>BUILD · IMPROVE · SUPPORT</div>
-          <div style={{ marginLeft: "auto", background: "#0B3D2E", color: "#fff", borderRadius: 99, padding: "5px 12px", fontSize: 7.5, fontWeight: 800, letterSpacing: 1.2 }}>{c.code}</div>
+          <div style={{ marginLeft: "auto", background: "#101714", color: "#fff", borderRadius: 99, padding: "5px 12px", fontSize: 7.5, fontWeight: 800, letterSpacing: 1.2 }}>{c.code}</div>
         </div>
       </Face>
     </div>
@@ -175,7 +175,7 @@ export function WelcomePage() {
     if (!id) return;
     let live = true;
     void import("qrcode").then((m) =>
-      m.toDataURL(`${window.location.origin}/team/${id}`, { margin: 0, width: 240, color: { dark: "#0B3D2E", light: "#FFFFFF" } }).then((u) => live && setQr(u)),
+      m.toDataURL(`${window.location.origin}/team/${id}`, { margin: 0, width: 240, color: { dark: "#101714", light: "#FFFFFF" } }).then((u) => live && setQr(u)),
     );
     return () => { live = false; };
   }, [card.data?.userId]);
@@ -196,17 +196,17 @@ export function WelcomePage() {
   const count = done.filter((d) => STEPS.some((s) => s.id === d)).length;
 
   return (
-    <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl text-white" style={{ background: "radial-gradient(120% 80% at 70% 0%,#0E5A44 0%,#06241B 60%)" }}>
+    <div className="relative mx-auto max-w-3xl overflow-hidden rounded-3xl border border-line bg-surface text-ink">
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-10 h-full w-full" aria-hidden="true" />
       <div className="px-6 pb-10 pt-10 sm:px-12">
-        <div className="text-[11px] font-bold tracking-[0.2em] text-[#00E894]">SURPRISE, YOU&rsquo;RE IN</div>
+        <div className="text-[11px] font-bold tracking-[0.2em] text-accent">SURPRISE, YOU&rsquo;RE IN</div>
         <h1 className="mt-3 text-4xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl" style={{ fontFamily: display, letterSpacing: "-0.04em" }}>
-          Welcome to the team,<br /><span className="text-[#00E894]">{first}.</span>
+          Welcome to the team,<br /><span className="text-accent">{first}.</span>
         </h1>
-        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#B7D9CB]">Your workspace is live. Tap your ID card to flip it, then work through the first steps. Your joining letter and ID card are ready to download.</p>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">Your workspace is live. Tap your ID card to flip it, then work through the first steps. Your joining letter and ID card are ready to download.</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <button type="button" onClick={() => download("card")} disabled={busy !== null} className="rounded-full bg-gradient-to-r from-[#00E894] to-[#00D5A3] px-5 py-2.5 text-sm font-bold text-[#06241B] disabled:opacity-60">{busy === "card" ? "Preparing…" : "Download ID card (PDF)"}</button>
-          <button type="button" onClick={() => download("letter")} disabled={busy !== null} className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-60">{busy === "letter" ? "Preparing…" : "Joining letter (PDF)"}</button>
+          <button type="button" onClick={() => download("card")} disabled={busy !== null} className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-bg disabled:opacity-60">{busy === "card" ? "Preparing…" : "Download ID card (PDF)"}</button>
+          <button type="button" onClick={() => download("letter")} disabled={busy !== null} className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-ink hover:bg-surface-2 disabled:opacity-60">{busy === "letter" ? "Preparing…" : "Joining letter (PDF)"}</button>
         </div>
 
         <div className="mt-10 flex justify-center">
@@ -214,7 +214,7 @@ export function WelcomePage() {
             type="button"
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? "Show the front of your ID card" : "Show the back of your ID card"}
-            className="rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-[#00E894]/50"
+            className="rounded-[22px] outline-none focus-visible:ring-4 focus-visible:ring-accent/50"
             style={{ perspective: 1200, width: 340, height: 214, transform: "scale(var(--s,1))", transformOrigin: "center" }}
           >
             <div style={{ position: "relative", width: 340, height: 214, transformStyle: "preserve-3d", transition: "transform .8s cubic-bezier(.2,.8,.2,1)", transform: flipped ? "rotateY(180deg)" : "none" }}>
@@ -223,20 +223,20 @@ export function WelcomePage() {
             </div>
           </button>
         </div>
-        <p className="mt-4 text-center text-xs text-[#8FB8A8]">Tap the card to flip it</p>
+        <p className="mt-4 text-center text-xs text-muted">Tap the card to flip it</p>
 
         <div className="mt-10 flex items-end justify-between">
           <h2 className="text-lg font-bold" style={{ fontFamily: display }}>Your first steps</h2>
-          <span className="text-xs font-semibold text-[#00E894]">{count} of {STEPS.length} done</span>
+          <span className="text-xs font-semibold text-accent">{count} of {STEPS.length} done</span>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={count}>
-          <div className="h-full rounded-full bg-gradient-to-r from-[#00E894] to-[#00B6B9] transition-all duration-500" style={{ width: `${(count / STEPS.length) * 100}%` }} />
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={count}>
+          <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${(count / STEPS.length) * 100}%` }} />
         </div>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {STEPS.map((s, i) => {
             const on = done.includes(s.id);
             return (
-              <li key={s.id} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <li key={s.id} className="rounded-2xl border border-line bg-surface-2 p-4">
                 <div className="flex items-start gap-3">
                   <button
                     type="button"
@@ -244,14 +244,14 @@ export function WelcomePage() {
                     role="checkbox"
                     aria-checked={on}
                     aria-label={`Mark "${s.title}" as ${on ? "not done" : "done"}`}
-                    className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold transition-colors ${on ? "border-[#00E894] bg-[#00E894] text-[#06241B]" : "border-white/30 text-transparent hover:border-[#00E894]"}`}
+                    className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold transition-colors ${on ? "border-accent bg-accent text-white" : "border-line text-transparent hover:border-accent"}`}
                   >
                     ✓
                   </button>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold tracking-widest text-[#00E894]">0{i + 1}</div>
-                    <Link to={s.to} className={`text-[15px] font-bold hover:underline ${on ? "text-white/50 line-through" : ""}`}>{s.title}</Link>
-                    <div className="text-xs text-[#9CC7B6]">{s.text}</div>
+                    <div className="text-[11px] font-bold tracking-widest text-accent">0{i + 1}</div>
+                    <Link to={s.to} className={`text-[15px] font-bold hover:underline ${on ? "text-muted line-through" : ""}`}>{s.title}</Link>
+                    <div className="text-xs text-muted">{s.text}</div>
                   </div>
                 </div>
               </li>
@@ -260,12 +260,12 @@ export function WelcomePage() {
         </ul>
 
         {count === STEPS.length ? (
-          <p className="mt-5 rounded-2xl border border-[#00E894]/40 bg-[#00E894]/10 px-4 py-3 text-sm font-semibold text-[#00E894]" role="status">
+          <p className="mt-5 rounded-2xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm font-semibold text-accent-ink" role="status">
             All set. Welcome aboard, {first}! Open your dashboard and start.
           </p>
         ) : null}
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link to="/dashboard" className="rounded-full bg-gradient-to-r from-[#00E894] to-[#00D5A3] px-6 py-3 text-sm font-bold text-[#06241B]">Open your dashboard &rarr;</Link>
+          <Link to="/dashboard" className="rounded-full bg-ink px-6 py-3 text-sm font-bold text-bg">Open your dashboard &rarr;</Link>
         </div>
       </div>
     </div>

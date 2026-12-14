@@ -104,7 +104,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} trend={dash.trend.completed} />
             <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} trend={dash.trend.days.map((day) => dash.activity.filter((item) => item.createdAt.slice(0, 10) === day).length)} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-5">
+          <div className="grid gap-4 lg:grid-cols-5 [&>*]:min-w-0">
             <div className="space-y-4 lg:col-span-2">
               <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "completed")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
               <FocusCard rows={[...dash.overdue, ...dash.mine, ...dash.upcoming]} />
@@ -126,7 +126,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
             { label: "Invite a teammate", done: (members.data ?? []).length > 1, to: "/admin/users" },
             { label: "Connect GitHub", done: dash.github.length > 0, to: "/github" },
           ]} /> : null}
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 xl:grid-cols-2 [&>*]:min-w-0">
             <Card>
               <h2 className="mb-3 text-sm font-semibold">Tasks by status</h2>
               {dash.tasksByStatus.length ? (
@@ -157,7 +157,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
               </div>
             </Card>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             <TaskList title="My assigned tasks" rows={mine ? dash.upcoming.filter((task) => task.assigneeId === me.data?.member?.userId).concat(dash.mine).filter((task, index, list) => list.findIndex((item) => item.id === task.id) === index).slice(0, 8) : dash.mine} />
             <TaskList title="Upcoming deadlines" rows={dash.upcoming} />
             <TaskList title="Overdue" rows={dash.overdue} overdue />

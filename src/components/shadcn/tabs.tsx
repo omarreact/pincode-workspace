@@ -36,7 +36,7 @@ export const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.L
     };
   }, []);
   return (
-    <TabsPrimitive.List ref={setRefs} className={cn("relative inline-flex h-11 max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface-2 p-1 text-muted", className)} {...props}>
+    <TabsPrimitive.List ref={setRefs} className={cn("relative inline-flex h-11 max-w-full items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-full bg-surface-2 p-1 text-muted", className)} {...props}>
       <span ref={pill} className="pin-tab-pill" aria-hidden />
       {children}
     </TabsPrimitive.List>
