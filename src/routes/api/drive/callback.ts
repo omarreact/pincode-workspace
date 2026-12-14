@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const go = (to: string) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
+
 export const Route = createFileRoute("/api/drive/callback")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const origin = url.origin;
-        const back = (q: string) => Response.redirect(`${origin}/profile?${q}`, 302);
+        const back = (q: string) => go(`${origin}/profile?${q}`);
         const code = url.searchParams.get("code");
         const state = url.searchParams.get("state");
         if (url.searchParams.get("error") || !code || !state) return back("drive=denied");

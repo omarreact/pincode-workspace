@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const go = (to: string) => new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
+
 export const Route = createFileRoute("/api/drive/connect")({
   server: {
     handlers: {
@@ -8,11 +10,11 @@ export const Route = createFileRoute("/api/drive/connect")({
         try {
           const { requireUserId } = await import("@/lib/auth/verify.server");
           const drive = await import("@/server/drive.server");
-          if (!drive.driveConfigured()) return Response.redirect(`${origin}/profile?drive=unconfigured`, 302);
+          if (!drive.driveConfigured()) return go(`${origin}/profile?drive=unconfigured`);
           const userId = await requireUserId();
-          return Response.redirect(drive.authUrl(userId, origin), 302);
+          return go(drive.authUrl(userId, origin));
         } catch {
-          return Response.redirect(`${origin}/login`, 302);
+          return go(`${origin}/login`);
         }
       },
     },
