@@ -28,6 +28,39 @@ export async function getSecret(key: string): Promise<string> {
   }
 }
 
+let hydratedAt = 0;
+const hydrated = new Set<string>();
+
+/**
+ * Copies keys saved on the Integrations page into process.env so existing code that reads
+ * the environment keeps working. Real deployment variables are never overwritten.
+ * Cached for 30 seconds; never throws.
+ */
+export async function hydrateSavedKeys(force = false): Promise<void> {
+  if (!force && Date.now() - hydratedAt < 30_000) return;
+  hydratedAt = Date.now();
+  try {
+    const sql = await db();
+    const rows = await sql<Row>`select key_name, value_enc from integrations`;
+    const seen = new Set<string>();
+    for (const r of rows) {
+      const key = str(r, "key_name");
+      seen.add(key);
+      if (process.env[key] && !hydrated.has(key)) continue;
+      process.env[key] = openSecret(str(r, "value_enc"));
+      hydrated.add(key);
+    }
+    for (const key of [...hydrated]) {
+      if (!seen.has(key)) {
+        delete process.env[key];
+        hydrated.delete(key);
+      }
+    }
+  } catch {
+    /* table not created yet, or secret missing: fall back to plain environment variables */
+  }
+}
+
 export async function integrationStatus(userId: string): Promise<KeyStatus[]> {
   const { sql } = await adminSql(userId, "read");
   const saved = await sql<Row>`select provider, key_name, updated_at from integrations`;
@@ -65,6 +98,7 @@ export async function saveIntegrationKey(userId: string, input: { provider: stri
     insert into integrations (provider, key_name, value_enc, updated_by, updated_at)
     values (${input.provider}, ${key}, ${sealSecret(value)}, ${me.userId}, now())
     on conflict (provider, key_name) do update set value_enc = excluded.value_enc, updated_by = excluded.updated_by, updated_at = now()`;
+  await hydrateSavedKeys(true);
   await logActivity(sql, me.userId, "integration.save", "integration", key, `Saved key ${key}`);
   return { ok: true };
 }
@@ -72,6 +106,7 @@ export async function saveIntegrationKey(userId: string, input: { provider: stri
 export async function clearIntegrationKey(userId: string, input: { key: string }) {
   const { sql, me } = await adminSql(userId, "update");
   await sql`delete from integrations where key_name = ${input.key}`;
+  await hydrateSavedKeys(true);
   await logActivity(sql, me.userId, "integration.clear", "integration", input.key, `Removed saved key ${input.key}`);
   return { ok: true };
 }

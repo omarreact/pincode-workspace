@@ -10,6 +10,7 @@ const SCOPE = "openid email https://www.googleapis.com/auth/drive.file";
 const ROOT = "PINCODE Workspace";
 
 const env = (k: string) => process.env[k]?.trim() || "";
+export const loadDriveKeys = async () => (await import("./integrations.server")).hydrateSavedKeys();
 export const driveConfigured = () => Boolean(env("GOOGLE_CLIENT_ID") && env("GOOGLE_CLIENT_SECRET") && env("BETTER_AUTH_SECRET"));
 
 function key() {

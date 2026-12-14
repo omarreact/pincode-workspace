@@ -1,9 +1,11 @@
 /** Server-side Cloudflare Turnstile verification (Siteverify). */
-const SECRET = (process.env.TURNSTILE_SECRET_KEY ?? "").trim();
-export const turnstileRequired = SECRET.length > 0;
+const secret = () => (process.env.TURNSTILE_SECRET_KEY ?? "").trim();
+export const turnstileRequired = secret().length > 0;
 
 export async function verifyTurnstile(token: string | null | undefined, ip: string | null): Promise<boolean> {
-  if (!turnstileRequired) return true;
+  await (await import("@/server/integrations.server")).hydrateSavedKeys();
+  const SECRET = secret();
+  if (!SECRET) return true;
   if (!token || token.length > 2048) return false;
   try {
     const body = new URLSearchParams({ secret: SECRET, response: token });

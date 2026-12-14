@@ -501,7 +501,7 @@ export function TaskDrawer({ id, onClose }: { id: string; onClose: () => void })
                 variant="ghost"
                 className="text-danger"
                 onClick={async () => {
-                  if (!window.confirm("Delete this task and its subtasks? This cannot be undone.")) return;
+                  if (!window.confirm("Delete this task and its subtasks? You can restore it from Deleted items for 30 days.")) return;
                   try {
                     await deleteTask({ data: { id } });
                     toast.success("Task deleted.");

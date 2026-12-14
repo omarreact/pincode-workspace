@@ -123,6 +123,7 @@ export async function nearbyIce(userId: string) {
 
   const servers: IceServer[] = [STUN];
   let relay = false;
+  await (await import("./integrations.server")).hydrateSavedKeys();
   const keyId = process.env.CLOUDFLARE_TURN_KEY_ID;
   const token = process.env.CLOUDFLARE_TURN_API_TOKEN;
   if (keyId && token) {

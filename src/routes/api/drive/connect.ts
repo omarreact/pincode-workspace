@@ -10,6 +10,7 @@ export const Route = createFileRoute("/api/drive/connect")({
         try {
           const { requireUserId } = await import("@/lib/auth/verify.server");
           const drive = await import("@/server/drive.server");
+          await drive.loadDriveKeys();
           if (!drive.driveConfigured()) return go(`${origin}/profile?drive=unconfigured`);
           const userId = await requireUserId();
           return go(drive.authUrl(userId, origin));

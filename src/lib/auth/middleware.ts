@@ -43,5 +43,7 @@ export const authMiddleware = createMiddleware({ type: "function" })
     // Reject scripted cross-site/sibling requests before touching per-user data.
     assertSameSiteRequest();
     const userId = await requireUserId(context.bearerToken);
+    // Keys saved on the Integrations page become visible to features that read the environment.
+    await (await import("@/server/integrations.server")).hydrateSavedKeys();
     return next({ context: { userId } });
   });

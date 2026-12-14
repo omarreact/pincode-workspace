@@ -595,3 +595,17 @@ export const testIntegration = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ provider: string }>)
   .handler(async ({ context, data }) => (await import("./integrations.server")).testIntegration(context.userId, data));
+
+export const listTrash = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./trash.server")).listTrash(context.userId));
+
+export const restoreTrash = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./trash.server")).restoreTrash(context.userId, data));
+
+export const purgeTrash = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./trash.server")).purgeTrash(context.userId, data));

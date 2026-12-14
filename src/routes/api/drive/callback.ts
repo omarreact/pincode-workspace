@@ -14,6 +14,7 @@ export const Route = createFileRoute("/api/drive/callback")({
         if (url.searchParams.get("error") || !code || !state) return back("drive=denied");
         try {
           const drive = await import("@/server/drive.server");
+          await drive.loadDriveKeys();
           const { requireUserId } = await import("@/lib/auth/verify.server");
           // The signed state names who started the connection; it must be the signed-in person finishing it.
           if (drive.readState(state) !== (await requireUserId())) return back("drive=error&msg=" + encodeURIComponent("Sign in as the same person who started the connection."));

@@ -435,7 +435,7 @@ function Conversation({ id }: { id: string }) {
             aria-label={isDm ? "Delete conversation" : "Delete channel"}
             title={isDm ? "Delete conversation" : "Delete channel"}
             onClick={async () => {
-              if (!window.confirm(`${isDm ? "Delete this conversation" : "Delete this channel"} with all its messages? Shared files move to the trash.`)) return;
+              if (!window.confirm(`${isDm ? "Delete this conversation" : "Delete this channel"} with all its messages? You can restore it from Deleted items for 30 days.`)) return;
               try {
                 await deleteChannel({ data: { id } });
                 toast.success("Deleted.");

@@ -63,6 +63,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/notifications", label: "Notifications", icon: Bell },
       { to: "/activity", label: "Activity Feed", icon: Activity },
       { to: "/reports", label: "Reports", icon: GanttChart },
+      { to: "/trash", label: "Deleted items", icon: Trash2 },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },

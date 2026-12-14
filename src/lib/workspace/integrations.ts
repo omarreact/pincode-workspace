@@ -6,7 +6,7 @@ export const INTEGRATIONS: IntegrationProvider[] = [
   {
     id: "google",
     name: "Google",
-    note: "Sign-in and each member's own Drive.",
+    note: "Each member's own Drive. Sign-in keys are read when the server starts, so set those in Vercel.",
     testable: false,
     keys: [
       { key: "GOOGLE_CLIENT_ID", label: "OAuth client ID" },
@@ -16,7 +16,7 @@ export const INTEGRATIONS: IntegrationProvider[] = [
   {
     id: "github",
     name: "GitHub",
-    note: "Repository access and GitHub sign-in.",
+    note: "Repository access. Sign-in keys are read when the server starts, so set those in Vercel.",
     testable: true,
     keys: [
       { key: "GITHUB_TOKEN", label: "Access token", hint: "Personal access token with repo read access" },

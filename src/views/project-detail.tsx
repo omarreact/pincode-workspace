@@ -57,7 +57,7 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
 
   async function remove() {
     if (!project) return;
-    const typed = window.prompt(`This deletes the project, its tasks, milestones and discussions. Its files move to the trash.\n\nType "${project.name}" to confirm.`);
+    const typed = window.prompt(`This deletes the project, its tasks, milestones and discussions. You can restore it from Deleted items for 30 days.\n\nType "${project.name}" to confirm.`);
     if (typed == null) return;
     try {
       await deleteProject({ data: { id, confirmName: typed } });
