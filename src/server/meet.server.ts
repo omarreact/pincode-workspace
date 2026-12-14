@@ -30,7 +30,7 @@ export async function createMeeting(userId: string, input: { title?: string; cha
   const id = code();
   const title = (input.title ?? "").trim().slice(0, 80) || `${me.name}'s meeting`;
   let channelId: string | null = null;
-  let invitees = (input.invite ?? []).filter((x) => x && x !== userId);
+  let invitees = (Array.isArray(input.invite) ? input.invite : []).filter((x) => x && x !== userId);
   if (input.channelId) {
     const access = await sql<Row>`select 1 as ok from channel_members where channel_id = ${input.channelId} and user_id = ${userId} limit 1`;
     if (access[0]) {
@@ -119,7 +119,7 @@ export async function meetPoll(userId: string, input: { id: string; after?: numb
     // A room nobody has been in for a while is over.
     await sql`
       update meetings set ended_at = now()
-      where ended_at is null and created_at < now() - interval '2 minutes'
+      where ended_at is null and created_at < now() - interval '10 minutes'
         and not exists (select 1 from meeting_peers p where p.meeting_id = meetings.id and p.last_seen > now() - interval '2 minutes')
     `;
   }

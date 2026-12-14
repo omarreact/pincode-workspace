@@ -13,7 +13,11 @@ export const Route = createFileRoute("/api/drive/callback")({
         const state = url.searchParams.get("state");
         if (url.searchParams.get("error") || !code || !state) return back("drive=denied");
         try {
-          await (await import("@/server/drive.server")).finishConnect(code, state, origin);
+          const drive = await import("@/server/drive.server");
+          const { requireUserId } = await import("@/lib/auth/verify.server");
+          // The signed state names who started the connection; it must be the signed-in person finishing it.
+          if (drive.readState(state) !== (await requireUserId())) return back("drive=error&msg=" + encodeURIComponent("Sign in as the same person who started the connection."));
+          await drive.finishConnect(code, state, origin);
           return back("drive=connected");
         } catch (e) {
           return back(`drive=error&msg=${encodeURIComponent(e instanceof Error ? e.message.slice(0, 160) : "failed")}`);

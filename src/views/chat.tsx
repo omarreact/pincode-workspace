@@ -327,7 +327,7 @@ function Conversation({ id }: { id: string }) {
     };
   }, [client, id]);
 
-  const messages = data?.messages ?? [];
+  const messages = useMemo(() => data?.messages ?? [], [data?.messages]);
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
   // Stick to the bottom for new messages when the reader is already there (or wrote them).
