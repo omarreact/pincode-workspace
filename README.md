@@ -66,6 +66,7 @@ Set these in Vercel; never commit them.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_LOGIN=1` | Google sign-in with your own Google OAuth client. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` |
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile captcha |
 | `RESEND_API_KEY`, `MAIL_FROM` | Optional. Resend API key and a verified sender address (for example `PINCODE IT <no-reply@pincodeit.com>`). With both set, new accounts get a verification email |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `MAIL_FROM` | Optional alternative to Resend: send mail through Cloudflare Email Service (the domain must be onboarded to Email Sending; the API token needs email-sending permission). Used when both Cloudflare variables are set |
 | `EMAIL_VERIFICATION_REQUIRED` | Optional. Set to `1` (with the mail settings above) to block password sign-in until the email is verified. Off by default so existing users are not locked out |
 
 ## Database changes
