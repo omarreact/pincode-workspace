@@ -211,7 +211,7 @@ export function CalendarPage() {
     }>
       <p className="text-sm font-medium">{cursor.toLocaleString(undefined, { month: "long", year: "numeric" })}</p>
       <div className="grid grid-cols-7 gap-1 text-xs text-muted">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => <div key={day} className="px-1">{day}</div>)}</div>
-      <div className="grid grid-cols-7 gap-1">
+      <div className="grid grid-cols-7 gap-1 [&>*]:min-w-0">
         {cells.map((day, index) => {
           const key = day ? `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "";
           const items = key ? byDay.get(key) ?? [] : [];
