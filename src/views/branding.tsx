@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, FileText, Mail } from "lucide-react";
-import { useEffect, useMemo } from "react";
-import { Card, Empty, Page, PageSkeleton } from "@/components/ui";
+import { CreditCard, Download, FileText, Mail } from "lucide-react";
+import { Button, Card, Empty, Page, PageSkeleton } from "@/components/ui";
+import { saveBase64Pdf } from "@/lib/save-pdf";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/tabs";
 import { errText } from "@/lib/workspace/format";
 import { getBrandingPreview } from "@/server/fns";
@@ -15,15 +15,14 @@ const SWATCHES = [
   { name: "Line", hex: "#E3E8E5", note: "Borders" },
 ];
 
-function pdfUrl(b64: string) {
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-}
-
-function PdfFrame({ b64, title, className }: { b64: string; title: string; className: string }) {
-  const url = useMemo(() => pdfUrl(b64), [b64]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
-  return <iframe title={title} src={url} className={className} />;
+// The app's security headers block inline PDF viewers, so PDFs are offered as downloads.
+function PdfDownload({ b64, name, label, blurb }: { b64: string; name: string; label: string; blurb: string }) {
+  return (
+    <div className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface-2 p-6">
+      <p className="max-w-xl text-sm text-muted">{blurb}</p>
+      <Button onClick={() => saveBase64Pdf(b64, name)}><Download className="size-4" aria-hidden /> {label}</Button>
+    </div>
+  );
 }
 
 // Brand reference for admins: the palette, type, and a live preview of the print and email designs.
@@ -62,8 +61,8 @@ export function BrandingPage() {
               <TabsTrigger value="letter"><FileText className="size-4" aria-hidden /> Joining letter</TabsTrigger>
               <TabsTrigger value="email"><Mail className="size-4" aria-hidden /> Welcome email</TabsTrigger>
             </TabsList>
-            <TabsContent value="card"><PdfFrame b64={preview.data.card} title="Staff ID card" className="h-[34rem] w-full rounded-2xl border border-line" /></TabsContent>
-            <TabsContent value="letter"><PdfFrame b64={preview.data.letter} title="Joining letter" className="h-[44rem] w-full rounded-2xl border border-line" /></TabsContent>
+            <TabsContent value="card"><PdfDownload b64={preview.data.card} name="ID card preview.pdf" label="Download ID card (PDF)" blurb="Mint gradient front with a black role pill and QR code, and a back with the member details. This copy uses your own details." /></TabsContent>
+            <TabsContent value="letter"><PdfDownload b64={preview.data.letter} name="Joining letter preview.pdf" label="Download joining letter (PDF)" blurb="The A4 letter every new member receives, in the same mint and ink look. This copy uses your own details." /></TabsContent>
             <TabsContent value="email"><iframe title="Welcome email" srcDoc={preview.data.emailHtml} className="h-[44rem] w-full rounded-2xl border border-line bg-white" /></TabsContent>
           </Tabs>
         )}
