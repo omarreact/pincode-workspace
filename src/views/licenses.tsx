@@ -56,7 +56,7 @@ export function LicensesPage() {
         {list.data?.map((l) => {
           const st = status(l);
           return (
-            <li key={l.id} className="rounded-2xl border border-line bg-surface p-4">
+            <li key={l.id} className="glass rounded-2xl p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-xs text-muted">{l.vendor}</p>

@@ -71,7 +71,7 @@ export function MeetHome() {
   return (
     <Page title="Meetings" lede="Video calls and screen sharing for your team. Audio and video go straight between participants.">
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <section className="space-y-4 rounded-2xl border border-line bg-surface p-5">
+        <section className="space-y-4 glass rounded-2xl p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold"><Video className="size-4" /> New meeting</h2>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Meeting title (optional)" maxLength={80} />
           <div>
@@ -105,7 +105,7 @@ export function MeetHome() {
           </form>
         </section>
 
-        <section className="rounded-2xl border border-line bg-surface p-5">
+        <section className="glass rounded-2xl p-5">
           <h2 className="mb-3 text-sm font-semibold">Recent meetings</h2>
           {(recent.data ?? []).length === 0 ? <Empty title="Nothing yet" body="Meetings you start or are invited to show up here for three days." /> : null}
           <ul className="space-y-2">

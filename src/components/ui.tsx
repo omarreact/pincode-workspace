@@ -146,7 +146,7 @@ export function Modal({
 
 export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-10 text-center">
+    <div className="rounded-xl border border-dashed border-accent/30 bg-white/60 px-6 py-10 text-center">
       <h3 className="font-semibold">{title}</h3>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
@@ -180,7 +180,7 @@ export function Page({
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("rounded-xl border border-line bg-surface p-4 shadow-card", className)}>{children}</section>;
+  return <section className={cn("glass rounded-xl p-4", className)}>{children}</section>;
 }
 
 export function Spinner() {

@@ -577,7 +577,7 @@ function Conversation({ id }: { id: string }) {
       ) : null}
 
       {emojiOpen ? (
-        <div className="absolute bottom-16 left-3 z-20 grid w-72 grid-cols-8 gap-1 rounded-2xl border border-line bg-surface p-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="absolute bottom-16 left-3 z-20 grid w-72 grid-cols-8 gap-1 glass rounded-2xl p-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
           {EMOJI.map((emoji) => (
             <button key={emoji} className="rounded-lg p-1 text-xl hover:bg-surface-2" onClick={() => { setBody((b) => b + emoji); area.current?.focus(); }}>{emoji}</button>
           ))}

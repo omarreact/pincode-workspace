@@ -244,7 +244,7 @@ export function HelpPage() {
         </nav>
         <div className="space-y-5">
           {SECTIONS.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-20 space-y-3 rounded-xl border border-line bg-surface p-5">
+            <section key={s.id} id={s.id} className="scroll-mt-20 space-y-3 glass rounded-xl p-5">
               <h2 className="text-base font-semibold text-ink">{s.title}</h2>
               {s.body}
             </section>

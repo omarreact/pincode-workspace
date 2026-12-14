@@ -145,7 +145,7 @@ export function NearbyPage() {
             { icon: <FileUp className="size-4" />, label: "Sent this session", value: sentBytes ? fmt(sentBytes) : "0 B" },
             { icon: <Download className="size-4" />, label: "Received", value: gotBytes ? fmt(gotBytes) : "0 B" },
           ].map((s) => (
-            <div key={s.label} className="rounded-2xl border border-line bg-surface p-3">
+            <div key={s.label} className="glass rounded-2xl p-3">
               <p className="flex items-center gap-1.5 text-xs text-muted">{s.icon} {s.label}</p>
               <p className="mt-1 text-xl font-semibold">{s.value}</p>
             </div>
@@ -211,7 +211,7 @@ export function NearbyPage() {
             ) : (
               <ul className="space-y-2">
                 {transfers.map((t) => (
-                  <li key={t.id} className="rounded-2xl border border-line bg-surface p-4">
+                  <li key={t.id} className="glass rounded-2xl p-4">
                     <div className="flex items-center gap-3">
                       <span className={`grid size-10 shrink-0 place-items-center rounded-full ${t.dir === "send" ? "bg-accent-soft text-accent" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"}`}>
                         {t.kind === "text" ? <MessageSquareText className="size-5" /> : t.dir === "send" ? <Send className="size-5" /> : <Download className="size-5" />}
@@ -272,7 +272,7 @@ export function NearbyPage() {
           ) : history.length === 0 ? (
             <Empty title="No history yet" body="Finished transfers are remembered on this device for quick reference." />
           ) : (
-            <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+            <ul className="divide-y divide-line glass rounded-2xl">
               {history.map((h) => (
                 <li key={h.id} className="flex items-center gap-3 px-4 py-3 text-sm">
                   {h.dir === "send" ? <Send className="size-4 text-accent" /> : <Download className="size-4 text-emerald-600" />}
