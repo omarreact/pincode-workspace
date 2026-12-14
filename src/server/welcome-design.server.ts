@@ -224,7 +224,7 @@ function cropMarks(doc: Doc, pw: number, ph: number) {
 }
 
 /** Register the brand fonts on a document (Inter Tight ExtraBold, Inter SemiBold/Bold). */
-function useBrandFonts(doc: Doc) {
+function registerBrandFonts(doc: Doc) {
   doc.addFileToVFS("InterTight-800.ttf", FONT_TIGHT_800);
   doc.addFont("InterTight-800.ttf", "InterTight", "bold");
   doc.addFileToVFS("Inter-600.ttf", FONT_INTER_600);
@@ -269,7 +269,7 @@ export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
   // CR80 85.6 x 54 mm card on a page with 3 mm bleed on every side.
   const PW = 91.6, PH = 60, X = 3, Y = 3, W = 85.6, H = 54;
   const doc = await newDoc({ unit: "mm", format: [PW, PH], orientation: "landscape" });
-  useBrandFonts(doc);
+  registerBrandFonts(doc);
   const code = memberCode(data.memberNo, data.joinedAt);
   const position = data.jobTitle || ROLE_LABEL[data.role] || "Team Member";
   const roleLabel = (ROLE_LABEL[data.role] ?? data.role).toUpperCase();
