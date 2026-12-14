@@ -229,6 +229,19 @@ export async function signInWithGithub(
   if (data?.url) window.location.href = data.url;
 }
 
+/** Native Google sign-in (own OAuth client; needs GOOGLE_CLIENT_ID/SECRET on the server). */
+export async function signInWithGoogle(
+  opts: { callbackURL?: string; errorCallbackURL?: string } = {},
+): Promise<void> {
+  const { data, error } = await authClient.signIn.social({
+    provider: "google",
+    callbackURL: opts.callbackURL ?? "/",
+    errorCallbackURL: opts.errorCallbackURL ?? "/login",
+  });
+  if (error) throw new Error(error.message ?? "Google sign-in failed");
+  if (data?.url) window.location.href = data.url;
+}
+
 /**
  * Sign out of THIS app's local session, clear the preview token, then redirect.
  *

@@ -63,6 +63,7 @@ Set these in Vercel; never commit them.
 | `BETTER_AUTH_URL` | The public address, for example `https://team.pincodeit.com` |
 | `SETUP_TOKEN` | Required to create the first administrator on a hosted deployment |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub sign-in |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_LOGIN=1` | Google sign-in with your own Google OAuth client. Redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` |
 | `VITE_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile captcha |
 | `RESEND_API_KEY`, `MAIL_FROM` | Optional. Resend API key and a verified sender address (for example `PINCODE IT <no-reply@pincodeit.com>`). With both set, new accounts get a verification email |
 | `EMAIL_VERIFICATION_REQUIRED` | Optional. Set to `1` (with the mail settings above) to block password sign-in until the email is verified. Off by default so existing users are not locked out |

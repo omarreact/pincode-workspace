@@ -5,7 +5,7 @@ import { BrandLockup } from "@/components/brand";
 import { GithubIcon, GoogleIcon, XIcon } from "@/components/provider-icons";
 import { cn } from "@/components/ui";
 import { Turnstile, turnstileEnabled, type TurnstileHandle } from "@/components/turnstile";
-import { authClient, authEnabled, GROK_PROVIDERS, setTurnstileToken, signIn, signInWithGithub } from "@/lib/auth/client";
+import { authClient, authEnabled, GROK_PROVIDERS, setTurnstileToken, signIn, signInWithGithub, signInWithGoogle } from "@/lib/auth/client";
 import { RedirectToSignIn } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { errText } from "@/lib/workspace/format";
@@ -15,6 +15,12 @@ export const Route = createFileRoute("/login")({ component: LoginPage });
 type Mode = "in" | "up";
 const EMAIL_KEY = "pincode.login.email";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Google through your own OAuth client (set VITE_GOOGLE_LOGIN=1 with GOOGLE_CLIENT_ID/SECRET).
+const googleDirect = import.meta.env.VITE_GOOGLE_LOGIN === "1";
+// The Grok broker's shared client only works on sandbox hosts, so its Google/X buttons
+// are shown in dev/preview, or in production once a per-app client is registered.
+const brokerLogin = import.meta.env.DEV || import.meta.env.VITE_BROKER_LOGIN === "1";
 
 function providerIcon(idp: string) {
   if (idp === "google") return <GoogleIcon />;
@@ -446,7 +452,7 @@ function LoginPage() {
             <span className="h-px flex-1 bg-line" />
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2">
             <SocialButton
               label="GitHub"
               loading={provider === "github"}
@@ -454,7 +460,16 @@ function LoginPage() {
               icon={<GithubIcon />}
               onClick={() => social("github", () => signInWithGithub({ callbackURL: "/", errorCallbackURL: "/login" }))}
             />
-            {GROK_PROVIDERS.map((p) => (
+            {googleDirect ? (
+              <SocialButton
+                label="Google"
+                loading={provider === "google"}
+                disabled={working || !captchaOk}
+                icon={<GoogleIcon />}
+                onClick={() => social("google", () => signInWithGoogle({ callbackURL: "/", errorCallbackURL: "/login" }))}
+              />
+            ) : null}
+            {(brokerLogin ? GROK_PROVIDERS.filter((p) => !(googleDirect && p.idp === "google")) : []).map((p) => (
               <SocialButton
                 key={p.providerId}
                 label={p.label}

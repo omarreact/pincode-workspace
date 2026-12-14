@@ -138,6 +138,14 @@ const githubClientId = env("GITHUB_CLIENT_ID");
 const githubClientSecret = env("GITHUB_CLIENT_SECRET");
 export const githubLoginConfigured = Boolean(githubClientId && githubClientSecret);
 
+// Native Google sign-in (your own Google OAuth client). The Grok broker only accepts
+// its shared preview client for sandbox hosts, so on a custom domain this is the
+// way to offer Google. Redirect URI to register in Google Cloud Console:
+// `<BETTER_AUTH_URL>/api/auth/callback/google`.
+const googleClientId = env("GOOGLE_CLIENT_ID");
+const googleClientSecret = env("GOOGLE_CLIENT_SECRET");
+export const googleLoginConfigured = Boolean(googleClientId && googleClientSecret);
+
 const databaseUrl = env("DATABASE_URL");
 const deploymentMode = resolveDeploymentMode({
   explicit: env("DEPLOYMENT_MODE"),
@@ -244,6 +252,8 @@ export const auth = betterAuth({
         GATE_PROVIDER_ID,
         // GitHub verifies the account email, so it is safe to link by email.
         "github",
+        // Google verifies the account email too.
+        "google",
       ],
       // Hardened: never attach a social identity to a local account whose email
       // is unverified. Otherwise someone could pre-register a victim's email with
@@ -266,13 +276,15 @@ export const auth = betterAuth({
   },
 
   // GitHub OAuth (only when GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET are set).
-  ...(githubLoginConfigured
+  ...(githubLoginConfigured || googleLoginConfigured
     ? {
         socialProviders: {
-          github: {
-            clientId: githubClientId as string,
-            clientSecret: githubClientSecret as string,
-          },
+          ...(githubLoginConfigured
+            ? { github: { clientId: githubClientId as string, clientSecret: githubClientSecret as string } }
+            : {}),
+          ...(googleLoginConfigured
+            ? { google: { clientId: googleClientId as string, clientSecret: googleClientSecret as string, prompt: "select_account" as const } }
+            : {}),
         },
       }
     : {}),
