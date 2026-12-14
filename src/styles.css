@@ -76,8 +76,8 @@ html.dark {
   body {
     background-color: var(--color-bg);
     background-image:
-      radial-gradient(ellipse 60% 45% at 8% 6%, rgba(0, 185, 128, 0.16), transparent 70%),
-      radial-gradient(ellipse 55% 50% at 96% 30%, rgba(110, 230, 179, 0.2), transparent 70%),
+      radial-gradient(ellipse 60% 45% at 8% 6%, rgba(0, 185, 128, 0.26), transparent 70%),
+      radial-gradient(ellipse 55% 50% at 96% 30%, rgba(110, 230, 179, 0.34), transparent 70%),
       radial-gradient(ellipse 60% 45% at 30% 100%, rgba(0, 185, 128, 0.12), transparent 70%);
     background-attachment: fixed;
     color: var(--color-ink);
