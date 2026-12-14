@@ -72,6 +72,30 @@ export function NotificationBell({ unread }: { unread: number }) {
 }
 
 // Quick appearance popover: light or dark, plus motion.
+// Two-button Light/Dark switch for the header. Same storage key as the Appearance menu.
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const read = () => setDark(document.documentElement.classList.contains("dark"));
+    read();
+    const watch = new MutationObserver(read);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, []);
+  function set(next: boolean) {
+    document.documentElement.classList.toggle("dark", next);
+    try { localStorage.setItem("pin-theme", next ? "dark" : "light"); } catch { /* private mode */ }
+    setDark(next);
+  }
+  const seg = (on: boolean) => `inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors ${on ? "bg-ink text-bg" : "text-muted hover:text-ink"}`;
+  return (
+    <div className="hidden items-center gap-0.5 rounded-full border border-line bg-surface/70 p-0.5 lg:flex" role="group" aria-label="Theme">
+      <button type="button" className={seg(!dark)} aria-pressed={!dark} onClick={() => set(false)}><Sun className="size-3.5" aria-hidden /> Light</button>
+      <button type="button" className={seg(dark)} aria-pressed={dark} onClick={() => set(true)}><Moon className="size-3.5" aria-hidden /> Dark</button>
+    </div>
+  );
+}
+
 export function ThemePopover() {
   const [dark, setDark] = useState(false);
   const [reduced, setReduced] = useState(false);

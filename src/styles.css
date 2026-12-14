@@ -138,31 +138,19 @@ html.dark .pin-auth {
     #0c100e;
 }
 
-/* Floating dark glass rail over the scene. Inside it the colour tokens flip to light-on-dark,
-   so every text-ink / text-muted / bg-surface utility in the markup follows without changes. */
+/* Floating glass rail: detached from the screen edge, frosted, rounded. */
 .pin-sidebar {
-  --color-ink: #f2f8f5;
-  --color-muted: rgba(242, 248, 245, 0.66);
-  --color-surface: rgba(255, 255, 255, 0.12);
-  --color-surface-2: rgba(255, 255, 255, 0.08);
-  --color-line: rgba(255, 255, 255, 0.16);
-  --color-accent: #34d9a3;
-  --color-accent-soft: rgba(52, 217, 163, 0.22);
-  --color-accent-ink: #8cf3d0;
-  color: var(--color-ink);
-  background: linear-gradient(180deg, rgba(10, 24, 19, 0.5), rgba(6, 30, 22, 0.42));
-  backdrop-filter: blur(34px) saturate(1.9) brightness(1.08);
-  -webkit-backdrop-filter: blur(34px) saturate(1.9) brightness(1.08);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: color-mix(in srgb, var(--color-surface) 58%, transparent);
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  border: 1px solid color-mix(in srgb, #fff 72%, var(--color-line));
   border-radius: 1.75rem;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 143, 100, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-@media (max-width: 767px) {
-  .pin-sidebar { background: linear-gradient(180deg, rgba(8, 22, 17, 0.86), rgba(5, 28, 20, 0.82)); }
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--color-accent) 11%, transparent), 0 8px 20px rgba(16, 23, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 html.dark .pin-sidebar {
-  background: linear-gradient(180deg, rgba(6, 14, 11, 0.58), rgba(4, 22, 16, 0.5));
-  border-color: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 /* Soft highlight that slides under the open page. */
 .pin-rail-ind {
@@ -171,12 +159,17 @@ html.dark .pin-sidebar {
   right: 0.75rem;
   top: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12));
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-accent) 16%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease;
   pointer-events: none;
   z-index: 0;
+}
+html.dark .pin-rail-ind {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 /* Round collapse button sitting on the rail's right edge. */
 .pin-rail-edge {
@@ -188,10 +181,10 @@ html.dark .pin-sidebar {
   height: 1.6rem;
   place-items: center;
   border-radius: 999px;
-  background: #fff;
-  color: #101714;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 4px 12px rgba(16, 23, 20, 0.14);
   transition: transform 0.2s ease;
 }
 .pin-rail-edge:hover { transform: scale(1.08); }
@@ -203,12 +196,12 @@ html.dark .pin-sidebar {
   margin: 0 0.5rem 0.5rem;
   padding: 0.6rem 0.75rem;
   border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
   transition: background-color 0.2s ease;
 }
-.pin-rail-user:hover { background: rgba(255, 255, 255, 0.2); }
+.pin-rail-user:hover { background: var(--color-surface); }
+html.dark .pin-rail-user { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
 
 /* Frosted glass card: translucent white, thin bright border, soft mint-tinted lift. */
 .glass {
@@ -223,7 +216,7 @@ a.glass:hover, button.glass:hover {
   box-shadow: 0 14px 34px color-mix(in srgb, var(--color-accent) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-/* Page scenery behind the glass: an original mint-and-ink silk scene, fixed while pages scroll. */
+/* Page scenery behind the glass: soft mint light blobs on the white-gray page. */
 .pin-stage { position: relative; isolation: isolate; }
 .pin-stage::before {
   content: "";
@@ -231,10 +224,17 @@ a.glass:hover, button.glass:hover {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #07100c url("/pin-scene.webp") center / cover no-repeat;
+  background:
+    radial-gradient(42rem 34rem at 8% -8%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 96% 18%, color-mix(in srgb, var(--color-accent-ink) 18%, transparent), transparent 70%),
+    radial-gradient(46rem 34rem at 62% 112%, color-mix(in srgb, var(--color-accent) 24%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 30% 70%, color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 70%);
 }
 html.dark .pin-stage::before {
-  background-image: linear-gradient(rgba(4, 8, 6, 0.38), rgba(4, 8, 6, 0.38)), url("/pin-scene.webp");
+  background:
+    radial-gradient(42rem 34rem at 8% -8%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 96% 18%, color-mix(in srgb, var(--color-accent-ink) 14%, transparent), transparent 70%),
+    radial-gradient(46rem 34rem at 62% 112%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%);
 }
 
 /* The big rounded glass console every page sits in. The blur lives on a pseudo-layer so the panel
@@ -245,7 +245,7 @@ html.dark .pin-stage::before {
   background: transparent;
   border: 1px solid color-mix(in srgb, #fff 72%, var(--color-line));
   border-radius: 2rem;
-  box-shadow: 0 25px 60px rgba(0, 143, 100, 0.22), 0 10px 24px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow: 0 25px 60px color-mix(in srgb, var(--color-accent) 12%, transparent), 0 10px 24px rgba(16, 23, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   overflow-x: clip; /* never let one wide child make the whole page scroll sideways on a phone */
   min-width: 0;
 }
@@ -255,21 +255,21 @@ html.dark .pin-stage::before {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  backdrop-filter: blur(40px) saturate(2) brightness(1.18);
-  -webkit-backdrop-filter: blur(40px) saturate(2) brightness(1.18);
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  backdrop-filter: blur(36px) saturate(1.8);
+  -webkit-backdrop-filter: blur(36px) saturate(1.8);
 }
 html.dark .pin-panel {
   border-color: rgba(255, 255, 255, 0.09);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-html.dark .pin-panel::before { background: color-mix(in srgb, var(--color-surface) 66%, transparent); }
+html.dark .pin-panel::before { background: color-mix(in srgb, var(--color-surface) 62%, transparent); }
 html.dark .glass {
   border-color: rgba(255, 255, 255, 0.09);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 .pin-panel .glass {
-  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
 }
 
 /* Small spaced green label, like "PINCODE IT / SERVICES". */
@@ -298,7 +298,7 @@ html.dark .glass {
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 30px rgba(16, 23, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(30px) saturate(1.9);
   -webkit-backdrop-filter: blur(30px) saturate(1.9);
 }
@@ -531,6 +531,6 @@ main table tbody tr { border-top: 0 !important; }
   overflow: hidden;
   border-radius: 1.75rem;
   border: 1px solid color-mix(in srgb, #fff 72%, var(--color-line));
-  box-shadow: 0 25px 60px rgba(0, 143, 100, 0.22), 0 10px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 25px 60px color-mix(in srgb, var(--color-accent) 12%, transparent), 0 10px 24px rgba(16, 23, 20, 0.05);
 }
 html.dark .pin-chat-shell { border-color: rgba(255, 255, 255, 0.1); }

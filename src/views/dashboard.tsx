@@ -1,14 +1,15 @@
 import { CountUp, useCountUp } from "@/components/count-up";
 import { InlineLoader } from "@/components/preloader";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, Check, CheckSquare, Target, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
+import { CalendarCheck, Check, Download, CheckSquare, Target, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { hrefOf, NAV } from "@/components/shell";
+import { AssignmentsCard, MeetingCard, NotificationsCard, ProjectRings, QuickActions, TodayTasksCard, WeekCard } from "@/views/dashboard-widgets";
 import { Badge, Button, Card, DuePill, HealthPill, Page, PageSkeleton, Select } from "@/components/ui";
 import { isAdmin } from "@/lib/workspace/pure";
-import { bytes, errText, isOverdue, labelOf, shortDate, shortStamp, TASK_STATUS_LABEL, ROLE_LABEL } from "@/lib/workspace/format";
+import { bytes, csvEscape, downloadText, errText, isOverdue, labelOf, shortDate, shortStamp, TASK_STATUS_LABEL, ROLE_LABEL } from "@/lib/workspace/format";
 import { classifyLoadError } from "@/lib/deploy-policy";
 import { listMembers, loadDashboard, loadProjects } from "@/server/fns";
 
@@ -43,6 +44,8 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
   const dash = data.data;
   const visibleProjects = dash?.projects ?? [];
   const activeFilters = [search.project, mine ? undefined : search.member, search.status, search.from, search.to].filter(Boolean).length;
+  const assigned = (dash?.mine ?? []);
+  const calendarTasks = dash ? [...dash.overdue, ...dash.mine, ...dash.upcoming].filter((t, i, l) => l.findIndex((x) => x.id === t.id) === i) : [];
   const [showFilters, setShowFilters] = useState(false);
   useEffect(() => { if (activeFilters > 0) setShowFilters(true); }, [activeFilters]);
 
@@ -57,6 +60,24 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
         </Button>
         {activeFilters ? <Button variant="outline" onClick={() => onSearch({ scope: search.scope })}>Clear filters</Button> : null}
         <Link to="/projects" search={{ status: undefined, view: undefined }} className="inline-flex h-9 items-center rounded-md border border-line px-3 text-sm font-medium hover:bg-surface-2">New project</Link>
+        {dash ? (
+          <Button
+            variant="outline"
+            className="ml-auto"
+            onClick={() => {
+              const head = ["Type", "Name", "Project", "Status", "Priority", "Due", "Assignee"];
+              const rows: (string | number)[][] = [
+                ...dash.projects.map((p) => ["Project", p.name, p.code, `${p.taskDone}/${p.taskTotal} tasks done`, "", "", ""]),
+                ...[...dash.mine, ...dash.upcoming, ...dash.overdue]
+                  .filter((t, i, l) => l.findIndex((x) => x.id === t.id) === i)
+                  .map((t) => ["Task", t.title, t.projectCode, t.status, t.priority, t.dueDate ?? "", t.assigneeName ?? ""]),
+              ];
+              downloadText("pincode-overview.csv", "text/csv", [head, ...rows].map((row) => row.map(csvEscape).join(",")).join("\n"));
+            }}
+          >
+            <Download className="size-4" /> Export data .csv
+          </Button>
+        ) : null}
       </div>
       {showFilters ? <Card>
         <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -98,6 +119,17 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
         </Card>
       ) : dash ? (
         <>
+          {me.data?.member ? <QuickActions role={me.data.member.role} /> : null}
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
+            <NotificationsCard />
+            <AssignmentsCard mineOnly={mine} tasks={assigned} />
+            <WeekCard tasks={calendarTasks} />
+            <TodayTasksCard tasks={assigned} />
+            <div className="space-y-4">
+              <ProjectRings projects={dash.projects} />
+              <MeetingCard />
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat tone="green" icon={FolderKanban} label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} trend={dash.trend.projects} />
             <Stat tone="teal" icon={CheckSquare} label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} trend={dash.trend.created} />

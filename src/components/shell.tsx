@@ -47,7 +47,7 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { RevealController } from "@/components/reveal";
-import { NotificationBell, ThemePopover } from "@/components/header-menus";
+import { NotificationBell, ThemePopover, ThemeToggle } from "@/components/header-menus";
 import { UserAvatar } from "@/components/user-avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
@@ -312,6 +312,16 @@ export function WorkspaceFrame() {
           <button className="rounded-full p-2 text-muted md:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
         </div>
         <button type="button" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation" className="pin-rail-edge hidden md:grid"><ChevronLeft className="size-3.5" /></button>
+        <button
+          type="button"
+          onClick={() => { ui.setNavOpen(false); document.getElementById("header-search")?.focus(); }}
+          className="mx-3 mb-2 flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface/70 px-3 text-left text-sm text-muted hover:text-ink"
+          aria-label="Search the workspace"
+        >
+          <Search className="size-4" aria-hidden />
+          <span className="flex-1 truncate">Search anything…</span>
+          <kbd className="rounded border border-line px-1.5 font-mono text-[10px]">Ctrl K</kbd>
+        </button>
         <nav ref={navRef} className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Main">
           {indicator ? <span aria-hidden className="pin-rail-ind" style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height }} /> : null}
           {NAV.map((group) => {
@@ -379,6 +389,7 @@ export function WorkspaceFrame() {
           <HeaderSearch />
           <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
           {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
+          <ThemeToggle />
           <ThemePopover />
           <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
