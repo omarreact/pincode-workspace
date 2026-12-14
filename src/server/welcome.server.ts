@@ -1,5 +1,5 @@
 import { sendMail, mailConfigured } from "@/lib/auth/mail.server";
-import { buildIdCard, buildJoiningLetter, memberCode, welcomeEmail, type WelcomeData } from "./welcome-design.server";
+import { buildIdCard, buildJoiningLetter, memberCode, ROLE_LABEL, welcomeEmail, type WelcomeData } from "./welcome-design.server";
 import { db, loadMember, num, str, type Row } from "./kit.server";
 
 /**
@@ -37,6 +37,24 @@ export async function myWelcomeDocs(userId: string) {
   const [letter, card] = await Promise.all([buildJoiningLetter(data), buildIdCard(data)]);
   const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
   return { letter: b64(letter), card: b64(card), code: memberCode(data.memberNo, data.joinedAt) };
+}
+
+/** Data for the on-screen welcome page (no PDFs): the member's own card details. */
+export async function myWelcomeCard(userId: string) {
+  const sql = await db();
+  const member = await loadMember(sql, userId);
+  if (!member || member.status !== "active") throw new Error("Your account must be active to open the welcome page.");
+  const d = await loadWelcomeData(userId);
+  return {
+    userId: d.userId,
+    name: d.name,
+    email: d.email,
+    title: d.jobTitle || ROLE_LABEL[d.role] || "Team Member",
+    department: d.department,
+    role: (ROLE_LABEL[d.role] ?? d.role).toUpperCase(),
+    code: memberCode(d.memberNo, d.joinedAt),
+    avatar: d.avatar,
+  };
 }
 
 /** Send the welcome email once. Never throws: a mail problem must not block sign-in or approval. */

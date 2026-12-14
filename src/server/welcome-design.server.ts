@@ -385,33 +385,49 @@ export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
 
 export function welcomeEmail(data: WelcomeData): { subject: string; html: string; text: string } {
   const n = escapeHtml(data.name);
+  const first = escapeHtml(data.name.trim().split(/\s+/)[0] || data.name);
   const pos = escapeHtml(data.jobTitle || ROLE_LABEL[data.role] || "Team Member");
   const dep = escapeHtml(data.department);
+  const code = escapeHtml(memberCode(data.memberNo, data.joinedAt));
+  const role = escapeHtml((ROLE_LABEL[data.role] ?? data.role).toUpperCase());
   const url = escapeHtml(`${siteUrl()}/dashboard`);
+  const tour = escapeHtml(`${siteUrl()}/welcome`);
   const logo = escapeHtml(`${siteUrl()}/brand/pincode-mark.png`);
-  const font = "'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const font = "'Inter Tight','Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const body = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const tile = (num: string, title: string, text: string) =>
+    `<td width="33%" valign="top" class="tilecell" style="padding:0 4px;"><table class="sep" border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td bgcolor="#0E3A2D" style="background-color:#0E3A2D;border:1px solid #1B5A45;border-radius:14px;padding:14px 14px 12px;"><div style="font-family:${font};font-size:20px;font-weight:800;color:#00E894;line-height:1;">${num}</div><div style="font-family:${body};font-size:13px;font-weight:700;color:#FFFFFF;padding-top:8px;">${title}</div><div style="font-family:${body};font-size:11px;color:#9CC7B6;padding-top:3px;line-height:1.4;">${text}</div></td></tr></table></td>`;
   const html = `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="color-scheme" content="light"><title>Welcome to PINCODE IT</title>
-<style type="text/css">body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}img{-ms-interpolation-mode:bicubic;border:0;height:auto;line-height:100%;outline:none;text-decoration:none}table{border-collapse:collapse!important}body{height:100%!important;margin:0!important;padding:0!important;width:100%!important;background-color:#F4F8F6}@media screen and (max-width:600px){.container{width:100%!important}.content-padding{padding:32px 20px!important}}</style></head>
-<body style="margin:0;padding:0;background-color:#F4F8F6;font-family:-apple-system,BlinkMacSystemFont,${font};">
-<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td align="center" style="padding:30px 10px;background-color:#F4F8F6;">
-<table border="0" cellpadding="0" cellspacing="0" width="600" class="container" style="background-color:#FFFFFF;border:1px solid #E8F6EF;border-radius:24px;overflow:hidden;">
-<tr><td align="center" bgcolor="#0B3D2E" style="background-color:#0B3D2E;padding:36px 40px;text-align:center;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
-<tr><td align="center" style="padding-bottom:12px;"><img src="${logo}" alt="PINCODE IT" width="44" height="44" style="display:block;" /></td></tr>
-<tr><td align="center" style="font-family:${font};font-size:16px;font-weight:800;color:#FFFFFF;letter-spacing:-0.2px;padding-bottom:14px;">PINCODE IT</td></tr>
-<tr><td align="center" style="font-family:${font};font-size:10px;font-weight:700;color:#00E894;letter-spacing:1.5px;text-transform:uppercase;padding-bottom:8px;">SURPRISE, YOU'RE IN</td></tr>
-<tr><td align="center" style="font-family:${font};font-size:24px;font-weight:800;color:#FFFFFF;line-height:1.25;letter-spacing:-0.5px;">Welcome to the team, ${n}.</td></tr>
-</table></td></tr>
-<tr><td class="content-padding" style="padding:36px 40px 32px 40px;text-align:left;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
-<tr><td style="font-family:${font};font-size:15px;color:#10201A;line-height:1.6;padding-bottom:16px;">We are thrilled to welcome you as <strong>${pos}</strong> in our <strong>${dep}</strong> team at PINCODE IT.</td></tr>
-<tr><td style="font-family:${font};font-size:15px;color:#5F6F68;line-height:1.6;padding-bottom:24px;">Our workspace is built for what comes next, helping us code with simplicity and move business forward. Your official joining letter and staff ID card are attached to this message.</td></tr>
-<tr><td align="center" style="padding-bottom:12px;"><table border="0" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#0FA36B" style="border-radius:50px;"><a href="${url}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.2px;">Open your workspace &rarr;</a></td></tr></table></td></tr>
-</table></td></tr>
-<tr><td style="background-color:#E8F6EF;padding:24px 40px;text-align:center;border-top:1px solid #D8ECE2;"><table border="0" cellpadding="0" cellspacing="0" width="100%">
-<tr><td align="center" style="font-family:${font};font-size:11px;font-weight:600;color:#0FA36B;text-transform:uppercase;letter-spacing:0.8px;padding-bottom:4px;">Technology that moves business forward.</td></tr>
-<tr><td align="center" style="font-family:${font};font-size:11px;color:#5F6F68;padding-bottom:4px;">admin@pincodeit.com &bull; Dhaka, Bangladesh</td></tr>
-<tr><td align="center" style="font-family:${font};font-size:10px;color:#0B3D2E;font-weight:600;letter-spacing:0.3px;">Built for what comes next.</td></tr>
-</table></td></tr></table></td></tr></table></body></html>`;
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>Welcome to PINCODE IT</title>
+<style type="text/css">body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}img{-ms-interpolation-mode:bicubic;border:0;height:auto;line-height:100%;outline:none;text-decoration:none}table{border-collapse:collapse!important}table.sep{border-collapse:separate!important}body{height:100%!important;margin:0!important;padding:0!important;width:100%!important;background-color:#06241B}@media screen and (max-width:640px){.container{width:100%!important}.pad{padding:28px 20px!important}.h1{font-size:34px!important}.tilecell{display:block!important;width:100%!important;padding:0 0 8px!important}}</style></head>
+<body style="margin:0;padding:0;background-color:#06241B;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your joining letter and staff ID card are attached. Open your workspace and take the quick tour.</div>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" bgcolor="#06241B" style="background-color:#06241B;"><tr><td align="center" style="padding:24px 10px;">
+<table border="0" cellpadding="0" cellspacing="0" width="640" class="container" bgcolor="#0A3326" style="width:640px;max-width:640px;background-color:#0A3326;background-image:linear-gradient(160deg,#0E5A44 0%,#06241B 55%);border-radius:28px;overflow:hidden;">
+<tr><td class="pad" style="padding:32px 40px 8px;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+<td valign="middle"><table border="0" cellpadding="0" cellspacing="0"><tr><td valign="middle"><img src="${logo}" alt="" width="32" height="32" style="display:block;" /></td><td valign="middle" style="padding-left:10px;font-family:${font};font-size:17px;font-weight:800;color:#FFFFFF;letter-spacing:0.3px;">PINCODE IT</td></tr></table></td>
+<td align="right" valign="middle"><span style="display:inline-block;border:1px solid #1F8A66;border-radius:99px;padding:6px 12px;font-family:${body};font-size:10px;font-weight:700;color:#00E894;letter-spacing:1.5px;">TEAM WORKSPACE</span></td></tr></table></td></tr>
+<tr><td class="pad" style="padding:30px 40px 0;"><div style="font-family:${body};font-size:11px;font-weight:700;color:#00E894;letter-spacing:2.2px;">SURPRISE, YOU&rsquo;RE IN</div>
+<div class="h1" style="font-family:${font};font-size:46px;font-weight:800;color:#FFFFFF;line-height:1;letter-spacing:-2px;padding-top:14px;">Welcome to the team,<br /><span style="color:#00E894;">${first}.</span></div>
+<div style="font-family:${body};font-size:15px;color:#B7D9CB;line-height:1.65;padding-top:16px;">We are glad to have you as <strong style="color:#FFFFFF;">${pos}</strong> in the <strong style="color:#FFFFFF;">${dep}</strong> team. Your workspace is live, and your joining letter and staff ID card are attached to this email.</div></td></tr>
+<tr><td class="pad" style="padding:26px 40px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr><td bgcolor="#E8F6EF" style="background-color:#E8F6EF;background-image:linear-gradient(135deg,#F4FFFA,#CDEEDD);border-radius:20px;padding:20px 22px;">
+<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+<td valign="top"><div style="font-family:${body};font-size:9px;font-weight:700;color:#4F6A5F;letter-spacing:1.8px;">STAFF ID</div>
+<div style="font-family:${font};font-size:26px;font-weight:800;color:#0B2A20;line-height:1.05;letter-spacing:-1px;padding-top:6px;">${n}</div>
+<div style="font-family:${body};font-size:13px;font-weight:700;color:#0B8F62;padding-top:6px;">${pos}</div></td>
+<td align="right" valign="top" style="padding-left:12px;"><span style="display:inline-block;background-color:#0B3D2E;border-radius:99px;padding:6px 12px;font-family:${body};font-size:9px;font-weight:800;color:#FFFFFF;letter-spacing:1.4px;">${role}</span></td></tr></table>
+<table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top:14px;border-top:1px dashed #9CCDB6;"><tr>
+<td style="padding-top:12px;"><div style="font-family:${body};font-size:9px;font-weight:700;color:#4F6A5F;letter-spacing:1.5px;">DEPARTMENT</div><div style="font-family:${body};font-size:13px;font-weight:800;color:#0B2A20;padding-top:2px;">${dep}</div></td>
+<td align="right" style="padding-top:12px;"><div style="font-family:${body};font-size:9px;font-weight:700;color:#4F6A5F;letter-spacing:1.5px;">MEMBER ID</div><div style="font-family:${body};font-size:13px;font-weight:800;color:#0B2A20;padding-top:2px;">${code}</div></td></tr></table>
+</td></tr></table></td></tr>
+<tr><td class="pad" align="center" style="padding:28px 40px 0;"><table border="0" cellpadding="0" cellspacing="0"><tr>
+<td align="center" bgcolor="#00E894" style="background-color:#00E894;background-image:linear-gradient(90deg,#00E894,#00D5A3);border-radius:99px;"><a href="${url}" target="_blank" style="display:inline-block;padding:15px 30px;font-family:${body};font-size:15px;font-weight:800;color:#06241B;text-decoration:none;">Open your workspace &rarr;</a></td>
+<td width="10"></td>
+<td align="center" style="border:1px solid #2E8F6E;border-radius:99px;"><a href="${tour}" target="_blank" style="display:inline-block;padding:14px 22px;font-family:${body};font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;">Take the tour</a></td></tr></table>
+<div style="font-family:${body};font-size:12px;color:#8FB8A8;padding-top:10px;">Flip your ID card and tick off your first steps.</div></td></tr>
+<tr><td class="pad" style="padding:26px 36px 0;"><table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>${tile("01", "Tasks &amp; projects", "Plan, assign, ship.")}${tile("02", "Team chat", "Channels and DMs.")}${tile("03", "Notepad", "Write in English or &#2476;&#2494;&#2434;&#2482;&#2494;.")}</tr></table></td></tr>
+<tr><td class="pad" style="padding:30px 40px 30px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-top:1px solid #1B5A45;"><tr><td align="center" style="padding-top:20px;font-family:${body};font-size:12px;color:#9CC7B6;line-height:1.7;">Technology that moves business forward.<br />admin@pincodeit.com &bull; Dhaka, Bangladesh<br /><span style="font-size:10px;letter-spacing:1.6px;color:#00E894;font-weight:700;">BUILD &middot; IMPROVE &middot; SUPPORT</span></td></tr></table></td></tr>
+</table></td></tr></table></body></html>`;
   const plain = `Dear ${data.name},
 
 We are thrilled to officially welcome you as ${data.jobTitle || ROLE_LABEL[data.role] || "Team Member"} in our ${data.department} team at PINCODE IT.
@@ -420,6 +436,9 @@ Our workspace is built for what comes next, helping us code with simplicity and 
 
 Open your workspace:
 ${siteUrl()}/dashboard
+
+Take the tour (flip your ID card, tick off your first steps):
+${siteUrl()}/welcome
 
 Technology that moves business forward.
 PINCODE IT • Dhaka, Bangladesh

@@ -30,6 +30,7 @@ import { Route as WsRoadmapRouteImport } from './routes/_ws/roadmap'
 import { Route as WsSearchRouteImport } from './routes/_ws/search'
 import { Route as WsTasksRouteImport } from './routes/_ws/tasks'
 import { Route as WsTimeRouteImport } from './routes/_ws/time'
+import { Route as WsWelcomeRouteImport } from './routes/_ws/welcome'
 import { Route as WsAdminIndexRouteImport } from './routes/_ws/admin/index'
 import { Route as WsAdminBackupsRouteImport } from './routes/_ws/admin/backups'
 import { Route as WsAdminHealthRouteImport } from './routes/_ws/admin/health'
@@ -160,6 +161,11 @@ const WsTasksRoute = WsTasksRouteImport.update({
 const WsTimeRoute = WsTimeRouteImport.update({
   id: '/time',
   path: '/time',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsWelcomeRoute = WsWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => WsRoute,
 } as any)
 const WsAdminIndexRoute = WsAdminIndexRouteImport.update({
@@ -319,6 +325,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof WsSearchRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
+  '/welcome': typeof WsWelcomeRoute
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/health': typeof WsAdminHealthRoute
   '/admin/roles': typeof WsAdminRolesRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/search': typeof WsSearchRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
+  '/welcome': typeof WsWelcomeRoute
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/health': typeof WsAdminHealthRoute
   '/admin/roles': typeof WsAdminRolesRoute
@@ -419,6 +427,7 @@ export interface FileRoutesById {
   '/_ws/search': typeof WsSearchRoute
   '/_ws/tasks': typeof WsTasksRoute
   '/_ws/time': typeof WsTimeRoute
+  '/_ws/welcome': typeof WsWelcomeRoute
   '/_ws/admin/backups': typeof WsAdminBackupsRoute
   '/_ws/admin/health': typeof WsAdminHealthRoute
   '/_ws/admin/roles': typeof WsAdminRolesRoute
@@ -470,6 +479,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/tasks'
     | '/time'
+    | '/welcome'
     | '/admin/backups'
     | '/admin/health'
     | '/admin/roles'
@@ -519,6 +529,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/tasks'
     | '/time'
+    | '/welcome'
     | '/admin/backups'
     | '/admin/health'
     | '/admin/roles'
@@ -569,6 +580,7 @@ export interface FileRouteTypes {
     | '/_ws/search'
     | '/_ws/tasks'
     | '/_ws/time'
+    | '/_ws/welcome'
     | '/_ws/admin/backups'
     | '/_ws/admin/health'
     | '/_ws/admin/roles'
@@ -761,6 +773,13 @@ declare module '@tanstack/react-router' {
       path: '/time'
       fullPath: '/time'
       preLoaderRoute: typeof WsTimeRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/welcome': {
+      id: '/_ws/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WsWelcomeRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/admin/': {
@@ -972,6 +991,7 @@ interface WsRouteChildren {
   WsSearchRoute: typeof WsSearchRoute
   WsTasksRoute: typeof WsTasksRoute
   WsTimeRoute: typeof WsTimeRoute
+  WsWelcomeRoute: typeof WsWelcomeRoute
   WsAdminBackupsRoute: typeof WsAdminBackupsRoute
   WsAdminHealthRoute: typeof WsAdminHealthRoute
   WsAdminRolesRoute: typeof WsAdminRolesRoute
@@ -1010,6 +1030,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsSearchRoute: WsSearchRoute,
   WsTasksRoute: WsTasksRoute,
   WsTimeRoute: WsTimeRoute,
+  WsWelcomeRoute: WsWelcomeRoute,
   WsAdminBackupsRoute: WsAdminBackupsRoute,
   WsAdminHealthRoute: WsAdminHealthRoute,
   WsAdminRolesRoute: WsAdminRolesRoute,

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/shadcn/card";
-import { Badge, Button, Input, Label, Separator, Switch, Textarea } from "@/components/shadcn/form";
+import { Badge, Button, buttonVariants, Input, Label, Separator, Switch, Textarea } from "@/components/shadcn/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/tabs";
 import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
@@ -221,6 +221,7 @@ function WelcomeDocs() {
       <CardContent className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => get("letter")} disabled={busy !== null}>{busy === "letter" ? <Loader2 className="size-4 animate-spin" /> : <FileText className="size-4" />} Joining letter (PDF)</Button>
         <Button variant="outline" onClick={() => get("card")} disabled={busy !== null}>{busy === "card" ? <Loader2 className="size-4 animate-spin" /> : <IdCard className="size-4" />} ID card (PDF)</Button>
+        <Link to="/welcome" className={buttonVariants({ variant: "outline" })}><IdCard className="size-4" /> Welcome tour</Link>
         <Button variant="ghost" onClick={mail} disabled={busy !== null}>{busy === "mail" ? <Loader2 className="size-4 animate-spin" /> : <Mail className="size-4" />} Email them to me</Button>
       </CardContent>
     </Card>

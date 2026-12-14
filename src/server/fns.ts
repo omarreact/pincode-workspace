@@ -473,6 +473,10 @@ export const getMyWelcomeDocs = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./welcome.server")).myWelcomeDocs(context.userId));
 
+export const getMyWelcomeCard = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./welcome.server")).myWelcomeCard(context.userId));
+
 export const resendWelcomeEmail = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {
