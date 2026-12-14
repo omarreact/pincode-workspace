@@ -302,22 +302,22 @@ function ProgressCard({ done, total, overdue, week }: { done: number; total: num
   const r = 44;
   const c = 2 * Math.PI * r;
   return (
-    <section className="flex flex-wrap items-center gap-6 rounded-3xl p-6 text-white" style={{ background: "linear-gradient(135deg,#0d4033 0%,#0a5a43 55%,#008f64 100%)" }}>
+    <section className="flex flex-wrap items-center gap-6 rounded-3xl p-6 text-ink" style={{ background: "linear-gradient(135deg,#dff8ef 0%,#c4f0dc 100%)" }}>
       <div className="relative size-28 shrink-0">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
-          <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="10" />
-          <circle cx="50" cy="50" r={r} fill="none" stroke="#ffffff" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="10" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-accent)" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} />
         </svg>
         <p className="absolute inset-0 grid place-items-center text-2xl font-extrabold tracking-tight">{pct}%</p>
       </div>
       <div className="min-w-0 flex-1">
         <h2 className="text-lg">Delivery progress</h2>
-        <p className="mt-1 text-sm text-white/75">
+        <p className="mt-1 text-sm text-ink/70">
           {total > 0 ? `${done} of ${total} tasks are done.` : "No tasks yet. Add one to start tracking progress."}
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="rounded-full bg-white/20 px-3 py-1 text-white">{week} done this week</span>
-          {overdue > 0 ? <span className="rounded-full bg-white px-3 py-1 text-danger">{overdue} overdue</span> : <span className="rounded-full bg-white/15 px-3 py-1 text-white/80">Nothing overdue</span>}
+          <span className="rounded-full bg-white/80 px-3 py-1 text-accent-ink">{week} done this week</span>
+          {overdue > 0 ? <span className="rounded-full bg-white px-3 py-1 text-danger">{overdue} overdue</span> : <span className="rounded-full bg-white/60 px-3 py-1 text-ink/70">Nothing overdue</span>}
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
-import { User } from "lucide-react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Bell, BookOpen, ChevronDown, LogOut, Settings, User } from "lucide-react";
 import { GROK_PROVIDERS, authEnabled, signIn, signOut } from "./client";
 import { hasGateSessionMarker } from "./gate-session-marker";
 import { resolveSignInGateState } from "./sign-in-gate";
@@ -90,7 +91,7 @@ export function SignInButtons() {
  */
 export function UserButton({ avatarUrl }: { avatarUrl?: string | null } = {}) {
   const user = useCurrentUser();
-  // Sign-out can take a moment (and can fail when deployed), so the control
+  // Sign-out can take a moment (and can fail when deployed), so the item
   // shows it is working and cannot be fired twice.
   const [signingOut, setSigningOut] = useState(false);
   const gateSession = useSyncExternalStore(
@@ -100,36 +101,70 @@ export function UserButton({ avatarUrl }: { avatarUrl?: string | null } = {}) {
   );
   if (!user) return null;
   const label = user.displayName ?? user.primaryEmail ?? "Account";
+  const photo = avatarUrl || user.profileImageUrl || undefined;
+  const avatar = photo ? (
+    <img src={photo} alt="" className="h-8 w-8 rounded-full object-cover" />
+  ) : (
+    <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-accent-ink">
+      <User className="size-4" aria-hidden />
+    </span>
+  );
+  const item = "flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm outline-none data-[highlighted]:bg-surface-2";
   return (
-    <div className="flex items-center gap-2">
-      <Link to="/profile" title="Open your profile" aria-label="Open your profile" className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent">
-        {avatarUrl || user.profileImageUrl ? (
-          <img
-            src={avatarUrl || user.profileImageUrl || undefined}
-            alt=""
-            className="h-8 w-8 rounded-full object-cover"
-          />
-        ) : (
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-accent-soft text-accent-ink">
-            <User className="size-4" aria-hidden />
-          </span>
-        )}
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        aria-label="Account menu"
+        className="flex cursor-pointer items-center gap-2 rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-accent md:pr-3"
+      >
+        {avatar}
         <span className="hidden text-sm font-medium md:inline">{label}</span>
-      </Link>
-      {authEnabled && !gateSession && (
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={() => {
-            setSigningOut(true);
-            // Success navigates away; on failure re-enable so it can be retried.
-            void signOut().catch(() => setSigningOut(false));
-          }}
-          className="cursor-pointer text-sm underline-offset-4 opacity-70 hover:underline disabled:cursor-wait disabled:no-underline"
+        <ChevronDown className="hidden size-3.5 text-muted md:block" aria-hidden />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={8}
+          className="z-50 w-64 rounded-2xl border border-line bg-surface p-2 text-ink shadow-xl"
         >
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
-      )}
-    </div>
+          <div className="flex items-center gap-3 px-3 py-2">
+            {avatar}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{label}</p>
+              {user.primaryEmail ? <p className="truncate text-xs text-muted">{user.primaryEmail}</p> : null}
+            </div>
+          </div>
+          <DropdownMenu.Separator className="my-1 h-px bg-line" />
+          <DropdownMenu.Item asChild>
+            <Link to="/profile" className={item}><User className="size-4 text-muted" aria-hidden /> My profile</Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/notifications" className={item}><Bell className="size-4 text-muted" aria-hidden /> Notifications</Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/settings" className={item}><Settings className="size-4 text-muted" aria-hidden /> Settings</Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/help" className={item}><BookOpen className="size-4 text-muted" aria-hidden /> Help and guide</Link>
+          </DropdownMenu.Item>
+          {authEnabled && !gateSession && (
+            <>
+              <DropdownMenu.Separator className="my-1 h-px bg-line" />
+              <DropdownMenu.Item
+                disabled={signingOut}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  setSigningOut(true);
+                  // Success navigates away; on failure re-enable so it can be retried.
+                  void signOut().catch(() => setSigningOut(false));
+                }}
+                className={`${item} text-danger data-[disabled]:cursor-wait data-[disabled]:opacity-60`}
+              >
+                <LogOut className="size-4" aria-hidden /> {signingOut ? "Signing out…" : "Sign out"}
+              </DropdownMenu.Item>
+            </>
+          )}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }

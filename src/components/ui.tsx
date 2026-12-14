@@ -1,7 +1,7 @@
 import { InlineLoader, PageLoader } from "./preloader";
 import * as Dialog from "@radix-ui/react-dialog";
 import { clsx, type ClassValue } from "clsx";
-import { X } from "lucide-react";
+import { ArrowRight, Check, Copy, Download, ExternalLink, FlaskConical, Link2, LogOut, Pencil, Plus, RefreshCw, Search, Send, Trash2, Undo2, Upload, X, type LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -9,6 +9,32 @@ import { twMerge } from "tailwind-merge";
 // eslint-disable-next-line react-refresh/only-export-components
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+// Text-only buttons get a matching icon so every action reads at a glance.
+const ICON_RULES: Array<[RegExp, LucideIcon]> = [
+  [/^(new|add|create|invite|start)\b/i, Plus],
+  [/^(export|download)\b/i, Download],
+  [/^(import|upload|attach)\b/i, Upload],
+  [/^(delete|remove|discard)\b/i, Trash2],
+  [/^(edit|rename|change)\b/i, Pencil],
+  [/^(save|update|apply|confirm|done)\b/i, Check],
+  [/^(cancel|close|dismiss)\b/i, X],
+  [/^(send|post|reply|share)\b/i, Send],
+  [/^(copy)\b/i, Copy],
+  [/^(refresh|reload|retry|replay|try again)\b/i, RefreshCw],
+  [/^(restore|undo)\b/i, Undo2],
+  [/^(search|find)\b/i, Search],
+  [/^(connect|link)\b/i, Link2],
+  [/^(test)\b/i, FlaskConical],
+  [/^(open|view|go to)\b/i, ExternalLink],
+  [/^(sign out|log out)\b/i, LogOut],
+  [/^(sign in|log in|continue)\b/i, ArrowRight],
+];
+function iconFor(label: string): LucideIcon | null {
+  const text = label.trim();
+  for (const [rule, icon] of ICON_RULES) if (rule.test(text)) return icon;
+  return null;
 }
 
 const buttonStyles = {
@@ -24,6 +50,8 @@ export function Button({
   type = "button",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof buttonStyles }) {
+  const { children, ...rest } = props;
+  const Icon = typeof children === "string" ? iconFor(children) : null;
   return (
     <button
       type={type}
@@ -32,8 +60,11 @@ export function Button({
         buttonStyles[variant],
         className,
       )}
-      {...props}
-    />
+      {...rest}
+    >
+      {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
+      {children}
+    </button>
   );
 }
 
