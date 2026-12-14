@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { playSound, showSystemNotification } from "@/lib/sound";
-import { nearbyIce, nearbyPoll, nearbySend } from "@/server/fns";
+import { declineCall, nearbyIce, nearbyPoll, nearbySend } from "@/server/fns";
 
 const FALLBACK_ICE: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
 const CONNECT_TIMEOUT_MS = 25_000;
@@ -18,9 +19,13 @@ export type Transfer = {
   name: string;
   size: number;
   done: number;
-  state: "waiting" | "pending" | "active" | "done" | "failed" | "declined";
+  state: "waiting" | "pending" | "active" | "done" | "failed" | "declined" | "cancelled";
   error?: string;
   file?: File;
+  kind?: "file" | "text";
+  text?: string;
+  speed?: number;
+  at?: number;
 };
 type Session = {
   pc: RTCPeerConnection;
@@ -31,6 +36,7 @@ type Session = {
   sink?: { write: (c: ArrayBuffer) => Promise<void> | void; close: () => Promise<Blob | null> };
   meta?: { name: string; size: number; mime: string };
   asked?: boolean;
+  text?: string;
   timer?: ReturnType<typeof setTimeout>;
 };
 
@@ -59,7 +65,13 @@ export type NearbyApi = {
   accept: (id: string) => Promise<void>;
   decline: (id: string) => void;
   retry: (t: Transfer) => void;
+  cancel: (id: string) => void;
+  sendText: (peer: Peer, text: string) => Promise<void>;
+  history: HistoryItem[];
+  clearHistory: () => void;
 };
+
+export type HistoryItem = { id: string; peerName: string; dir: "send" | "receive"; name: string; size: number; state: Transfer["state"]; at: number; kind?: "file" | "text"; text?: string };
 const Ctx = createContext<NearbyApi | null>(null);
 
 export function useNearby(): NearbyApi {
@@ -71,6 +83,10 @@ export function useNearby(): NearbyApi {
 export function NearbyProvider({ children }: { children: ReactNode }) {
   const [peers, setPeers] = useState<Peer[]>([]);
   const [offline, setOffline] = useState<Peer[]>([]);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const router = useRouter();
+  const speedRef = useRef(new Map<string, { t: number; b: number }>());
+  const ringers = useRef(new Map<string, ReturnType<typeof setInterval>>());
   const [relay, setRelay] = useState<boolean | null>(null);
   const iceRef = useRef<RTCIceServer[]>(FALLBACK_ICE);
   const iceAt = useRef(0);
@@ -91,8 +107,22 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       const before = prevStates.current.get(t.id);
       if (before !== t.state) {
         prevStates.current.set(t.id, t.state);
+        if (["done", "failed", "declined", "cancelled"].includes(t.state)) rememberRef.current(t);
         if (before !== undefined || t.state === "failed") {
-          if (t.state === "done") {
+          if (t.state === "done" && t.kind === "text") {
+            if (t.dir === "send") {
+              playSound("sent");
+              toast.success(`Message sent to ${t.peerName}`);
+            } else {
+              playSound("message");
+              showSystemNotification(`${t.peerName} sent you a message`, t.text ?? "", undefined);
+              toast(`${t.peerName} sent you a message`, {
+                description: (t.text ?? "").slice(0, 240),
+                duration: 30_000,
+                action: { label: "Copy", onClick: () => void navigator.clipboard?.writeText(t.text ?? "").then(() => toast.success("Copied")).catch(() => undefined) },
+              });
+            }
+          } else if (t.state === "done") {
             playSound(t.dir === "send" ? "sent" : "done");
             toast.success(t.dir === "send" ? `Sent ${t.name} to ${t.peerName}` : `Received ${t.name} from ${t.peerName}`);
           } else if (t.state === "failed") {
@@ -108,9 +138,43 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     }
   }, [transfers]);
 
+  const rememberRef = useRef<(t: Transfer) => void>(() => undefined);
+  rememberRef.current = (t) => {
+    const item: HistoryItem = { id: t.id, peerName: t.peerName, dir: t.dir, name: t.name, size: t.size, state: t.state, at: Date.now(), kind: t.kind, text: t.text?.slice(0, 500) };
+    setHistory((h) => {
+      const next = [item, ...h.filter((x) => x.id !== item.id)].slice(0, 40);
+      try { localStorage.setItem("pin-nearby-history", JSON.stringify(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("pin-nearby-history");
+      if (raw) setHistory(JSON.parse(raw) as HistoryItem[]);
+    } catch { /* ignore */ }
+  }, []);
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+    try { localStorage.removeItem("pin-nearby-history"); } catch { /* ignore */ }
+  }, []);
+
   const patch = useCallback((id: string, change: Partial<Transfer>) => {
     setTransfers((list) => list.map((t) => (t.id === id ? { ...t, ...change } : t)));
   }, []);
+
+  const progress = useCallback((id: string, done: number) => {
+    const now = performance.now();
+    const last = speedRef.current.get(id);
+    if (!last) {
+      speedRef.current.set(id, { t: now, b: done });
+      patch(id, { done });
+      return;
+    }
+    if (now - last.t < 400) return;
+    const speed = ((done - last.b) / (now - last.t)) * 1000;
+    speedRef.current.set(id, { t: now, b: done });
+    patch(id, { done, speed });
+  }, [patch]);
 
   const signal = useCallback(async (to: string, kind: string, id: string, data: unknown) => {
     await nearbySend({ data: { to, kind, payload: JSON.stringify({ sid: id, data }) } });
@@ -189,7 +253,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           const buf = await file.slice(offset, offset + CHUNK).arrayBuffer();
           dc.send(buf);
           offset += buf.byteLength;
-          patch(id, { done: offset });
+          progress(id, offset);
         }
         dc.send(JSON.stringify({ t: "done" }));
         patch(id, { state: "done", done: file.size });
@@ -198,6 +262,12 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       };
 
       dc.onopen = () => {
+        if (dir === "send" && session.text !== undefined) {
+          dc.send(JSON.stringify({ t: "text", body: session.text }));
+          patch(id, { state: "done", done: session.text.length });
+          setTimeout(() => session.pc.close(), 2000);
+          return;
+        }
         if (dir === "send" && session.file) {
           const f = session.file;
           dc.send(JSON.stringify({ t: "meta", name: f.name, size: f.size, mime: f.type || "application/octet-stream" }));
@@ -206,7 +276,13 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       dc.onmessage = async (event) => {
         try {
           if (typeof event.data === "string") {
-            const msg = JSON.parse(event.data) as { t: string; name?: string; size?: number; mime?: string };
+            const msg = JSON.parse(event.data) as { t: string; name?: string; size?: number; mime?: string; body?: string };
+            if (msg.t === "text" && dir === "receive") {
+              const body = String(msg.body ?? "").slice(0, 8000);
+              patch(id, { name: "Message", kind: "text", text: body, size: body.length, done: body.length, state: "done" });
+              setTimeout(() => session.pc.close(), 1500);
+              return;
+            }
             if (msg.t === "meta" && dir === "receive") {
               session.meta = { name: String(msg.name ?? "file"), size: Number(msg.size ?? 0), mime: String(msg.mime ?? "") };
               patch(id, { name: session.meta.name, size: session.meta.size, state: "pending" });
@@ -233,7 +309,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           const chunk = event.data as ArrayBuffer;
           received += chunk.byteLength;
           await session.sink?.write(chunk);
-          patch(id, { done: received });
+          progress(id, received);
         } catch (err) {
           patch(id, { state: "failed", error: err instanceof Error ? err.message : "Transfer failed." });
         }
@@ -244,13 +320,31 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
         );
       };
     },
-    [patch, announce],
+    [patch, progress, announce],
   );
 
-  const sendFile = useCallback(
-    async (peer: Peer, file: File) => {
+  const startSend = useCallback(
+    async (peer: Peer, payload: { file?: File; text?: string }) => {
       const id = sid();
-      setTransfers((l) => [{ id, peerId: peer.userId, peerName: peer.name, dir: "send", name: file.name, size: file.size, done: 0, state: "waiting", file }, ...l]);
+      const file = payload.file;
+      const isText = payload.text !== undefined;
+      setTransfers((l) => [
+        {
+          id,
+          peerId: peer.userId,
+          peerName: peer.name,
+          dir: "send",
+          name: isText ? "Message" : file!.name,
+          size: isText ? payload.text!.length : file!.size,
+          done: 0,
+          state: "waiting",
+          file,
+          kind: isText ? "text" : "file",
+          text: payload.text,
+          at: Date.now(),
+        },
+        ...l,
+      ]);
       try {
         await loadIce();
         const session = makePc(id, peer.userId);
@@ -262,6 +356,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           if (session.pc.connectionState === "connected") clearTimeout(answerTimer);
         });
         session.file = file;
+        session.text = payload.text;
         const dc = session.pc.createDataChannel("file", { ordered: true });
         wireChannel(id, session, dc, "send");
         const offer = await session.pc.createOffer();
@@ -273,6 +368,17 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     },
     [loadIce, makePc, patch, signal, wireChannel],
   );
+  const sendFile = useCallback((peer: Peer, file: File) => startSend(peer, { file }), [startSend]);
+  const sendText = useCallback((peer: Peer, text: string) => startSend(peer, { text: text.slice(0, 8000) }), [startSend]);
+
+  const cancel = useCallback((id: string) => {
+    toast.dismiss(`nearby-${id}`);
+    const session = sessions.current.get(id);
+    try { session?.dc?.send(JSON.stringify({ t: "reject" })); } catch { /* ignore */ }
+    session?.pc.close();
+    clearTimeout(session?.timer);
+    patch(id, { state: "cancelled" });
+  }, [patch]);
 
   const flushQueue = async (session: Session) => {
     session.remoteSet = true;
@@ -314,6 +420,30 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     [loadIce, makePc, signal, wireChannel],
   );
 
+  // Ringing: an incoming meeting call shows a pop-up and repeats the ring tone until answered.
+  const ring = useCallback((call: { id: string; from: string; title: string }) => {
+    if (ringers.current.has(call.id)) return;
+    const stop = () => {
+      const timer = ringers.current.get(call.id);
+      if (timer) clearInterval(timer);
+      ringers.current.set(call.id, 0 as unknown as ReturnType<typeof setInterval>);
+      toast.dismiss(`call-${call.id}`);
+    };
+    playSound("ring");
+    const timer = setInterval(() => playSound("ring"), 3000);
+    ringers.current.set(call.id, timer);
+    setTimeout(stop, 40_000);
+    showSystemNotification(`${call.from} is calling`, call.title, () => void router.navigate({ to: "/meet/$code", params: { code: call.id }, search: { audio: undefined } }));
+    toast(`${call.from} is calling`, {
+      id: `call-${call.id}`,
+      description: call.title,
+      duration: 40_000,
+      action: { label: "Join", onClick: () => { stop(); void router.navigate({ to: "/meet/$code", params: { code: call.id }, search: { audio: undefined } }); } },
+      cancel: { label: "Decline", onClick: () => { stop(); void declineCall({ data: { id: call.id } }).catch(() => undefined); } },
+      onDismiss: stop,
+    });
+  }, [router]);
+
   // Poll for people on the same network and for connection messages.
   useEffect(() => {
     let stop = false;
@@ -327,6 +457,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
         peersRef.current = all;
         setPeers(res.people);
         setOffline(res.offline);
+        for (const call of res.calls ?? []) ring(call);
         setError(null);
         for (const s of res.signals) {
           after.current = Math.max(after.current, s.id);
@@ -342,7 +473,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       stop = true;
       clearTimeout(timer);
     };
-  }, [handleSignal]);
+  }, [handleSignal, ring]);
 
   useEffect(() => {
     void loadIce();
@@ -408,15 +539,16 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     const peer = peersRef.current.find((p) => p.userId === t.peerId) ?? { userId: t.peerId, name: t.peerName };
     sessions.current.get(t.id)?.pc.close();
     setTransfers((l) => l.filter((x) => x.id !== t.id));
-    if (t.file) void sendFile(peer, t.file);
+    if (t.kind === "text" && t.text !== undefined) void sendText(peer, t.text);
+    else if (t.file) void sendFile(peer, t.file);
   };
 
 
   const api = useMemo<NearbyApi>(
-    () => ({ peers, offline, relay, transfers, error, sendFile, accept, decline, retry }),
+    () => ({ peers, offline, relay, transfers, error, sendFile, sendText, accept, decline, retry, cancel, history, clearHistory }),
     // retry is recreated each render but only reads refs and stable callbacks
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [peers, offline, relay, transfers, error, sendFile, accept, decline],
+    [peers, offline, relay, transfers, error, sendFile, sendText, accept, decline, cancel, history, clearHistory],
   );
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

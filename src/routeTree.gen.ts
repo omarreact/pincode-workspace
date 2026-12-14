@@ -46,6 +46,8 @@ import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
+import { Route as WsMeetIndexRouteImport } from './routes/_ws/meet/index'
+import { Route as WsMeetCodeRouteImport } from './routes/_ws/meet/$code'
 import { Route as WsProjectsIndexRouteImport } from './routes/_ws/projects/index'
 import { Route as WsProjectsIdRouteImport } from './routes/_ws/projects/$id'
 import { Route as WsSTokenRouteImport } from './routes/_ws/s/$token'
@@ -244,6 +246,16 @@ const WsKnowledgeIdRoute = WsKnowledgeIdRouteImport.update({
   path: '/knowledge/$id',
   getParentRoute: () => WsRoute,
 } as any)
+const WsMeetIndexRoute = WsMeetIndexRouteImport.update({
+  id: '/meet/',
+  path: '/meet/',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsMeetCodeRoute = WsMeetCodeRouteImport.update({
+  id: '/meet/$code',
+  path: '/meet/$code',
+  getParentRoute: () => WsRoute,
+} as any)
 const WsProjectsIndexRoute = WsProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -343,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
+  '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
   '/s/$token': typeof WsSTokenRoute
   '/team/$id': typeof WsTeamIdRoute
@@ -358,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/chat/': typeof WsChatIndexRoute
   '/files/': typeof WsFilesIndexRoute
   '/knowledge/': typeof WsKnowledgeIndexRoute
+  '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
 }
@@ -394,6 +408,7 @@ export interface FileRoutesByTo {
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
+  '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
   '/s/$token': typeof WsSTokenRoute
   '/team/$id': typeof WsTeamIdRoute
@@ -409,6 +424,7 @@ export interface FileRoutesByTo {
   '/chat': typeof WsChatIndexRoute
   '/files': typeof WsFilesIndexRoute
   '/knowledge': typeof WsKnowledgeIndexRoute
+  '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
 }
@@ -447,6 +463,7 @@ export interface FileRoutesById {
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
+  '/_ws/meet/$code': typeof WsMeetCodeRoute
   '/_ws/projects/$id': typeof WsProjectsIdRoute
   '/_ws/s/$token': typeof WsSTokenRoute
   '/_ws/team/$id': typeof WsTeamIdRoute
@@ -462,6 +479,7 @@ export interface FileRoutesById {
   '/_ws/chat/': typeof WsChatIndexRoute
   '/_ws/files/': typeof WsFilesIndexRoute
   '/_ws/knowledge/': typeof WsKnowledgeIndexRoute
+  '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
 }
@@ -500,6 +518,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/files/$id'
     | '/knowledge/$id'
+    | '/meet/$code'
     | '/projects/$id'
     | '/s/$token'
     | '/team/$id'
@@ -515,6 +534,7 @@ export interface FileRouteTypes {
     | '/chat/'
     | '/files/'
     | '/knowledge/'
+    | '/meet/'
     | '/projects/'
     | '/team/'
   fileRoutesByTo: FileRoutesByTo
@@ -551,6 +571,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/files/$id'
     | '/knowledge/$id'
+    | '/meet/$code'
     | '/projects/$id'
     | '/s/$token'
     | '/team/$id'
@@ -566,6 +587,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/files'
     | '/knowledge'
+    | '/meet'
     | '/projects'
     | '/team'
   id:
@@ -603,6 +625,7 @@ export interface FileRouteTypes {
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
     | '/_ws/knowledge/$id'
+    | '/_ws/meet/$code'
     | '/_ws/projects/$id'
     | '/_ws/s/$token'
     | '/_ws/team/$id'
@@ -618,6 +641,7 @@ export interface FileRouteTypes {
     | '/_ws/chat/'
     | '/_ws/files/'
     | '/_ws/knowledge/'
+    | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
   fileRoutesById: FileRoutesById
@@ -900,6 +924,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsKnowledgeIdRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/meet/': {
+      id: '/_ws/meet/'
+      path: '/meet'
+      fullPath: '/meet/'
+      preLoaderRoute: typeof WsMeetIndexRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/meet/$code': {
+      id: '/_ws/meet/$code'
+      path: '/meet/$code'
+      fullPath: '/meet/$code'
+      preLoaderRoute: typeof WsMeetCodeRouteImport
+      parentRoute: typeof WsRoute
+    }
     '/_ws/projects/': {
       id: '/_ws/projects/'
       path: '/projects'
@@ -1022,6 +1060,7 @@ interface WsRouteChildren {
   WsChatIdRoute: typeof WsChatIdRoute
   WsFilesIdRoute: typeof WsFilesIdRoute
   WsKnowledgeIdRoute: typeof WsKnowledgeIdRoute
+  WsMeetCodeRoute: typeof WsMeetCodeRoute
   WsProjectsIdRoute: typeof WsProjectsIdRoute
   WsSTokenRoute: typeof WsSTokenRoute
   WsTeamIdRoute: typeof WsTeamIdRoute
@@ -1029,6 +1068,7 @@ interface WsRouteChildren {
   WsChatIndexRoute: typeof WsChatIndexRoute
   WsFilesIndexRoute: typeof WsFilesIndexRoute
   WsKnowledgeIndexRoute: typeof WsKnowledgeIndexRoute
+  WsMeetIndexRoute: typeof WsMeetIndexRoute
   WsProjectsIndexRoute: typeof WsProjectsIndexRoute
   WsTeamIndexRoute: typeof WsTeamIndexRoute
 }
@@ -1061,6 +1101,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsChatIdRoute: WsChatIdRoute,
   WsFilesIdRoute: WsFilesIdRoute,
   WsKnowledgeIdRoute: WsKnowledgeIdRoute,
+  WsMeetCodeRoute: WsMeetCodeRoute,
   WsProjectsIdRoute: WsProjectsIdRoute,
   WsSTokenRoute: WsSTokenRoute,
   WsTeamIdRoute: WsTeamIdRoute,
@@ -1068,6 +1109,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsChatIndexRoute: WsChatIndexRoute,
   WsFilesIndexRoute: WsFilesIndexRoute,
   WsKnowledgeIndexRoute: WsKnowledgeIndexRoute,
+  WsMeetIndexRoute: WsMeetIndexRoute,
   WsProjectsIndexRoute: WsProjectsIndexRoute,
   WsTeamIndexRoute: WsTeamIndexRoute,
 }

@@ -33,6 +33,7 @@ import {
   Timer,
   Trash2,
   Users,
+  Video,
   Volume2,
   VolumeX,
   Wifi,
@@ -91,6 +92,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
     label: "Communication",
     items: [
       { to: "/chat", label: "Team Chat", icon: MessageSquare },
+      { to: "/meet", label: "Meetings", icon: Video },
       { to: "/chat", label: "Project Channels", icon: FolderOpen, search: { scope: "project" } },
       { to: "/chat", label: "Direct Messages", icon: Users, search: { scope: "dm" } },
       { to: "/chat", label: "Announcements", icon: Bell, search: { scope: "announcements" } },
@@ -340,6 +342,7 @@ function FloatingDock({ pathname }: { pathname: string }) {
   const items = [
     { to: "/nearby", label: "Nearby Share", icon: Wifi },
     { to: "/chat", label: "Team Chat", icon: MessageSquare },
+    { to: "/meet", label: "Meetings", icon: Video },
   ] as const;
   return (
     <div className="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:right-6 md:bottom-6" aria-label="Quick actions">

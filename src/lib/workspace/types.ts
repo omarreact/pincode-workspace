@@ -98,6 +98,9 @@ export type Channel = {
   unread: number;
   memberIds: string[];
   display: string;
+  lastBody?: string | null;
+  lastAt?: string | null;
+  lastAuthor?: string | null;
 };
 
 export type ChatMessage = {

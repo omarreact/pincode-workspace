@@ -1,107 +1,294 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  Check,
+  CheckCheck,
+  ChevronDown,
+  CornerUpLeft,
+  FileText,
+  MessageSquarePlus,
+  Paperclip,
+  Pencil,
+  Phone,
+  Pin,
+  Search,
+  SendHorizontal,
+  Smile,
+  Trash2,
+  Users,
+  Video,
+  X,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Empty, Field, Input, Page, Select } from "@/components/ui";
-import { errText, shortStamp } from "@/lib/workspace/format";
-import { uploadInChunks } from "@/lib/workspace/transfer";
-import { boot, createChannel, createDm, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
+import { Button, Input, Modal } from "@/components/ui";
+import { errText } from "@/lib/workspace/format";
+import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
+import type { Channel, ChatMessage } from "@/lib/workspace/types";
+import { boot, createChannel, createDm, createMeeting, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
 
-export function ChatIndex({ scope }: { scope?: string }) {
-  const client = useQueryClient();
-  const channels = useQuery({ queryKey: ["channels", scope ?? "all"], queryFn: () => loadChannels({ data: { scope: scope === "announcements" ? "channel" : scope } }) });
-  const members = useQuery({ queryKey: ["members"], queryFn: () => listMembers() });
-  const [name, setName] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
-  const [dm, setDm] = useState("");
-  const rows = (channels.data ?? []).filter((channel) => scope !== "announcements" || channel.name === "announcements");
+const COLORS = ["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#059669", "#0891b2", "#ca8a04", "#4f46e5", "#dc2626", "#0d9488"];
+const colorFor = (s: string) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const initials = (name: string) => name.replace(/^#/, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+const QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+const EMOJI = "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😍 🥰 😘 😎 🤩 🥳 😇 🤔 😐 😴 😢 😭 😡 🤯 😱 🙄 😬 🤗 🫡 👍 👎 👏 🙌 🙏 💪 👌 ✌️ 🤝 👀 🔥 ✨ 🎉 ❤️ 💙 💯 ✅ ❌ ⚠️ 🚀 💡 📌 📎 📅 ⏰ ☕ 🍕".split(" ");
 
+function Avatar({ name, size = 44, online }: { name: string; size?: number; online?: boolean }) {
   return (
-    <Page title={scope === "dm" ? "Direct messages" : scope === "project" ? "Project channels" : scope === "announcements" ? "Announcements" : "Team chat"} lede="Messages are stored in the workspace database and stay after a refresh.">
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <div className="space-y-2">
-          {rows.map((channel) => (
-            <Link key={channel.id} to="/chat/$id" params={{ id: channel.id }} className="flex items-center justify-between rounded-md border border-line bg-surface px-3 py-2 text-sm">
-              <span>
-                <span className="block font-medium">{channel.display}</span>
-                <span className="text-xs text-muted">{channel.description || channel.kind}{channel.isPrivate ? " · private" : ""}</span>
-              </span>
-              {channel.unread ? <Badge tone="accent">{channel.unread}</Badge> : null}
-            </Link>
-          ))}
-          {rows.length === 0 ? <Empty title="No conversations" body="Create a channel or start a direct message." /> : null}
-        </div>
-        <div className="space-y-4">
-          <form className="space-y-2 rounded-lg border border-line bg-surface p-4" onSubmit={async (event) => {
-            event.preventDefault();
-            try {
-              const created = await createChannel({ data: { name, isPrivate } });
-              setName("");
-              toast.success("Channel created.");
-              await client.invalidateQueries({ queryKey: ["channels"] });
-              return created;
-            } catch (error) {
-              toast.error(errText(error));
-            }
-          }}>
-            <h2 className="text-sm font-semibold">New channel</h2>
-            <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="channel-name" required />
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPrivate} onChange={(event) => setIsPrivate(event.target.checked)} /> Private</label>
-            <Button type="submit">Create</Button>
-          </form>
-          <form className="space-y-2 rounded-lg border border-line bg-surface p-4" onSubmit={async (event) => {
-            event.preventDefault();
-            try {
-              await createDm({ data: { userIds: [dm] } });
-              toast.success("Conversation ready.");
-              await client.invalidateQueries({ queryKey: ["channels"] });
-            } catch (error) {
-              toast.error(errText(error));
-            }
-          }}>
-            <h2 className="text-sm font-semibold">Direct message</h2>
-            <Select value={dm} onChange={(event) => setDm(event.target.value)} required>
-              <option value="">Choose a teammate</option>
-              {(members.data ?? []).filter((member) => member.status === "active").map((member) => <option key={member.userId} value={member.userId}>{member.name}</option>)}
-            </Select>
-            <Button type="submit" variant="outline">Open</Button>
-          </form>
-        </div>
-      </div>
-    </Page>
+    <span className="relative inline-grid shrink-0 place-items-center rounded-full font-semibold text-white" style={{ width: size, height: size, background: colorFor(name), fontSize: size * 0.36 }}>
+      {initials(name)}
+      {online ? <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-surface bg-emerald-500" /> : null}
+    </span>
   );
 }
 
+function clock(iso: string) {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+function listStamp(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const now = new Date();
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff === 0) return clock(iso);
+  if (diff === 1) return "Yesterday";
+  if (diff < 7) return d.toLocaleDateString(undefined, { weekday: "short" });
+  return d.toLocaleDateString(undefined, { day: "2-digit", month: "2-digit", year: "2-digit" });
+}
+function dayLabel(iso: string) {
+  const d = new Date(iso);
+  const now = new Date();
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+}
+const isImage = (name?: string | null) => Boolean(name && /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(name));
+
+/* ----------------------------------------------------------------- shell */
+
+export function ChatIndex({ scope }: { scope?: string }) {
+  return <ChatShell scope={scope} />;
+}
 export function ChatRoom({ id }: { id: string }) {
+  return <ChatShell id={id} />;
+}
+
+function ChatShell({ scope, id }: { scope?: string; id?: string }) {
+  return (
+    <div className="flex h-[calc(100dvh-8rem)] min-h-[520px] overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+      <ChatList scope={scope} activeId={id} className={id ? "hidden md:flex" : "flex"} />
+      <section className={`min-w-0 flex-1 ${id ? "flex" : "hidden md:flex"}`}>
+        {id ? <Conversation key={id} id={id} /> : <ChatPlaceholder />}
+      </section>
+    </div>
+  );
+}
+
+function ChatPlaceholder() {
+  return (
+    <div className="grid w-full place-items-center bg-surface-2 p-8 text-center">
+      <div className="max-w-sm">
+        <div className="mx-auto grid size-24 place-items-center rounded-full bg-accent-soft text-accent"><Users className="size-10" /></div>
+        <h2 className="mt-6 text-2xl font-light">PINCODE IT Team Chat</h2>
+        <p className="mt-2 text-sm text-muted">Pick a conversation on the left, or start a new chat. Messages, files and calls stay inside your workspace.</p>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ list */
+
+function ChatList({ scope, activeId, className }: { scope?: string; activeId?: string; className: string }) {
+  const channels = useQuery({ queryKey: ["channels", scope ?? "all"], queryFn: () => loadChannels({ data: { scope: scope === "announcements" ? "channel" : scope } }), refetchInterval: 8000 });
+  const session = useQuery({ queryKey: ["boot"], queryFn: () => boot() });
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<"all" | "unread" | "groups" | "dm">("all");
+  const [open, setOpen] = useState(false);
+  const online = useMemo(() => new Set((session.data?.online ?? []).map((p) => p.userId)), [session.data?.online]);
+  const meId = session.data?.member?.userId;
+
+  const rows = useMemo(() => {
+    let list = (channels.data ?? []).filter((c) => scope !== "announcements" || c.name === "announcements");
+    if (filter === "unread") list = list.filter((c) => c.unread > 0);
+    if (filter === "groups") list = list.filter((c) => c.kind !== "dm");
+    if (filter === "dm") list = list.filter((c) => c.kind === "dm");
+    const needle = q.trim().toLowerCase();
+    if (needle) list = list.filter((c) => `${c.display} ${c.description} ${c.lastBody ?? ""}`.toLowerCase().includes(needle));
+    return [...list].sort((a, b) => (b.lastAt ?? "").localeCompare(a.lastAt ?? "") || a.display.localeCompare(b.display));
+  }, [channels.data, filter, q, scope]);
+
+  const FILTERS = [["all", "All"], ["unread", "Unread"], ["groups", "Groups"], ["dm", "Direct"]] as const;
+
+  return (
+    <aside className={`w-full shrink-0 flex-col border-r border-line md:w-[360px] ${className}`}>
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <h1 className="text-xl font-semibold">Chats</h1>
+        <button className="grid size-9 place-items-center rounded-full hover:bg-surface-2" aria-label="New chat" onClick={() => setOpen(true)}><MessageSquarePlus className="size-5" /></button>
+      </div>
+      <div className="px-3 pb-2">
+        <label className="flex h-10 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm text-muted">
+          <Search className="size-4" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search or start a new chat" className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted" />
+        </label>
+        <div className="mt-2 flex gap-2 overflow-x-auto">
+          {FILTERS.map(([key, label]) => (
+            <button key={key} onClick={() => setFilter(key)} className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${filter === key ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted hover:text-ink"}`}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {channels.isPending ? <p className="p-6 text-center text-sm text-muted">Loading chats…</p> : null}
+        {!channels.isPending && rows.length === 0 ? <p className="p-6 text-center text-sm text-muted">{q || filter !== "all" ? "No chats match." : "No conversations yet. Start one with the + button."}</p> : null}
+        {rows.map((c: Channel) => {
+          const dmOther = c.kind === "dm" ? c.memberIds.find((m) => m !== meId) : undefined;
+          const active = c.id === activeId;
+          return (
+            <Link key={c.id} to="/chat/$id" params={{ id: c.id }} className={`flex items-center gap-3 px-3 py-3 ${active ? "bg-surface-2" : "hover:bg-surface-2/60"}`}>
+              <Avatar name={c.display} online={dmOther ? online.has(dmOther) : false} />
+              <span className="min-w-0 flex-1 border-b border-line/60 pb-3 -mb-3">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-medium">{c.display}</span>
+                  <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-emerald-600" : "text-muted"}`}>{listStamp(c.lastAt)}</span>
+                </span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm text-muted">
+                    {c.lastBody ? <>{c.kind !== "dm" && c.lastAuthor ? <span>{c.lastAuthor.split(" ")[0]}: </span> : null}{c.lastBody}</> : c.description || (c.kind === "dm" ? "Say hello 👋" : "No messages yet")}
+                  </span>
+                  {c.unread ? <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-emerald-500 px-1.5 text-[11px] font-bold text-white">{c.unread > 99 ? "99+" : c.unread}</span> : null}
+                </span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+      <NewChatDialog open={open} onClose={() => setOpen(false)} />
+    </aside>
+  );
+}
+
+function NewChatDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const client = useQueryClient();
+  const navigate = useNavigate();
+  const members = useQuery({ queryKey: ["members"], queryFn: () => listMembers(), enabled: open });
+  const session = useQuery({ queryKey: ["boot"], queryFn: () => boot() });
+  const [tab, setTab] = useState<"dm" | "channel">("dm");
+  const [name, setName] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [find, setFind] = useState("");
+  const meId = session.data?.member?.userId;
+  const people = (members.data ?? []).filter((m) => m.status === "active" && m.userId !== meId && m.name.toLowerCase().includes(find.trim().toLowerCase()));
+
+  async function openDm(userId: string) {
+    try {
+      const res = (await createDm({ data: { userIds: [userId] } })) as unknown as { channel?: { id?: string } } | undefined;
+      await client.invalidateQueries({ queryKey: ["channels"] });
+      const channelId = res?.channel?.id;
+      onClose();
+      if (channelId) await navigate({ to: "/chat/$id", params: { id: channelId } });
+    } catch (e) {
+      toast.error(errText(e));
+    }
+  }
+  async function makeChannel(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      const res = (await createChannel({ data: { name, isPrivate } })) as unknown as { id?: string; channel?: { id?: string } } | undefined;
+      setName("");
+      await client.invalidateQueries({ queryKey: ["channels"] });
+      onClose();
+      const newId = res?.channel?.id ?? res?.id;
+      if (newId) await navigate({ to: "/chat/$id", params: { id: newId } });
+    } catch (err) {
+      toast.error(errText(err));
+    }
+  }
+
+  return (
+    <Modal open={open} title="New chat" onClose={onClose}>
+      <div className="mb-4 flex gap-2">
+        {([["dm", "Direct message"], ["channel", "New channel"]] as const).map(([k, label]) => (
+          <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-accent-soft text-accent" : "bg-surface-2 text-muted"}`}>{label}</button>
+        ))}
+      </div>
+      {tab === "dm" ? (
+        <div>
+          <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search teammates" />
+          <ul className="mt-3 max-h-72 overflow-y-auto">
+            {people.map((m) => (
+              <li key={m.userId}>
+                <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-surface-2" onClick={() => void openDm(m.userId)}>
+                  <Avatar name={m.name} size={38} />
+                  <span><span className="block text-sm font-medium">{m.name}</span><span className="block text-xs text-muted">{m.jobTitle || m.department}</span></span>
+                </button>
+              </li>
+            ))}
+            {people.length === 0 ? <li className="p-4 text-center text-sm text-muted">No teammates found.</li> : null}
+          </ul>
+        </div>
+      ) : (
+        <form className="space-y-3" onSubmit={makeChannel}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="channel-name" required />
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} /> Private channel</label>
+          <Button type="submit">Create channel</Button>
+        </form>
+      )}
+    </Modal>
+  );
+}
+
+/* ---------------------------------------------------------- conversation */
+
+function Conversation({ id }: { id: string }) {
+  const client = useQueryClient();
+  const navigate = useNavigate();
   const session = useQuery({ queryKey: ["boot"], queryFn: () => boot() });
   const room = useQuery({ queryKey: ["channel", id], queryFn: () => openChannel({ data: { id } }) });
   const [body, setBody] = useState("");
-  const [reply, setReply] = useState<string | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
+  const [reply, setReply] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [filter, setFilter] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
   const [link, setLink] = useState<"connecting" | "live" | "polling" | "offline">("connecting");
   const [progress, setProgress] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [atBottom, setAtBottom] = useState(true);
+  const [calling, setCalling] = useState(false);
   const seen = useRef("");
   const fingerprint = useRef("");
   const mode = useRef(link);
   mode.current = link;
+  const scroller = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  const prevCount = useRef(0);
   const data = room.data;
   const me = session.data?.member?.userId;
+  const channel = data?.channel;
+  const people = data?.people ?? [];
+  const isDm = channel?.kind === "dm";
+  const other = isDm ? people.find((p) => p.userId !== me) : undefined;
+  const refresh = useCallback(() => client.invalidateQueries({ queryKey: ["channel", id] }), [client, id]);
 
   useEffect(() => {
     let stopped = false;
     let source: EventSource | null = null;
     let poll = 0;
-    const apply = async (mode: "live" | "polling") => {
+    const apply = async (m: "live" | "polling") => {
       try {
         const sync = await syncChannel({ data: { id, after: seen.current || undefined } });
         if (stopped) return;
         seen.current = sync.serverTime;
-        setLink(mode);
+        setLink(m);
         if (sync.fingerprint !== fingerprint.current) {
           fingerprint.current = sync.fingerprint;
           await client.invalidateQueries({ queryKey: ["channel", id] });
+          void client.invalidateQueries({ queryKey: ["channels"] });
         }
       } catch {
         if (!stopped) setLink("offline");
@@ -140,102 +327,273 @@ export function ChatRoom({ id }: { id: string }) {
     };
   }, [client, id]);
 
-  useEffect(() => {
-    const box = document.getElementById("chat-end");
-    box?.scrollIntoView({ block: "end" });
-  }, [data?.messages.length]);
+  const messages = data?.messages ?? [];
+  const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  // Stick to the bottom for new messages when the reader is already there (or wrote them).
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const last = messages[messages.length - 1];
+    if (messages.length !== prevCount.current && (atBottom || last?.userId === me || prevCount.current === 0)) {
+      el.scrollTo({ top: el.scrollHeight, behavior: prevCount.current === 0 ? "auto" : "smooth" });
+    }
+    prevCount.current = messages.length;
+  }, [messages, atBottom, me]);
+
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [body]);
+
+  async function submit(event?: React.FormEvent) {
+    event?.preventDefault();
+    const text = body.trim();
+    if (!text) return;
     try {
       if (editing) {
-        await editMessage({ data: { messageId: editing, body } });
+        await editMessage({ data: { messageId: editing.id, body: text } });
         setEditing(null);
       } else {
-        await sendMessage({ data: { channelId: id, body, replyToId: reply || undefined } });
+        await sendMessage({ data: { channelId: id, body: text, replyToId: reply?.id || undefined } });
         setReply(null);
       }
       setBody("");
-      await client.invalidateQueries({ queryKey: ["channel", id] });
+      setEmojiOpen(false);
+      await refresh();
+      void client.invalidateQueries({ queryKey: ["channels"] });
     } catch (error) {
       toast.error(errText(error));
     }
   }
 
-  if (room.isError) return <Empty title="Conversation unavailable" body={errText(room.error)} />;
+  async function upload(file: File) {
+    try {
+      setProgress(0);
+      const uploaded = await uploadInChunks(file, { category: "chat-files" }, setProgress);
+      await sendMessage({ data: { channelId: id, body: body.trim() || file.name, fileId: uploaded.id } });
+      setBody("");
+      await refresh();
+      void client.invalidateQueries({ queryKey: ["channels"] });
+    } catch (error) {
+      toast.error(errText(error));
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  async function startCall(audio: boolean) {
+    setCalling(true);
+    try {
+      const m = await createMeeting({ data: { title: channel?.display.replace(/^#/, "") ? `${channel?.display} call` : "Call", channelId: id } });
+      await navigate({ to: "/meet/$code", params: { code: m.id }, search: { audio: audio ? "1" : undefined } });
+    } catch (e) {
+      toast.error(errText(e));
+    } finally {
+      setCalling(false);
+    }
+  }
+
+  const react = (messageId: string, emoji: string) => void reactMessage({ data: { messageId, emoji } }).then(refresh).catch((e) => toast.error(errText(e)));
+
+  const shown = messages.filter((m) => !filter.trim() || `${m.author} ${m.body} ${m.fileName ?? ""}`.toLowerCase().includes(filter.trim().toLowerCase()));
+  const pinned = [...messages].reverse().find((m) => m.pinned && !m.deleted);
+  const typing = data?.typing ?? [];
+
+  if (room.isError) return <div className="grid w-full place-items-center p-8 text-center text-sm text-muted">{errText(room.error)}</div>;
+
+  const subtitle = typing.length
+    ? <span className="text-emerald-600">{typing.map((t) => t.name.split(" ")[0]).join(", ")} typing…</span>
+    : link === "offline"
+      ? "Reconnecting…"
+      : isDm
+        ? other?.online ? "online" : "offline"
+        : `${people.length} members${people.filter((p) => p.online).length ? ` · ${people.filter((p) => p.online).length} online` : ""}`;
 
   return (
-    <Page title={data?.channel.display ?? "Chat"} lede={data?.channel.description || "Messages stay in the database. Live updates use server events, and fall back to polling if the stream drops."}>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-        <span>{link === "live" ? "Live" : link === "polling" ? "Polling" : link === "offline" ? "Disconnected" : "Connecting"}</span>
-        {(data?.people ?? []).map((person) => <span key={person.userId}>{person.name}{person.online ? " · online" : ""}</span>)}
-      </div>
-      <Input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Search this conversation" />
-      <div className="max-h-[60vh] space-y-3 overflow-y-auto rounded-lg border border-line bg-surface p-3">
-        {(data?.messages ?? []).filter((message) => message.pinned).map((message) => (
-          <p key={`pin-${message.id}`} className="rounded-md bg-accent-soft px-2 py-1 text-xs text-accent">Pinned · {message.author}: {message.body}</p>
-        ))}
-        {(data?.messages ?? []).filter((message) => !filter.trim() || `${message.author} ${message.body} ${message.fileName ?? ""}`.toLowerCase().includes(filter.trim().toLowerCase())).map((message) => (
-          <article key={message.id} className="text-sm">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <span className="font-medium">{message.author}</span>
-              <span className="text-xs text-muted">{shortStamp(message.createdAt)}{message.editedAt ? " · edited" : ""}</span>
+    <div
+      className="relative flex min-w-0 flex-1 flex-col"
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
+      onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false); }}
+      onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f) void upload(f); }}
+    >
+      <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2.5">
+        <Link to="/chat" search={{ scope: undefined }} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 md:hidden" aria-label="Back to chats"><ArrowLeft className="size-5" /></Link>
+        <Avatar name={channel?.display ?? "…"} size={40} online={Boolean(other?.online)} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{channel?.display ?? "Loading…"}</p>
+          <p className="truncate text-xs text-muted">{subtitle}</p>
+        </div>
+        <button disabled={calling} className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Video call" title="Start video call" onClick={() => void startCall(false)}><Video className="size-5" /></button>
+        <button disabled={calling} className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Voice call" title="Start voice call" onClick={() => void startCall(true)}><Phone className="size-5" /></button>
+        <button className="grid size-10 place-items-center rounded-full hover:bg-surface-2" aria-label="Search in chat" onClick={() => { setSearching((s) => !s); setFilter(""); }}><Search className="size-5" /></button>
+      </header>
+
+      {searching ? (
+        <div className="flex items-center gap-2 border-b border-line bg-surface px-3 py-2">
+          <Search className="size-4 text-muted" />
+          <input autoFocus value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search messages in this chat" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <button aria-label="Close search" onClick={() => { setSearching(false); setFilter(""); }}><X className="size-4" /></button>
+        </div>
+      ) : null}
+      {pinned ? (
+        <button className="flex items-center gap-2 border-b border-line bg-surface px-4 py-1.5 text-left text-xs text-muted hover:bg-surface-2" onClick={() => document.getElementById(`m-${pinned.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>
+          <Pin className="size-3.5 shrink-0 text-accent" /><span className="truncate"><b className="text-ink">{pinned.author}</b> · {pinned.body}</span>
+        </button>
+      ) : null}
+
+      <div
+        ref={scroller}
+        className="min-h-0 flex-1 overflow-y-auto bg-[#efeae2] px-3 py-4 md:px-[7%] dark:bg-[#0b141a]"
+        style={{ backgroundImage: "radial-gradient(rgba(120,120,120,.10) 1px, transparent 1px)", backgroundSize: "22px 22px" }}
+        onScroll={(e) => { const el = e.currentTarget; setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80); }}
+        onClick={() => { setMenu(null); setEmojiOpen(false); }}
+      >
+        {room.isPending ? <p className="py-10 text-center text-sm text-muted">Loading messages…</p> : null}
+        {!room.isPending && shown.length === 0 ? (
+          <p className="mx-auto mt-10 w-fit rounded-xl bg-white/80 px-4 py-2 text-center text-sm text-neutral-600 shadow-sm dark:bg-[#182229] dark:text-neutral-300">{filter ? "No messages match." : "No messages yet. Say hello 👋"}</p>
+        ) : null}
+        {shown.map((m, i) => {
+          const prev = shown[i - 1];
+          const newDay = !prev || new Date(prev.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
+          const grouped = !newDay && prev && prev.userId === m.userId && new Date(m.createdAt).getTime() - new Date(prev.createdAt).getTime() < 5 * 60_000;
+          const mine = m.userId === me;
+          const quoted = m.replyToId ? byId.get(m.replyToId) : undefined;
+          return (
+            <div key={m.id}>
+              {newDay ? <div className="my-3 flex justify-center"><span className="rounded-lg bg-white/90 px-3 py-1 text-xs text-neutral-600 shadow-sm dark:bg-[#182229] dark:text-neutral-300">{dayLabel(m.createdAt)}</span></div> : null}
+              <div id={`m-${m.id}`} className={`group flex ${mine ? "justify-end" : "justify-start"} ${grouped ? "mt-0.5" : "mt-2"}`}>
+                <div className={`relative max-w-[85%] md:max-w-[70%] ${m.reactions.length ? "mb-4" : ""}`}>
+                  <div className={`relative rounded-lg px-2.5 py-1.5 text-[15px] shadow-sm ${mine ? "bg-[#d9fdd3] text-neutral-900 dark:bg-[#005c4b] dark:text-neutral-50" : "bg-white text-neutral-900 dark:bg-[#202c33] dark:text-neutral-50"} ${!grouped ? (mine ? "rounded-tr-none" : "rounded-tl-none") : ""}`}>
+                    {!mine && !isDm && !grouped ? <p className="text-[13px] font-semibold" style={{ color: colorFor(m.author) }}>{m.author}</p> : null}
+                    {quoted ? (
+                      <button className="mb-1 block w-full rounded-md border-l-4 bg-black/5 px-2 py-1 text-left text-xs dark:bg-white/10" style={{ borderColor: colorFor(quoted.author) }} onClick={() => document.getElementById(`m-${quoted.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })}>
+                        <span className="block font-semibold" style={{ color: colorFor(quoted.author) }}>{quoted.userId === me ? "You" : quoted.author}</span>
+                        <span className="line-clamp-2 opacity-80">{quoted.deleted ? "Message removed" : quoted.body}</span>
+                      </button>
+                    ) : null}
+                    {m.deleted ? (
+                      <p className="italic opacity-60">🚫 This message was removed</p>
+                    ) : (
+                      <>
+                        {m.fileId && m.fileName ? (
+                          isImage(m.fileName) ? (
+                            <Link to="/files/$id" params={{ id: m.fileId }} className="mb-1 block overflow-hidden rounded-md">
+                              <img src={fileDownloadUrl(m.fileId)} alt={m.fileName} loading="lazy" className="max-h-72 w-full object-cover" />
+                            </Link>
+                          ) : (
+                            <Link to="/files/$id" params={{ id: m.fileId }} className="mb-1 flex items-center gap-3 rounded-md bg-black/5 p-2.5 dark:bg-white/10">
+                              <span className="grid size-10 place-items-center rounded-lg bg-accent text-white"><FileText className="size-5" /></span>
+                              <span className="min-w-0 text-sm font-medium"><span className="block truncate">{m.fileName}</span><span className="text-xs opacity-60">Tap to open</span></span>
+                            </Link>
+                          )
+                        ) : null}
+                        {!(m.fileId && m.body === m.fileName) ? <p className="break-words whitespace-pre-wrap">{m.body}{" "}<span className="inline-block w-16" /></p> : <span className="inline-block w-16" />}
+                      </>
+                    )}
+                    <span className="absolute right-2 bottom-1 flex items-center gap-1 text-[11px] opacity-60">
+                      {m.pinned ? <Pin className="size-3" /> : null}
+                      {m.editedAt ? "edited" : ""} {clock(m.createdAt)}
+                      {mine && !m.deleted ? <CheckCheck className="size-4 text-sky-500" /> : null}
+                    </span>
+                    {!m.deleted ? (
+                      <button
+                        className={`absolute top-0.5 ${mine ? "left-1" : "right-1"} grid size-6 place-items-center rounded-full bg-inherit opacity-0 transition group-hover:opacity-100 focus:opacity-100 max-md:opacity-60`}
+                        aria-label="Message options"
+                        onClick={(e) => { e.stopPropagation(); setMenu(menu === m.id ? null : m.id); }}
+                      >
+                        <ChevronDown className="size-4" />
+                      </button>
+                    ) : null}
+                  </div>
+                  {m.reactions.length ? (
+                    <div className={`absolute -bottom-3.5 flex gap-1 ${mine ? "right-2" : "left-2"}`}>
+                      {m.reactions.map((r) => (
+                        <button key={r.emoji} onClick={() => react(m.id, r.emoji)} className={`rounded-full border px-1.5 text-xs shadow-sm ${me && r.userIds.includes(me) ? "border-emerald-400 bg-emerald-50 dark:bg-emerald-900/50" : "border-black/10 bg-white dark:border-white/10 dark:bg-[#202c33]"}`}>
+                          {r.emoji}{r.userIds.length > 1 ? ` ${r.userIds.length}` : ""}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  {menu === m.id ? (
+                    <div className={`absolute z-20 ${mine ? "right-0" : "left-0"} top-7 w-52 rounded-xl border border-line bg-surface py-1 text-sm text-ink shadow-lg`} onClick={(e) => e.stopPropagation()}>
+                      <div className="flex justify-between px-2 py-1">
+                        {QUICK.map((emoji) => <button key={emoji} className="rounded-full p-1 text-lg hover:bg-surface-2" onClick={() => { react(m.id, emoji); setMenu(null); }}>{emoji}</button>)}
+                      </div>
+                      <MenuItem icon={<CornerUpLeft className="size-4" />} label="Reply" onClick={() => { setReply(m); setEditing(null); setMenu(null); area.current?.focus(); }} />
+                      <MenuItem icon={<Pin className="size-4" />} label={m.pinned ? "Unpin" : "Pin"} onClick={() => { void pinMessage({ data: { messageId: m.id } }).then(refresh); setMenu(null); }} />
+                      <MenuItem icon={<FileText className="size-4" />} label="Copy text" onClick={() => { void navigator.clipboard?.writeText(m.body); setMenu(null); toast.success("Copied"); }} />
+                      {mine ? <MenuItem icon={<Pencil className="size-4" />} label="Edit" onClick={() => { setEditing(m); setReply(null); setBody(m.body); setMenu(null); area.current?.focus(); }} /> : null}
+                      {mine ? <MenuItem danger icon={<Trash2 className="size-4" />} label="Delete" onClick={() => { void deleteMessage({ data: { messageId: m.id } }).then(refresh); setMenu(null); }} /> : null}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
-            {message.deleted ? <p className="text-muted">Message removed. The audit entry remains.</p> : <p className="whitespace-pre-wrap">{message.body}</p>}
-            {message.fileId && message.fileName ? <Link to="/files/$id" params={{ id: message.fileId }} className="text-xs text-accent">{message.fileName}</Link> : null}
-            <div className="mt-1 flex flex-wrap gap-2 text-xs">
-              {message.reactions.map((reaction) => (
-                <button key={reaction.emoji} className="rounded-full bg-surface-2 px-2" onClick={() => void reactMessage({ data: { messageId: message.id, emoji: reaction.emoji } }).then(() => client.invalidateQueries({ queryKey: ["channel", id] }))}>
-                  {reaction.emoji} {reaction.userIds.length}
-                </button>
-              ))}
-              {!message.deleted ? (
-                <>
-                  <button onClick={() => { setReply(message.id); }}>Reply</button>
-                  <button onClick={() => void reactMessage({ data: { messageId: message.id, emoji: "👍" } }).then(() => client.invalidateQueries({ queryKey: ["channel", id] }))}>React</button>
-                  <button onClick={() => void pinMessage({ data: { messageId: message.id } }).then(() => client.invalidateQueries({ queryKey: ["channel", id] }))}>Pin</button>
-                  {message.userId === me ? <button onClick={() => { setEditing(message.id); setBody(message.body); }}>Edit</button> : null}
-                  {message.userId === me ? <button onClick={() => void deleteMessage({ data: { messageId: message.id } }).then(() => client.invalidateQueries({ queryKey: ["channel", id] }))}>Delete</button> : null}
-                </>
-              ) : null}
-            </div>
-          </article>
-        ))}
-        <div id="chat-end" />
+          );
+        })}
+        {typing.length ? (
+          <div className="mt-2 flex"><span className="rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm dark:bg-[#202c33]"><span className="inline-flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${i * 150}ms` }} />)}</span></span></div>
+        ) : null}
       </div>
-      {(data?.typing ?? []).length ? <p className="mt-2 text-xs text-muted">{data?.typing.map((person) => person.name).join(", ")} typing…</p> : null}
-      {reply ? <p className="mt-2 text-xs text-muted">Replying <button onClick={() => setReply(null)}>cancel</button></p> : null}
-      <form className="mt-3 flex gap-2" onSubmit={submit}>
-        <Input
-          value={body}
-          onChange={(event) => {
-            setBody(event.target.value);
-            void pulseTyping({ data: { channelId: id } });
-          }}
-          placeholder="Write a message. @NameWithoutSpaces or @all"
-        />
-        <label className="inline-flex h-10 cursor-pointer items-center rounded-md border border-line px-3 text-sm">
-          {progress != null ? `${Math.round(progress * 100)}%` : "File"}
-          <input className="hidden" type="file" onChange={async (event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (!file) return;
-            try {
-              setProgress(0);
-              const uploaded = await uploadInChunks(file, { category: "chat-files" }, setProgress);
-              await sendMessage({ data: { channelId: id, body: body || file.name, fileId: uploaded.id } });
-              setBody("");
-              await client.invalidateQueries({ queryKey: ["channel", id] });
-            } catch (error) {
-              toast.error(errText(error));
-            } finally {
-              setProgress(null);
-            }
-          }} />
+
+      {!atBottom ? (
+        <button className="absolute right-5 bottom-24 grid size-10 place-items-center rounded-full bg-surface shadow-lg ring-1 ring-line" aria-label="Scroll to latest" onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}>
+          <ChevronDown className="size-5" />
+        </button>
+      ) : null}
+
+      {reply || editing ? (
+        <div className="flex items-center gap-3 border-t border-line bg-surface-2 px-4 py-2 text-sm">
+          <span className="h-9 w-1 rounded bg-emerald-500" />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold text-emerald-600">{editing ? "Editing message" : `Replying to ${reply?.userId === me ? "yourself" : reply?.author}`}</p>
+            <p className="truncate text-muted">{(editing ?? reply)?.body}</p>
+          </div>
+          <button aria-label="Cancel" onClick={() => { setReply(null); setEditing(null); if (editing) setBody(""); }}><X className="size-4" /></button>
+        </div>
+      ) : null}
+
+      {emojiOpen ? (
+        <div className="absolute bottom-16 left-3 z-20 grid w-72 grid-cols-8 gap-1 rounded-2xl border border-line bg-surface p-3 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          {EMOJI.map((emoji) => (
+            <button key={emoji} className="rounded-lg p-1 text-xl hover:bg-surface-2" onClick={() => { setBody((b) => b + emoji); area.current?.focus(); }}>{emoji}</button>
+          ))}
+        </div>
+      ) : null}
+
+      <form className="flex items-end gap-2 border-t border-line bg-surface px-3 py-2.5" onSubmit={submit}>
+        <button type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Emoji" onClick={(e) => { e.stopPropagation(); setEmojiOpen((v) => !v); }}><Smile className="size-6" /></button>
+        <label className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Attach file">
+          {progress != null ? <span className="text-[11px] font-semibold">{Math.round(progress * 100)}%</span> : <Paperclip className="size-5" />}
+          <input className="hidden" type="file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
         </label>
-        <Button type="submit">Send</Button>
+        <textarea
+          ref={area}
+          rows={1}
+          value={body}
+          onChange={(e) => { setBody(e.target.value); void pulseTyping({ data: { channelId: id } }); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } if (e.key === "Escape") { setReply(null); setEditing(null); } }}
+          placeholder="Type a message"
+          className="max-h-36 min-h-10 flex-1 resize-none rounded-3xl bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
+        />
+        <button type="submit" disabled={!body.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-600 disabled:bg-surface-2 disabled:text-muted" aria-label={editing ? "Save edit" : "Send"}>
+          {editing ? <Check className="size-5" /> : <SendHorizontal className="size-5" />}
+        </button>
       </form>
-      <Field label=""><span /></Field>
-    </Page>
+
+      {dragging ? <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-emerald-500/15 backdrop-blur-[1px]"><p className="rounded-2xl border-2 border-dashed border-emerald-500 bg-surface px-6 py-4 font-medium">Drop a file to send it</p></div> : null}
+    </div>
   );
 }
+
+function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
+  return (
+    <button className={`flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-surface-2 ${danger ? "text-red-600" : ""}`} onClick={onClick}>
+      {icon}{label}
+    </button>
+  );
+}
+

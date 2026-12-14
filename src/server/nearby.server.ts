@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { getRequest } from "@tanstack/react-start/server";
 import { db, loadMember, requireActive, str, type Row } from "./kit.server";
+import { incomingCalls } from "./meet.server";
 
 /**
  * Presence + WebRTC signaling for Nearby share.
@@ -62,9 +63,11 @@ export async function nearbyPoll(userId: string, input: { after?: number }) {
     await sql`delete from nearby_signals where created_at < now() - interval '5 minutes'`;
     await sql`delete from nearby_peers where last_seen < now() - interval '1 day'`;
   }
+  const calls = await incomingCalls(sql, userId).catch(() => []);
   return {
     people,
     offline,
+    calls,
     signals: signals.map((row) => ({
       id: Number(row.id),
       from: str(row, "from_user"),

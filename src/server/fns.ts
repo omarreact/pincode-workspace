@@ -432,6 +432,40 @@ export const nearbyPoll = createServerFn({ method: "POST" })
   .validator(pass<{ after?: number }>)
   .handler(async ({ context, data }) => (await import("./nearby.server")).nearbyPoll(context.userId, data));
 
+export const createMeeting = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ title?: string; channelId?: string; invite?: string[] }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).createMeeting(context.userId, data));
+
+export const meetingInfo = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).meetingInfo(context.userId, data));
+
+export const recentMeetings = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./meet.server")).recentMeetings(context.userId));
+
+export const meetPoll = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string; after?: number }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).meetPoll(context.userId, data));
+
+export const meetSend = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string; to: string; kind: string; payload: string }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).meetSend(context.userId, data));
+
+export const meetLeave = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).meetLeave(context.userId, data));
+
+export const declineCall = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./meet.server")).declineCall(context.userId, data));
+
 export const nearbyIce = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./nearby.server")).nearbyIce(context.userId));

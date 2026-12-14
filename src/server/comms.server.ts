@@ -65,7 +65,10 @@ export async function listChannels(userId: string, scope?: string) {
     select c.*,
       (select count(*)::int from messages m
         where m.channel_id = c.id and m.deleted_at is null and m.user_id <> ${member.userId}
-          and m.created_at > coalesce(cm.last_read_at, '1970-01-01'::timestamptz)) as unread
+          and m.created_at > coalesce(cm.last_read_at, '1970-01-01'::timestamptz)) as unread,
+      (select m.body from messages m where m.channel_id = c.id and m.deleted_at is null order by m.created_at desc limit 1) as last_body,
+      (select m.created_at from messages m where m.channel_id = c.id and m.deleted_at is null order by m.created_at desc limit 1) as last_at,
+      (select u.name from messages m join members u on u.user_id = m.user_id where m.channel_id = c.id and m.deleted_at is null order by m.created_at desc limit 1) as last_author
     from channels c
     join channel_members cm on cm.channel_id = c.id and cm.user_id = ${member.userId}
     order by c.kind, c.name

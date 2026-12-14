@@ -649,7 +649,7 @@ export { DOC_CATEGORIES, cleanColor, cleanPriority, cleanStatus };
 /** Columns that hold a member's user id as plain text (no foreign key). */
 const REF_COLUMNS = ["user_id", "created_by", "owner_id", "to_user", "from_user", "invited_by", "granted_by", "creator_id", "assignee_id"];
 /** Auth tables are handled explicitly; the rest hold nothing worth carrying over. */
-const MERGE_SKIP_TABLES = new Set(["members", "user", "session", "account", "verification", "twoFactor", "_migrations", "nearby_peers", "nearby_signals", "rate_limits", "password_resets"]);
+const MERGE_SKIP_TABLES = new Set(["members", "user", "session", "account", "verification", "twoFactor", "_migrations", "nearby_peers", "nearby_signals", "meeting_peers", "meeting_invites", "meeting_signals", "rate_limits", "password_resets"]);
 
 const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
 

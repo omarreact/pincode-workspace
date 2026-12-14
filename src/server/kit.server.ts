@@ -342,6 +342,9 @@ export function mapChannel(row: Row, memberIds: string[], selfId: string, names:
     unread: num(row, "unread"),
     memberIds,
     display,
+    lastBody: row.last_body ? str(row, "last_body").slice(0, 120) : null,
+    lastAt: row.last_at ? new Date(String(row.last_at)).toISOString() : null,
+    lastAuthor: row.last_author ? str(row, "last_author") : null,
   };
 }
 

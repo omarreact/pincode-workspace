@@ -3,7 +3,7 @@
  * audio files are shipped. Browsers only allow sound after a user gesture; the
  * first click/tap/key anywhere in the app unlocks it.
  */
-export type SoundName = "file" | "message" | "notify" | "alert" | "sent" | "done";
+export type SoundName = "file" | "message" | "notify" | "alert" | "sent" | "done" | "ring" | "join" | "leave";
 
 type Note = { f: number; t: number; d: number; type?: OscillatorType; g?: number };
 
@@ -26,6 +26,15 @@ const SOUNDS: Record<SoundName, Note[]> = {
     { f: 440, t: 0, d: 0.16, type: "square", g: 0.5 },
     { f: 330, t: 0.18, d: 0.26, type: "square", g: 0.5 },
   ],
+  // Incoming call: classic two-tone ring.
+  ring: [
+    { f: 659, t: 0, d: 0.18, type: "triangle" },
+    { f: 523, t: 0.2, d: 0.18, type: "triangle" },
+    { f: 659, t: 0.5, d: 0.18, type: "triangle" },
+    { f: 523, t: 0.7, d: 0.22, type: "triangle" },
+  ],
+  join: [{ f: 600, t: 0, d: 0.1, g: 0.7 }, { f: 900, t: 0.1, d: 0.16, g: 0.7 }],
+  leave: [{ f: 700, t: 0, d: 0.1, g: 0.7 }, { f: 450, t: 0.1, d: 0.18, g: 0.7 }],
   sent: [{ f: 660, t: 0, d: 0.08, type: "sine", g: 0.6 }, { f: 990, t: 0.08, d: 0.12, type: "sine", g: 0.6 }],
   done: [
     { f: 523, t: 0, d: 0.12 },
