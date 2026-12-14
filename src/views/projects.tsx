@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, Empty, Field, Input, Page, statusTone, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Empty, Field, HealthPill, Input, Page, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canManageProjects, isAdmin } from "@/lib/workspace/pure";
 import { errText, labelOf, PRIORITY_LABEL, PROJECT_STATUS_LABEL, shortDate } from "@/lib/workspace/format";
@@ -116,13 +116,13 @@ export function Projects({ status, view }: { status?: string; view?: string }) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {(projects.data ?? []).map((project) => (
-            <Link key={project.id} to="/projects/$id" params={{ id: project.id }} className="rounded-lg border border-line bg-surface p-4 hover:border-accent">
+            <Link key={project.id} to="/projects/$id" params={{ id: project.id }} className="glass rounded-3xl p-5 hover:border-accent">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-xs text-muted">{project.code}</p>
                   <h2 className="text-lg font-semibold">{project.name}</h2>
                 </div>
-                <Badge tone={statusTone(project.status)}>{labelOf(PROJECT_STATUS_LABEL, project.status)}</Badge>
+                <div className="flex flex-col items-end gap-1"><Badge tone={statusTone(project.status)}>{labelOf(PROJECT_STATUS_LABEL, project.status)}</Badge><HealthPill health={project.health} /></div>
               </div>
               <p className="mt-2 line-clamp-2 text-sm text-muted">{project.description || "No description yet."}</p>
               {project.isSample ? <p className="mt-2 text-xs text-warn">Sample record. Not an operational project.</p> : null}

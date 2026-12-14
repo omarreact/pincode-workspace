@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Button, Card, Page } from "@/components/ui";
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Button, Card, Page, PageSkeleton } from "@/components/ui";
 import { bytes, csvEscape, downloadPdf, downloadText, labelOf, minutesLabel, shortDate, TASK_STATUS_LABEL } from "@/lib/workspace/format";
 import { loadReport } from "@/server/fns";
 
 export function ReportsPage() {
   const report = useQuery({ queryKey: ["report"], queryFn: () => loadReport() });
   const data = report.data;
-  if (!data) return <div className="h-40 animate-pulse rounded-lg bg-surface-2" />;
+  if (!data) return <PageSkeleton stats={0} />;
   const lines = [
     `Prepared for ${data.viewer}`,
     `Storage ${bytes(data.storageBytes)}`,
@@ -43,8 +43,12 @@ export function ReportsPage() {
               <BarChart data={data.tasksByStatus.map((row) => ({ name: labelOf(TASK_STATUS_LABEL, row.status), count: row.count }))}>
                 <XAxis dataKey="name" tick={{ fill: "var(--color-muted)", fontSize: 11 }} interval={0} angle={-20} height={50} textAnchor="end" />
                 <YAxis allowDecimals={false} tick={{ fill: "var(--color-muted)", fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="var(--color-accent)" />
+                <Tooltip cursor={{ fill: "transparent" }} />
+                <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                  {data.tasksByStatus.map((row, index) => (
+                    <Cell key={row.status} fill={row.count === Math.max(...data.tasksByStatus.map((r) => r.count)) && index === data.tasksByStatus.findIndex((r) => r.count === row.count) ? "var(--color-accent)" : "color-mix(in srgb, var(--color-accent) 22%, transparent)"} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

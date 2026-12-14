@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, Empty, Field, Input, Page, Select, statusTone, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Empty, Field, HealthPill, Input, Page, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canManageProjects, canWrite } from "@/lib/workspace/pure";
 import { scopeOf } from "@/lib/workspace/permissions";
@@ -111,7 +111,7 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
       ) : null}
       {tab === "overview" ? (
         <div className="grid gap-3 md:grid-cols-3">
-          <Card><p className="text-xs text-muted">Status</p><Badge tone={statusTone(project.status)}>{labelOf(PROJECT_STATUS_LABEL, project.status)}</Badge><p className="mt-3 text-xs text-muted">Health {project.health}</p></Card>
+          <Card><p className="text-xs text-muted">Status</p><Badge tone={statusTone(project.status)}>{labelOf(PROJECT_STATUS_LABEL, project.status)}</Badge><div className="mt-3"><HealthPill health={project.health} /></div></Card>
           <Card><p className="text-xs text-muted">Progress</p><p className="text-2xl font-semibold">{project.taskTotal ? Math.round((project.taskDone / project.taskTotal) * 100) : 0}%</p><p className="text-xs text-muted">{project.taskDone} of {project.taskTotal} tasks · {project.overdue} overdue</p></Card>
           <Card><p className="text-xs text-muted">Dates</p><p className="text-sm">{shortDate(project.startDate)} → {shortDate(project.targetDate)}</p><p className="mt-2 text-xs text-muted">Owner {project.ownerName}</p></Card>
           <Card className="md:col-span-3"><p className="text-sm">{project.description || "No description yet."}</p>{project.githubRepo ? <p className="mt-2 font-mono text-sm text-accent">{project.githubRepo}</p> : null}</Card>

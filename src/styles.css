@@ -377,3 +377,40 @@ html[data-motion="reduced"] .pin-in { animation: none !important; }
 [data-sonner-toast][data-type="success"] [data-icon] { color: #31c894; }
 [data-sonner-toast][data-type="error"] [data-icon] { color: #ff8d84; }
 [data-sonner-toast] [data-button] { background: var(--color-accent) !important; color: #fff !important; border-radius: 999px !important; }
+
+/* Form controls: custom chevron for selects. */
+.pin-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f6a5e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); }
+
+/* Tables: soft header, airy rows, gentle hover. */
+main table { border-collapse: separate; border-spacing: 0; }
+main table thead th {
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+main table tbody tr { transition: background-color 0.15s ease; }
+main table tbody tr:hover { background: color-mix(in srgb, var(--color-surface-2) 70%, transparent); }
+main table tbody td { border-top: 1px solid var(--color-line); }
+main table tbody tr:first-child td { border-top: 0; }
+main table tbody tr { border-top: 0 !important; }
+
+/* Skeleton shimmer. */
+.pin-shimmer { position: relative; overflow: hidden; }
+.pin-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 70%, transparent), transparent);
+  animation: pin-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes pin-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .pin-shimmer::after { animation: none; } }

@@ -38,10 +38,14 @@ import {
   Wifi,
   BookOpen,
   X,
+  Code2,
+  LifeBuoy,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { RevealController } from "@/components/reveal";
+import { NotificationBell, ThemePopover } from "@/components/header-menus";
 import { UserAvatar } from "@/components/user-avatar";
 import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
@@ -54,6 +58,19 @@ import { NearbyProvider } from "@/lib/nearby/provider";
 import { askNotificationPermission, installSoundUnlock, playSound, showSystemNotification } from "@/lib/sound";
 
 export type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean };
+
+const GROUP_ICON: Record<string, LucideIcon> = {
+  Workspace: LayoutDashboard,
+  Projects: FolderKanban,
+  Work: CheckSquare,
+  Communication: MessageSquare,
+  Files: FolderOpen,
+  Knowledge: BookOpen,
+  Development: Code2,
+  Team: Users,
+  Help: LifeBuoy,
+  Administration: Shield,
+};
 
 export const NAV: { label: string; items: NavItem[] }[] = [
   {
@@ -290,7 +307,10 @@ export function WorkspaceFrame() {
                   onClick={() => setOpenGroups((g) => ({ ...g, [group.label]: !open }))}
                   className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface ${hasActive ? "text-ink" : "text-ink"}`}
                 >
-                  <span className="truncate">{group.label}</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    {(() => { const GroupIcon = GROUP_ICON[group.label] ?? FolderOpen; return <GroupIcon className="size-4 shrink-0 text-muted" aria-hidden />; })()}
+                    <span className="truncate">{group.label}</span>
+                  </span>
                   <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
                 </button>
                 {open ? (
@@ -335,11 +355,8 @@ export function WorkspaceFrame() {
           <HeaderSearch />
           <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
           {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
-          <ThemeButton />
-          <Link to="/notifications" className="relative rounded-full p-2 hover:bg-surface-2" aria-label="Notifications">
-            <Bell className="size-4" />
-            {data.unread > 0 ? <span className="absolute top-1 right-1 size-2 rounded-full bg-accent" /> : null}
-          </Link>
+          <ThemePopover />
+          <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
         </header>
         <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 md:w-[calc(100%-3rem)] md:p-8"}>
@@ -427,24 +444,6 @@ function TimerChip({ running, onStop }: { running: { startedAt: string; taskTitl
   );
 }
 
-function ThemeButton() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
-  return (
-    <button
-      className="rounded-full p-2 hover:bg-surface-2"
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => {
-        const next = !document.documentElement.classList.contains("dark");
-        document.documentElement.classList.toggle("dark", next);
-        localStorage.setItem("pin-theme", next ? "dark" : "light");
-        setDark(next);
-      }}
-    >
-      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-    </button>
-  );
-}
 
 function TaskDialog() {
   const ui = useUi();

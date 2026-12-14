@@ -360,6 +360,14 @@ export async function dashboard(userId: string, input: { projectId?: string; mem
     .slice(0, 8);
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const completedWeek = tasks.filter((task) => task.status === "completed" && task.updatedAt >= weekAgo).length;
+  // Seven-day trend (oldest first) for the stat-card sparklines: tasks created and tasks completed per day.
+  const trendDays = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10));
+  const trend = {
+    days: trendDays,
+    created: trendDays.map((day) => tasks.filter((task) => task.createdAt.slice(0, 10) === day).length),
+    completed: trendDays.map((day) => tasks.filter((task) => task.status === "completed" && task.updatedAt.slice(0, 10) === day).length),
+    projects: trendDays.map((day) => projects.filter((project) => project.updatedAt.slice(0, 10) === day).length),
+  };
   const byStatusMap = new Map<string, number>();
   for (const task of tasks) byStatusMap.set(task.status, (byStatusMap.get(task.status) ?? 0) + 1);
   const byProjectStatus = new Map<string, number>();
@@ -422,6 +430,7 @@ export async function dashboard(userId: string, input: { projectId?: string; mem
       completedWeek,
       members: activeMembers,
     },
+    trend,
     tasksByStatus: [...byStatusMap.entries()].map(([status, count]) => ({ status, count })),
     projectsByStatus: [...byProjectStatus.entries()].map(([status, count]) => ({ status, count })),
     projects: projects.slice(0, 8),

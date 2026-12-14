@@ -1,12 +1,12 @@
 import { CountUp, useCountUp } from "@/components/count-up";
 import { InlineLoader } from "@/components/preloader";
 import { useQuery } from "@tanstack/react-query";
-import { Check, CheckSquare, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
+import { CalendarCheck, Check, CheckSquare, Target, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { hrefOf, NAV } from "@/components/shell";
-import { Badge, Button, Card, Page, Select, statusTone } from "@/components/ui";
+import { Badge, Button, Card, DuePill, HealthPill, Page, PageSkeleton, Select } from "@/components/ui";
 import { isAdmin } from "@/lib/workspace/pure";
 import { bytes, errText, isOverdue, labelOf, shortDate, shortStamp, TASK_STATUS_LABEL, ROLE_LABEL } from "@/lib/workspace/format";
 import { classifyLoadError } from "@/lib/deploy-policy";
@@ -99,14 +99,15 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
       ) : dash ? (
         <>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <Stat tone="green" icon={FolderKanban} label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} />
-            <Stat tone="teal" icon={CheckSquare} label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} />
-            <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} />
-            <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} />
+            <Stat tone="green" icon={FolderKanban} label="Projects" value={dash.stats.totalProjects} hint={`${dash.stats.activeProjects} active · ${dash.stats.completedProjects} completed`} trend={dash.trend.projects} />
+            <Stat tone="teal" icon={CheckSquare} label="Tasks" value={dash.stats.totalTasks} hint={`${dash.stats.inProgress} in progress`} trend={dash.trend.created} />
+            <Stat tone={dash.stats.overdue > 0 ? "red" : "slate"} icon={TriangleAlert} label="Overdue" value={dash.stats.overdue} hint={`${dash.stats.completedWeek} completed this week`} trend={dash.trend.completed} />
+            <Stat tone="ink" icon={Users} label="People in view" value={dash.stats.members} hint={memberId ? "Filtered" : "Active members you can see"} trend={dash.trend.days.map((day) => dash.activity.filter((item) => item.createdAt.slice(0, 10) === day).length)} />
           </div>
           <div className="grid gap-4 lg:grid-cols-5">
-            <div className="lg:col-span-2">
+            <div className="space-y-4 lg:col-span-2">
               <ProgressCard done={dash.tasksByStatus.find((row) => row.status === "completed")?.count ?? 0} total={dash.stats.totalTasks} overdue={dash.stats.overdue} week={dash.stats.completedWeek} />
+              <FocusCard rows={[...dash.overdue, ...dash.mine, ...dash.upcoming]} />
             </div>
             <Card className="lg:col-span-3">
               <h2 className="mb-2 text-lg">Recent activity</h2>
@@ -150,7 +151,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
                       <span className="block text-sm font-medium">{project.name}</span>
                       <span className="text-xs text-muted">{project.code} · {project.taskDone}/{project.taskTotal} done</span>
                     </span>
-                    <Badge tone={statusTone(project.health)}>{project.health}</Badge>
+                    <HealthPill health={project.health} />
                   </Link>
                 )) : <p className="text-sm text-muted">No projects yet. Create one to start tracking work.</p>}
               </div>
@@ -283,15 +284,64 @@ const CHIP: Record<string, string> = {
   ink: "bg-ink text-bg",
 };
 
-function Stat({ tone, icon: Icon, label, value, hint }: { tone: keyof typeof CHIP; icon: typeof Users; label: string; value: number; hint: string }) {
+// Tiny trend line for the last seven days. Flat and quiet when there is nothing to show.
+function Sparkline({ values, tone }: { values: number[]; tone: string }) {
+  const max = Math.max(1, ...values);
+  const w = 96;
+  const h = 28;
+  const pts = values.map((v, i) => [(i / Math.max(1, values.length - 1)) * w, h - 3 - (v / max) * (h - 8)] as const);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const color = tone === "red" ? "var(--color-danger)" : tone === "ink" ? "var(--color-ink)" : "var(--color-accent)";
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="h-7 w-24" aria-hidden>
+      <path d={`${line} L${w} ${h} L0 ${h} Z`} fill={color} opacity="0.1" />
+      <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {pts.length ? <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="2.6" fill={color} /> : null}
+    </svg>
+  );
+}
+
+function Stat({ tone, icon: Icon, label, value, hint, trend }: { tone: keyof typeof CHIP; icon: typeof Users; label: string; value: number; hint: string; trend?: number[] }) {
   return (
     <section className="glass p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-muted">{label}</p>
         <span className={`grid size-9 place-items-center rounded-full ${CHIP[tone] ?? CHIP.slate}`}><Icon className="size-4" /></span>
       </div>
-      <p className="mt-3 text-4xl font-bold tracking-tight text-ink"><CountUp value={value} /></p>
+      <div className="mt-3 flex items-end justify-between gap-2">
+        <p className="text-4xl font-bold tracking-tight text-ink"><CountUp value={value} /></p>
+        {trend ? <Sparkline values={trend} tone={tone} /> : null}
+      </div>
       <p className="mt-2 inline-flex rounded-full bg-surface-2 px-2.5 py-1 text-xs font-medium text-muted">{hint}</p>
+    </section>
+  );
+}
+
+// The one dark card: what needs attention today.
+function FocusCard({ rows }: { rows: { id: string; title: string; projectCode: string; dueDate: string | null; status: string }[] }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const due = rows.filter((task, i, list) => task.status !== "completed" && task.dueDate && task.dueDate.slice(0, 10) <= today && list.findIndex((x) => x.id === task.id) === i);
+  return (
+    <section className="rounded-3xl bg-ink p-6 text-bg">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 place-items-center rounded-full bg-bg/15"><Target className="size-4" aria-hidden /></span>
+        <h2 className="text-base font-semibold text-bg">Due today</h2>
+        <span className="ml-auto rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-fg">{due.length}</span>
+      </div>
+      {due.length ? (
+        <ul className="mt-4 space-y-2">
+          {due.slice(0, 4).map((task) => (
+            <li key={task.id}>
+              <Link to="/tasks" search={{ task: task.id }} className="flex items-center justify-between gap-3 rounded-2xl bg-bg/10 px-4 py-3 text-sm hover:bg-bg/20">
+                <span className="min-w-0 truncate font-medium">{task.title}</span>
+                <span className="shrink-0 text-xs opacity-70">{task.projectCode}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 flex items-center gap-2 text-sm opacity-75"><CalendarCheck className="size-4" aria-hidden /> Nothing is due today.</p>
+      )}
     </section>
   );
 }
@@ -335,7 +385,7 @@ function TaskList({ title, rows, overdue = false }: { title: string; rows: { id:
             <span className="block font-medium">{task.title}</span>
             <span className="text-xs text-muted">{task.projectCode} · {labelOf(TASK_STATUS_LABEL, task.status)}</span>
           </span>
-          <span className={overdue || isOverdue(task.dueDate, task.status) ? "text-xs text-danger" : "text-xs text-muted"}>{shortDate(task.dueDate)}</span>
+          <span className="flex flex-col items-end gap-1 text-xs text-muted">{shortDate(task.dueDate)}<DuePill due={task.dueDate} status={task.status} /></span>
         </Link>
       )) : <p className="text-sm text-muted">Nothing here.</p>}
     </Card>

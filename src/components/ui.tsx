@@ -1,7 +1,7 @@
 import { InlineLoader, PageLoader } from "./preloader";
 import * as Dialog from "@radix-ui/react-dialog";
 import { clsx, type ClassValue } from "clsx";
-import { ArrowRight, Check, Copy, Download, ExternalLink, FlaskConical, Link2, LogOut, Pencil, Plus, RefreshCw, Search, Send, Trash2, Undo2, Upload, X, type LucideIcon } from "lucide-react";
+import { Inbox, ArrowRight, Check, Copy, Download, ExternalLink, FlaskConical, Link2, LogOut, Pencil, Plus, RefreshCw, Search, Send, Trash2, Undo2, Upload, X, type LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -83,7 +83,7 @@ export function Field({
   );
 }
 
-const control = "h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none transition-colors focus:border-accent";
+const control = "h-11 w-full rounded-full border border-line bg-surface px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   // Placeholder-only fields still need a name for screen readers.
@@ -92,7 +92,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cn("min-h-24 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-accent", props.className)} {...props} />;
+  return <textarea className={cn("min-h-24 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20", props.className)} {...props} />;
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -102,7 +102,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
     const first = el.options[0]?.text?.trim();
     if (first) el.setAttribute("aria-label", first);
   };
-  return <select className={cn(control, className)} {...props} ref={nameIt} />;
+  return <select className={cn(control, "pin-select pr-9", className)} {...props} ref={nameIt} />;
 }
 
 export function Badge({
@@ -119,7 +119,46 @@ export function Badge({
     ok: "bg-ok-soft text-ok",
     warn: "bg-warn-soft text-warn",
   };
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
+  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>;
+}
+
+const PILL = {
+  ok: { tone: "ok", dot: "bg-ok" },
+  warn: { tone: "warn", dot: "bg-warn" },
+  danger: { tone: "danger", dot: "bg-danger" },
+  neutral: { tone: "neutral", dot: "bg-muted" },
+} as const;
+
+// Small status pill with a coloured dot: "On track", "Near limit", "Over budget".
+export function StatusPill({ kind, children }: { kind: keyof typeof PILL; children: ReactNode }) {
+  const { tone, dot } = PILL[kind];
+  return (
+    <Badge tone={tone}>
+      <span className={cn("mr-1.5 size-1.5 rounded-full", dot)} aria-hidden />
+      {children}
+    </Badge>
+  );
+}
+
+// Project health from the server ("steady", "at-risk", "ready", "paused", "closed") as a readable pill.
+export function HealthPill({ health }: { health: string }) {
+  if (health === "at-risk") return <StatusPill kind="danger">At risk</StatusPill>;
+  if (health === "ready") return <StatusPill kind="ok">Ready to close</StatusPill>;
+  if (health === "paused") return <StatusPill kind="warn">Paused</StatusPill>;
+  if (health === "closed") return <StatusPill kind="neutral">Closed</StatusPill>;
+  return <StatusPill kind="ok">On track</StatusPill>;
+}
+
+// Deadline pill from a due date and status: "Overdue", "Due today", "Due soon" (3 days) or a plain date.
+export function DuePill({ due, status }: { due: string | null | undefined; status: string }) {
+  if (!due || status === "completed") return null;
+  const day = due.slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const soon = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  if (day < today) return <StatusPill kind="danger">Overdue</StatusPill>;
+  if (day === today) return <StatusPill kind="warn">Due today</StatusPill>;
+  if (day <= soon) return <StatusPill kind="warn">Due soon</StatusPill>;
+  return <StatusPill kind="ok">On track</StatusPill>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -175,9 +214,10 @@ export function Modal({
   );
 }
 
-export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+export function Empty({ title, body, action, icon: Icon = Inbox }: { title: string; body: string; action?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="rounded-xl border border-dashed border-accent/30 bg-white/60 px-6 py-10 text-center">
+    <div className="rounded-3xl border border-dashed border-accent/30 bg-surface-2/50 px-6 py-10 text-center">
+      <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-accent-soft text-accent-ink"><Icon className="size-6" aria-hidden /></span>
       <h3 className="font-semibold">{title}</h3>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">{body}</p>
       {action ? <div className="mt-4">{action}</div> : null}
@@ -216,6 +256,29 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 export function Spinner() {
   return <InlineLoader />;
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn("pin-shimmer rounded-xl bg-surface-2", className)} aria-hidden />;
+}
+
+// Page-shaped placeholder shown while a page loads its data: title, stat tiles and two cards.
+export function PageSkeleton({ stats = 4 }: { stats?: number }) {
+  return (
+    <div className="space-y-5" role="status" aria-label="Loading">
+      <div className="space-y-3 pb-1">
+        <Skeleton className="h-10 w-72 max-w-full md:h-12" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: stats }, (_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Skeleton className="h-56 rounded-3xl lg:col-span-2" />
+        <Skeleton className="h-56 rounded-3xl lg:col-span-3" />
+      </div>
+    </div>
+  );
 }
 
 export function SkeletonPage() {

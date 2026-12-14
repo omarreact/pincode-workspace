@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, Empty, Field, Input, Modal, Page, priorityTone, Select, statusTone, Textarea } from "@/components/ui";
+import { Badge, Button, Card, DuePill, Empty, Field, Input, Modal, Page, priorityTone, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canWrite } from "@/lib/workspace/pure";
 import { scopeOf } from "@/lib/workspace/permissions";
@@ -100,7 +100,7 @@ export function TasksPage({ search, onSearch }: { search: TaskSearch; onSearch: 
         </div>
       ) : null}
       {rows.length === 0 ? <Empty title="No tasks" body="Create a task or change the filters." /> : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div className="overflow-x-auto rounded-3xl border border-line bg-surface">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="text-xs text-muted"><tr><th className="p-3" /><th className="p-3">Task</th><th className="p-3">Status</th><th className="p-3">Priority</th><th className="p-3">Assignee</th><th className="p-3">Due</th></tr></thead>
             <tbody>
@@ -114,7 +114,7 @@ export function TasksPage({ search, onSearch }: { search: TaskSearch; onSearch: 
                   <td className="p-3"><Badge tone={statusTone(task.status)}>{labelOf(TASK_STATUS_LABEL, task.status)}</Badge></td>
                   <td className="p-3"><Badge tone={priorityTone(task.priority)}>{labelOf(PRIORITY_LABEL, task.priority)}</Badge></td>
                   <td className="p-3">{task.assigneeName || "—"}</td>
-                  <td className={`p-3 ${isOverdue(task.dueDate, task.status) ? "text-danger" : ""}`}>{shortDate(task.dueDate)}</td>
+                  <td className="p-3"><span className="mr-2">{shortDate(task.dueDate)}</span><DuePill due={task.dueDate} status={task.status} /></td>
                 </tr>
               ))}
             </tbody>
