@@ -142,29 +142,73 @@ html.dark .pin-auth {
   background: transparent;
 }
 
-/* Plain white card: thin border, large radius, no shadow or blur. */
+/* Frosted glass card: translucent white, thin bright border, soft mint-tinted lift. */
 .glass {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 74%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
   border-radius: 1.5rem;
-  box-shadow: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 7%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 a.glass:hover, button.glass:hover {
   border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
-  box-shadow: 0 10px 30px rgba(16, 23, 20, 0.06);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-accent) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-/* The big rounded white panel every page sits in, on the gray page. */
+/* Page scenery behind the glass: soft mint and ink light blobs on the gray page. */
+.pin-stage { position: relative; isolation: isolate; }
+.pin-stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 34rem at 8% -8%, color-mix(in srgb, var(--color-accent) 34%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 96% 18%, color-mix(in srgb, var(--color-accent-ink) 22%, transparent), transparent 70%),
+    radial-gradient(46rem 34rem at 62% 112%, color-mix(in srgb, var(--color-accent) 26%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 30% 70%, color-mix(in srgb, var(--color-ink) 9%, transparent), transparent 70%);
+}
+html.dark .pin-stage::before {
+  background:
+    radial-gradient(42rem 34rem at 8% -8%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 96% 18%, color-mix(in srgb, var(--color-accent-ink) 16%, transparent), transparent 70%),
+    radial-gradient(46rem 34rem at 62% 112%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%);
+}
+
+/* The big rounded glass console every page sits in. The blur lives on a pseudo-layer so the panel
+   itself stays a normal box (fixed children keep working). */
 .pin-panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, #fff 72%, var(--color-line));
   border-radius: 2rem;
+  box-shadow: 0 25px 60px color-mix(in srgb, var(--color-accent) 11%, transparent), 0 10px 24px rgba(16, 23, 20, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
   overflow-x: clip; /* never let one wide child make the whole page scroll sideways on a phone */
   min-width: 0;
 }
+.pin-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-surface) 58%, transparent);
+  backdrop-filter: blur(34px) saturate(1.8);
+  -webkit-backdrop-filter: blur(34px) saturate(1.8);
+}
+html.dark .pin-panel {
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.dark .pin-panel::before { background: color-mix(in srgb, var(--color-surface) 62%, transparent); }
+html.dark .glass {
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
 .pin-panel .glass {
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
 }
 
 /* Small spaced green label, like "PINCODE IT / SERVICES". */
@@ -176,10 +220,6 @@ a.glass:hover, button.glass:hover {
   color: var(--color-accent-ink);
 }
 
-html.dark .glass {
-  background: var(--color-surface);
-  border-color: var(--color-line);
-}
 
 
 /* Chat wall: soft PINCODE green wash with a faint dot grid. */
@@ -192,8 +232,8 @@ html.dark .glass {
 }
 
 .pin-header {
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
 }
 
 

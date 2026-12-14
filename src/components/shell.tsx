@@ -283,7 +283,7 @@ export function WorkspaceFrame() {
 
   return (
     <NearbyProvider>
-    <div className="min-h-screen bg-bg text-ink">
+    <div className="pin-stage min-h-screen bg-bg text-ink">
       {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
       <aside className={`pin-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform md:translate-x-0 ${ui.navOpen ? "translate-x-0" : "-translate-x-full"} ${ui.navCollapsed ? "md:w-0 md:overflow-hidden md:border-0" : ""}`}>
         <div className="flex items-center justify-between gap-2 px-4 py-4">
