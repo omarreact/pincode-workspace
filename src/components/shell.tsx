@@ -35,8 +35,6 @@ import {
   Trash2,
   Users,
   Video,
-  Volume2,
-  VolumeX,
   Wifi,
   BookOpen,
   X,
@@ -52,7 +50,7 @@ import { boot, createProject, getMyAvatar, createTask, listMembers, loadProjects
 import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
 import { BrandLockup } from "./brand";
 import { NearbyProvider } from "@/lib/nearby/provider";
-import { askNotificationPermission, getSoundPrefs, installSoundUnlock, playSound, setSoundPrefs, showSystemNotification, subscribeSoundPrefs } from "@/lib/sound";
+import { askNotificationPermission, installSoundUnlock, playSound, showSystemNotification } from "@/lib/sound";
 
 export type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean };
 
@@ -65,6 +63,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/notifications", label: "Notifications", icon: Bell },
       { to: "/activity", label: "Activity Feed", icon: Activity },
       { to: "/reports", label: "Reports", icon: GanttChart },
+      { to: "/settings", label: "Settings", icon: Settings },
     ],
   },
   {
@@ -333,7 +332,6 @@ export function WorkspaceFrame() {
           <HeaderSearch />
           <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
           {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
-          <SoundButton />
           <ThemeButton />
           <Link to="/notifications" className="relative rounded-full p-2 hover:bg-surface-2" aria-label="Notifications">
             <Bell className="size-4" />
@@ -422,45 +420,6 @@ function TimerChip({ running, onStop }: { running: { startedAt: string; taskTitl
       <Timer className="size-3.5" />
       {minutesLabel(elapsed)} · {running.taskTitle || running.projectName || "Timer"} · stop
     </button>
-  );
-}
-
-function SoundButton() {
-  const [prefs, setPrefs] = useState({ on: true, volume: 0.7 });
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    setPrefs(getSoundPrefs());
-    return subscribeSoundPrefs(() => setPrefs(getSoundPrefs()));
-  }, []);
-  return (
-    <div className="relative">
-      <button className="rounded-full p-2 hover:bg-surface-2" aria-label="Alert sounds" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {prefs.on ? <Volume2 className="size-4" /> : <VolumeX className="size-4 text-muted" />}
-      </button>
-      {open ? (
-        <>
-          <button className="fixed inset-0 z-30 cursor-default" aria-label="Close sound settings" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-line bg-surface p-4 shadow-lg">
-            <label className="flex items-center justify-between gap-3 text-sm font-medium">
-              Alert sounds
-              <input type="checkbox" checked={prefs.on} onChange={(e) => setSoundPrefs({ on: e.target.checked })} className="size-4 accent-[var(--color-accent,currentColor)]" />
-            </label>
-            <label className="mt-3 block text-xs text-muted">
-              Volume
-              <input type="range" min={5} max={100} value={Math.round(prefs.volume * 100)} disabled={!prefs.on} onChange={(e) => setSoundPrefs({ volume: Number(e.target.value) / 100 })} className="mt-1 w-full" />
-            </label>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {([["file", "File"], ["message", "Message"], ["notify", "Notice"], ["alert", "Alert"]] as const).map(([key, label]) => (
-                <button key={key} className="h-8 rounded-full border border-line text-xs hover:bg-surface-2" onClick={() => playSound(key, { force: true })}>
-                  Play {label.toLowerCase()}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-muted">Sounds play for incoming files, chat messages and notifications while this app is open.</p>
-          </div>
-        </>
-      ) : null}
-    </div>
   );
 }
 

@@ -29,6 +29,7 @@ import { Route as WsProfileRouteImport } from './routes/_ws/profile'
 import { Route as WsReportsRouteImport } from './routes/_ws/reports'
 import { Route as WsRoadmapRouteImport } from './routes/_ws/roadmap'
 import { Route as WsSearchRouteImport } from './routes/_ws/search'
+import { Route as WsSettingsRouteImport } from './routes/_ws/settings'
 import { Route as WsTasksRouteImport } from './routes/_ws/tasks'
 import { Route as WsTimeRouteImport } from './routes/_ws/time'
 import { Route as WsWelcomeRouteImport } from './routes/_ws/welcome'
@@ -163,6 +164,11 @@ const WsRoadmapRoute = WsRoadmapRouteImport.update({
 const WsSearchRoute = WsSearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsSettingsRoute = WsSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => WsRoute,
 } as any)
 const WsTasksRoute = WsTasksRouteImport.update({
@@ -366,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
   '/search': typeof WsSearchRoute
+  '/settings': typeof WsSettingsRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
   '/welcome': typeof WsWelcomeRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/reports': typeof WsReportsRoute
   '/roadmap': typeof WsRoadmapRoute
   '/search': typeof WsSearchRoute
+  '/settings': typeof WsSettingsRoute
   '/tasks': typeof WsTasksRoute
   '/time': typeof WsTimeRoute
   '/welcome': typeof WsWelcomeRoute
@@ -482,6 +490,7 @@ export interface FileRoutesById {
   '/_ws/reports': typeof WsReportsRoute
   '/_ws/roadmap': typeof WsRoadmapRoute
   '/_ws/search': typeof WsSearchRoute
+  '/_ws/settings': typeof WsSettingsRoute
   '/_ws/tasks': typeof WsTasksRoute
   '/_ws/time': typeof WsTimeRoute
   '/_ws/welcome': typeof WsWelcomeRoute
@@ -541,6 +550,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/roadmap'
     | '/search'
+    | '/settings'
     | '/tasks'
     | '/time'
     | '/welcome'
@@ -598,6 +608,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/roadmap'
     | '/search'
+    | '/settings'
     | '/tasks'
     | '/time'
     | '/welcome'
@@ -656,6 +667,7 @@ export interface FileRouteTypes {
     | '/_ws/reports'
     | '/_ws/roadmap'
     | '/_ws/search'
+    | '/_ws/settings'
     | '/_ws/tasks'
     | '/_ws/time'
     | '/_ws/welcome'
@@ -854,6 +866,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof WsSearchRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/settings': {
+      id: '/_ws/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof WsSettingsRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/tasks': {
@@ -1126,6 +1145,7 @@ interface WsRouteChildren {
   WsReportsRoute: typeof WsReportsRoute
   WsRoadmapRoute: typeof WsRoadmapRoute
   WsSearchRoute: typeof WsSearchRoute
+  WsSettingsRoute: typeof WsSettingsRoute
   WsTasksRoute: typeof WsTasksRoute
   WsTimeRoute: typeof WsTimeRoute
   WsWelcomeRoute: typeof WsWelcomeRoute
@@ -1168,6 +1188,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsReportsRoute: WsReportsRoute,
   WsRoadmapRoute: WsRoadmapRoute,
   WsSearchRoute: WsSearchRoute,
+  WsSettingsRoute: WsSettingsRoute,
   WsTasksRoute: WsTasksRoute,
   WsTimeRoute: WsTimeRoute,
   WsWelcomeRoute: WsWelcomeRoute,
