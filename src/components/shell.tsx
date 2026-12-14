@@ -287,7 +287,7 @@ export function WorkspaceFrame() {
                   type="button"
                   aria-expanded={open}
                   onClick={() => setOpenGroups((g) => ({ ...g, [group.label]: !open }))}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface-2 ${hasActive ? "text-accent-ink" : "text-ink"}`}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-sm font-semibold transition-colors hover:bg-surface ${hasActive ? "text-ink" : "text-ink"}`}
                 >
                   <span className="truncate">{group.label}</span>
                   <ChevronDown className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
@@ -305,7 +305,7 @@ export function WorkspaceFrame() {
                           search={item.search as never}
                           onClick={() => ui.setNavOpen(false)}
                           aria-current={active ? "page" : undefined}
-                          className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-accent-soft font-semibold text-accent-ink" : "text-ink hover:bg-surface-2"}`}
+                          className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-sm ${active ? "bg-ink font-semibold text-bg" : "text-ink hover:bg-surface"}`}
                         >
                           <Icon className="size-4 shrink-0" />
                           <span className="truncate">{item.label}</span>
@@ -341,7 +341,7 @@ export function WorkspaceFrame() {
           </Link>
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className={pathname.startsWith("/chat") ? "w-full" : "mx-auto w-full max-w-7xl px-3 py-5 md:px-6"}>
+        <main className={pathname.startsWith("/chat") ? "w-full" : "pin-panel mx-auto mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 md:w-[calc(100%-3rem)] md:p-8"}>
           <Outlet />
         </main>
       </div>
@@ -401,7 +401,7 @@ function HeaderSearch() {
         onChange={(event) => setQ(event.target.value)}
         placeholder="Search projects, tasks, files"
         aria-label="Search the workspace"
-        className="h-10 w-full rounded-md border border-line bg-surface pr-12 pl-9 text-sm text-ink placeholder:text-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 focus-visible:outline-none"
+        className="h-10 w-full rounded-full border border-line bg-surface pr-12 pl-9 text-sm text-ink placeholder:text-muted focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25 focus-visible:outline-none"
       />
       <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line px-1.5 font-mono text-[10px] text-muted md:block">Ctrl K</kbd>
     </form>

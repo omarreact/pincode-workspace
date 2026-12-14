@@ -7,12 +7,12 @@
 @theme {
   --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --color-bg: #f8faf8;
+  --color-bg: #eceeed;
   --color-surface: #ffffff;
-  --color-surface-2: #e9f7f0;
+  --color-surface-2: #f1f4f2;
   --color-ink: #101714;
   --color-muted: #4f6a5e;
-  --color-line: #d9eae1;
+  --color-line: #e3e8e5;
   --color-accent: #008f64;
   --color-accent-hover: #007b55;
   --color-accent-fg: #ffffff;
@@ -32,7 +32,7 @@
   --radius-xl: 1.25rem;
   --radius-2xl: 1.75rem;
   --radius-3xl: 2.25rem;
-  --shadow-card: 0 22px 68px rgba(14, 67, 41, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --shadow-card: 0 1px 2px rgba(16, 23, 20, 0.04);
   --tracking-brand: 0.14em;
 }
 
@@ -74,13 +74,7 @@ html.dark {
   }
 
   body {
-    background-color: #eef9f3;
-    background-image:
-      radial-gradient(circle at 100% 0%, transparent 0 30%, rgba(0, 185, 128, 0.1) 30% 30.4%, transparent 30.4% 42%, rgba(0, 185, 128, 0.08) 42% 42.4%, transparent 42.4%),
-      radial-gradient(ellipse 70% 60% at 100% 100%, rgba(160, 230, 196, 0.55), transparent 70%),
-      radial-gradient(ellipse 60% 50% at 0% 50%, rgba(0, 185, 128, 0.16), transparent 70%),
-      linear-gradient(135deg, #fbfefc 0%, #eaf8f0 55%, #d7f3e5 100%);
-    background-attachment: fixed;
+    background-color: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     line-height: 1.5;
@@ -105,9 +99,6 @@ html.dark {
 
   html.dark body {
     background-color: #0c100e;
-    background-image:
-      radial-gradient(ellipse 60% 45% at 8% 6%, rgba(0, 185, 128, 0.14), transparent 70%),
-      radial-gradient(ellipse 55% 50% at 96% 30%, rgba(0, 185, 128, 0.08), transparent 70%);
   }
 
   :focus-visible {
@@ -124,21 +115,14 @@ html.dark {
 }
 
 .pin-btn-primary {
-  background: linear-gradient(115deg, #009362, #00714c);
-  color: #ffffff;
-  border: 1px solid rgba(167, 255, 214, 0.45);
-  box-shadow: 0 9px 26px rgba(6, 58, 39, 0.12);
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border: 1px solid transparent;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .pin-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(115deg, #00aa70, #007d55);
-}
-
-html.dark .pin-btn-primary {
-  background: linear-gradient(115deg, #00c98a, #008f64);
-  color: #04140f;
-  border-color: rgba(0, 232, 148, 0.35);
+  background: color-mix(in srgb, var(--color-ink) 82%, var(--color-accent));
 }
 
 .pin-auth {
@@ -155,41 +139,30 @@ html.dark .pin-auth {
 }
 
 .pin-sidebar {
-  background: rgba(255, 255, 255, 0.72);
-  border-right: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 18px 0 60px rgba(14, 67, 41, 0.07);
-  backdrop-filter: blur(22px) saturate(160%);
+  background: transparent;
 }
 
-/* Calm frosted card: white-to-mint, no repeating decoration. Every third card leans warmer mint. */
+/* Plain white card: thin border, large radius, no shadow or blur. */
 .glass {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 251, 246, 0.82) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 14px 44px rgba(14, 67, 41, 0.08), inset 0 1px 0 #ffffff;
-  backdrop-filter: blur(18px) saturate(160%);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.glass:nth-child(3n + 2) {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(226, 247, 236, 0.85) 100%);
-}
-.glass:nth-child(3n) {
-  background: linear-gradient(200deg, rgba(255, 255, 255, 0.94) 0%, rgba(236, 250, 243, 0.8) 100%);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 1.5rem;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 a.glass:hover, button.glass:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 56px rgba(14, 67, 41, 0.14), inset 0 1px 0 #ffffff;
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  box-shadow: 0 10px 30px rgba(16, 23, 20, 0.06);
 }
 
-/* The one hero moment per page: deep forest panel with the services-page rings. */
-.pin-hero {
-  position: relative;
-  overflow: hidden;
-  color: #ffffff;
-  background:
-    radial-gradient(circle at 92% 8%, transparent 0 22%, rgba(120, 255, 200, 0.22) 22% 22.5%, transparent 22.5% 34%, rgba(120, 255, 200, 0.14) 34% 34.5%, transparent 34.5% 48%, rgba(120, 255, 200, 0.08) 48% 48.5%, transparent 48.5%),
-    linear-gradient(115deg, #0d4033 0%, #0a5a43 58%, #008f64 100%);
-  box-shadow: 0 22px 60px rgba(8, 60, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+/* The big rounded white panel every page sits in, on the gray page. */
+.pin-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+}
+.pin-panel .glass {
+  background: var(--color-surface);
 }
 
 /* Small spaced green label, like "PINCODE IT / SERVICES". */
@@ -202,14 +175,10 @@ a.glass:hover, button.glass:hover {
 }
 
 html.dark .glass {
-  background: linear-gradient(160deg, rgba(20, 30, 26, 0.86), rgba(13, 64, 51, 0.45));
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--color-surface);
+  border-color: var(--color-line);
 }
 
-html.dark .pin-sidebar {
-  background: #111715;
-  border-right-color: rgba(255, 255, 255, 0.08);
-}
 
 /* Chat wall: soft PINCODE green wash with a faint dot grid. */
 .pin-chat-wall {
@@ -221,17 +190,10 @@ html.dark .pin-sidebar {
 }
 
 .pin-header {
-  background: rgba(246, 253, 250, 0.82);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow: 0 8px 34px rgba(13, 54, 35, 0.06);
-  backdrop-filter: blur(24px) saturate(165%);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
 }
 
-html.dark .pin-header {
-  background: rgba(14, 25, 21, 0.88);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-  box-shadow: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -277,14 +239,6 @@ html.dark .pin-header {
   .pin-card-glow { display: none; }
 }
 
-
-/* Calm, professional corners: pill-shaped buttons and links become softly squared.
-   Avatars, dots, switches and the floating action buttons stay round. */
-button.rounded-full:not(.keep-round),
-a.rounded-full:not(.keep-round),
-.pin-btn-primary:not(.keep-round) {
-  border-radius: var(--radius-md);
-}
 
 /* Notepad: a white "sheet" like a word processor, independent of dark mode. */
 .notepad-prose { font-family: "Inter Variable", "Noto Sans Bengali", system-ui, sans-serif; min-height: 22rem; outline: none; font-size: 1rem; line-height: 1.65; color: #171717; }
@@ -381,5 +335,5 @@ a.rounded-full:not(.keep-round),
 }
 
 /* Headline type from the services page. Unlayered so it wins over utility weights. */
-h1, h2 { font-weight: 800; letter-spacing: -0.04em; }
+h1, h2 { font-weight: 700; letter-spacing: -0.035em; }
 h3 { font-weight: 700; letter-spacing: -0.02em; }
