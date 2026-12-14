@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { escapeHtml } from "@/lib/auth/mail.server";
+import { FONT_INTER_600, FONT_INTER_700, FONT_TIGHT_800 } from "./brand-fonts.server";
 import { LOGO_PNG } from "./brand-logo.server";
 
 /**
@@ -222,33 +223,75 @@ function cropMarks(doc: Doc, pw: number, ph: number) {
   }
 }
 
+/** Register the brand fonts on a document (Inter Tight ExtraBold, Inter SemiBold/Bold). */
+function useBrandFonts(doc: Doc) {
+  doc.addFileToVFS("InterTight-800.ttf", FONT_TIGHT_800);
+  doc.addFont("InterTight-800.ttf", "InterTight", "bold");
+  doc.addFileToVFS("Inter-600.ttf", FONT_INTER_600);
+  doc.addFont("Inter-600.ttf", "Inter", "normal");
+  doc.addFileToVFS("Inter-700.ttf", FONT_INTER_700);
+  doc.addFont("Inter-700.ttf", "Inter", "bold");
+}
+
+const MINT_A: RGB = [244, 255, 250]; // #F4FFFA
+const MINT_B: RGB = [205, 238, 221]; // #CDEEDD
+const DEEP: RGB = [11, 42, 32]; // #0B2A20
+const CARD_ACCENT: RGB = [11, 143, 98]; // #0B8F62
+const CARD_MUTED: RGB = [79, 106, 95]; // #4F6A5F
+
+/** Services-banner background: mint gradient with large concentric circles. */
+function cardBackground(doc: Doc, PW: number, PH: number, circles: { cx: number; cy: number; r: number; r2: number }) {
+  const n = 80;
+  for (let i = 0; i < n; i++) {
+    fill(doc, lerp(MINT_A, MINT_B, i / (n - 1)));
+    doc.rect((PW * i) / n, 0, PW / n + 0.05, PH, "F");
+  }
+  const G = (doc as unknown as { GState: new (o: { opacity: number }) => unknown }).GState;
+  doc.saveGraphicsState();
+  doc.setGState(new G({ opacity: 0.5 }) as never);
+  fill(doc, [255, 255, 255]); doc.circle(circles.cx, circles.cy, circles.r, "F");
+  doc.restoreGraphicsState();
+  doc.setDrawColor(176, 222, 201).setLineWidth(0.14);
+  doc.circle(circles.cx, circles.cy, circles.r, "S");
+  doc.circle(circles.cx, circles.cy, circles.r2, "S");
+}
+
+function pill(doc: Doc, label: string, rx: number, cy: number, bg: RGB, fg: RGB, size: number, h = 4.4, charSpace = 0.3) {
+  doc.setFont("Inter", "bold").setFontSize(size);
+  const tw = doc.getTextWidth(label) + (label.length - 1) * charSpace;
+  const w = tw + 6.4;
+  fill(doc, bg); doc.roundedRect(rx - w, cy - h / 2, w, h, h / 2, h / 2, "F");
+  text(doc, fg);
+  doc.text(label, rx - w + (w - tw) / 2, cy + size * 0.1, { charSpace });
+}
+
 export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
   // CR80 85.6 x 54 mm card on a page with 3 mm bleed on every side.
   const PW = 91.6, PH = 60, X = 3, Y = 3, W = 85.6, H = 54;
   const doc = await newDoc({ unit: "mm", format: [PW, PH], orientation: "landscape" });
+  useBrandFonts(doc);
   const code = memberCode(data.memberNo, data.joinedAt);
   const position = data.jobTitle || ROLE_LABEL[data.role] || "Team Member";
   const roleLabel = (ROLE_LABEL[data.role] ?? data.role).toUpperCase();
+  const right = X + W - 4.5;
 
   // ---- front
-  fill(doc, [255, 255, 255]); doc.rect(0, 0, PW, PH, "F");
-  fill(doc, FOREST); doc.rect(0, 0, PW, Y + 12.5, "F");
-  doc.addImage(LOGO_PNG, "PNG", X + 4, Y + 3.2, 6, 6);
-  doc.setFont("helvetica", "bold").setFontSize(9); text(doc, [255, 255, 255]);
-  doc.text("PINCODE IT", X + 11.5, Y + 7.4);
-  doc.setDrawColor(90, 130, 115).setLineWidth(0.15).line(X + W - 33, Y + 4.4, X + W - 33, Y + 8.4);
-  doc.setFontSize(4.4); text(doc, MINT);
-  doc.text("STAFF IDENTITY CARD", X + W - 31, Y + 6.9, { charSpace: 0.25 });
-  // footer band, full bleed
-  const fy = Y + H - 5.5;
-  gradientBar(doc, 0, fy, PW, PH - fy);
-  doc.setFont("helvetica", "bold").setFontSize(5); text(doc, FOREST);
-  doc.text(roleLabel, X + W / 2, fy + 3.5, { align: "center", charSpace: 0.8 });
+  cardBackground(doc, PW, PH, { cx: X + 73, cy: Y + 19, r: 36.5, r2: 24 });
+  doc.addImage(LOGO_PNG, "PNG", X + 4.5, Y + 4, 5.5, 5.5);
+  doc.setFont("InterTight", "bold").setFontSize(9.3); text(doc, DEEP);
+  doc.text("PINCODE IT", X + 11.5, Y + 7.9);
+  fill(doc, [255, 255, 255]);
+  const chip = "STAFF ID";
+  doc.setFont("Inter", "bold").setFontSize(4.6);
+  const ctw = doc.getTextWidth(chip) + (chip.length - 1) * 0.45;
+  const cw = ctw + 6;
+  doc.roundedRect(right - cw, Y + 4.7, cw, 4, 2, 2, "F");
+  text(doc, CARD_ACCENT); doc.text(chip, right - cw + 3, Y + 7.3, { charSpace: 0.45 });
 
-  // photo
-  const px = X + 4, py = Y + 16, pw = 20, ph = 25;
-  fill(doc, brand(0.5)); doc.roundedRect(px - 0.4, py - 0.4, pw + 0.8, ph + 0.8, 3.2, 3.2, "F");
-  fill(doc, MINT); doc.roundedRect(px, py, pw, ph, 2.9, 2.9, "F");
+  // photo tile
+  const px = X + 4.5, py = Y + 14, pw = 19.6, ph = 24.7;
+  fill(doc, [255, 255, 255]); doc.roundedRect(px - 0.75, py - 0.75, pw + 1.5, ph + 1.5, 4.6, 4.6, "F");
+  fill(doc, MINT); doc.roundedRect(px, py, pw, ph, 3.9, 3.9, "F");
   let drewPhoto = false;
   if (data.avatar) {
     try {
@@ -256,7 +299,7 @@ export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
       const scale = Math.max(pw / props.width, ph / props.height);
       const dw = props.width * scale, dh = props.height * scale;
       doc.saveGraphicsState();
-      doc.roundedRect(px, py, pw, ph, 2.9, 2.9, null);
+      doc.roundedRect(px, py, pw, ph, 3.9, 3.9, null);
       doc.clip();
       doc.discardPath();
       doc.addImage(data.avatar, props.fileType, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
@@ -265,54 +308,77 @@ export async function buildIdCard(data: WelcomeData): Promise<Uint8Array> {
     } catch { /* fall back to the initial tile */ }
   }
   if (!drewPhoto) {
-    doc.setFont("helvetica", "bold").setFontSize(26); text(doc, ACCENT);
-    doc.text((data.name.trim().charAt(0) || "?").toUpperCase(), px + pw / 2, py + ph / 2 + 3.2, { align: "center" });
+    doc.setFont("InterTight", "bold").setFontSize(30); text(doc, CARD_ACCENT);
+    doc.text((data.name.trim().charAt(0) || "?").toUpperCase(), px + pw / 2, py + ph / 2 + 4, { align: "center" });
   }
-  const tx = px + pw + 4.5;
-  doc.setFont("helvetica", "bold").setFontSize(10); text(doc, INK);
-  const nl = (doc.splitTextToSize(data.name, X + W - tx - 3) as string[]).slice(0, 2);
-  nl.forEach((l, i) => doc.text(l, tx, py + 4.5 + i * 4.2));
-  let ty = py + 4.5 + (nl.length - 1) * 4.2 + 4.4;
-  doc.setFontSize(6.4); text(doc, ACCENT);
-  doc.text((doc.splitTextToSize(position, X + W - tx - 3) as string[])[0] ?? "", tx, ty);
-  ty += 4.6;
-  const rows: [string, string][] = [["DEPARTMENT", data.department], ["MEMBER ID", code], ["JOINED", longDate(data.joinedAt)]];
-  rows.forEach(([k, v], i) => {
-    doc.setFont("helvetica", "bold").setFontSize(4.2); text(doc, MUTED);
-    doc.text(k, tx, ty + i * 3.4, { charSpace: 0.2 });
-    doc.setFontSize(4.8); text(doc, INK);
-    doc.text(((doc.splitTextToSize(v, 30) as string[])[0]) ?? "", tx + 14, ty + i * 3.4);
-  });
+
+  // name: one line, shrunk to fit; two lines only for very long names
+  const tx = X + 28.2;
+  const avail = X + W - 4.5 - tx;
+  doc.setFont("InterTight", "bold");
+  let size = 21;
+  let lines: string[] = [data.name];
+  doc.setFontSize(size);
+  while (size > 15 && doc.getTextWidth(data.name) > avail) { size -= 0.5; doc.setFontSize(size); }
+  if (doc.getTextWidth(data.name) > avail) {
+    lines = (doc.splitTextToSize(data.name, avail) as string[]).slice(0, 2);
+    size = 14; doc.setFontSize(size);
+  }
+  text(doc, DEEP);
+  const lh = size * 0.3528 * 1.02;
+  let ny = Y + 20.5;
+  lines.forEach((l, i) => doc.text(l, tx, ny + i * lh, { charSpace: -0.25 }));
+  ny += (lines.length - 1) * lh;
+  doc.setFont("Inter", "bold").setFontSize(8.2); text(doc, CARD_ACCENT);
+  doc.text((doc.splitTextToSize(position, avail) as string[])[0] ?? "", tx, ny + 4.6);
+
+  const my = Y + 31.6 + (lines.length - 1) * (lh - 1.2);
+  const cols: [string, string, number][] = [["DEPARTMENT", data.department, 0], ["MEMBER ID", code, 27]];
+  for (const [k, v, dx] of cols) {
+    doc.setFont("Inter", "bold").setFontSize(4.3); text(doc, CARD_MUTED);
+    doc.text(k, tx + dx, my, { charSpace: 0.35 });
+    doc.setFontSize(7.2); text(doc, DEEP);
+    doc.text((doc.splitTextToSize(v, dx ? 26 : 25) as string[])[0] ?? "", tx + dx, my + 3.6);
+  }
+
+  const fcy = Y + H - 5.6;
+  doc.setFont("Inter", "bold").setFontSize(4.4); text(doc, CARD_MUTED);
+  doc.text("BUILD · IMPROVE · SUPPORT", X + 4.5, fcy + 0.5, { charSpace: 0.45 });
+  pill(doc, roleLabel, right, fcy, FOREST, [255, 255, 255], 4.6, 4.6, 0.4);
   cropMarks(doc, PW, PH);
 
   // ---- back
   doc.addPage([PW, PH], "landscape");
-  fill(doc, [255, 255, 255]); doc.rect(0, 0, PW, PH, "F");
-  doc.saveGraphicsState();
-  doc.setGState(new (doc as unknown as { GState: new (o: { opacity: number }) => unknown }).GState({ opacity: 0.07 }) as never);
-  doc.addImage(LOGO_PNG, "PNG", X + W - 36, Y + 14, 44, 44);
-  doc.restoreGraphicsState();
-  gradientBar(doc, 0, Y + H - 5.5, PW, PH - (Y + H - 5.5));
-  doc.setFont("helvetica", "bold").setFontSize(5); text(doc, FOREST);
-  doc.text(`MEMBER ID: ${code}`, X + W / 2, Y + H - 2, { align: "center", charSpace: 0.8 });
+  cardBackground(doc, PW, PH, { cx: X - 5, cy: Y + H + 8, r: 37, r2: 25 });
+  doc.addImage(LOGO_PNG, "PNG", X + 4.5, Y + 4, 5, 5);
+  doc.setFont("InterTight", "bold").setFontSize(8.6); text(doc, DEEP);
+  doc.text("PINCODE IT", X + 11, Y + 7.8);
 
   const qr = await QRCode.toDataURL(`${siteUrl()}/team/${data.userId}`, { margin: 0, width: 300 });
-  doc.setDrawColor(...MINT).setLineWidth(0.3); fill(doc, [255, 255, 255]);
-  doc.roundedRect(X + 5, Y + 12, 25, 25, 3.2, 3.2, "FD");
-  doc.addImage(qr, "PNG", X + 7, Y + 14, 21, 21);
-  const bx = X + 35;
-  doc.addImage(LOGO_PNG, "PNG", bx, Y + 11, 4.6, 4.6);
-  doc.setFont("helvetica", "bold").setFontSize(6.5); text(doc, INK);
-  doc.text("PINCODE IT", bx + 6, Y + 14.4);
-  doc.setFontSize(9); doc.text((doc.splitTextToSize(data.name, 44) as string[])[0] ?? "", bx, Y + 21.5);
-  doc.setFont("helvetica", "normal").setFontSize(5.6); text(doc, ACCENT);
-  doc.text(data.email.slice(0, 42), bx, Y + 25.4);
-  doc.setDrawColor(...MINT).line(bx, Y + 28, bx + 44, Y + 28);
-  doc.setFontSize(4.6); text(doc, MUTED);
-  doc.text("If found, please return to:", bx, Y + 31);
-  doc.setFont("helvetica", "bold"); text(doc, INK); doc.text("PINCODE IT", bx, Y + 33.8);
-  doc.setFont("helvetica", "normal"); text(doc, MUTED);
-  doc.text("admin@pincodeit.com  •  Dhaka, Bangladesh", bx, Y + 36.6);
+  const qs = 24.2, qx = X + W - 4.5 - qs, qy = Y + 3.6;
+  fill(doc, [255, 255, 255]); doc.roundedRect(qx, qy, qs, qs, 3.5, 3.5, "F");
+  doc.addImage(qr, "PNG", qx + 1.9, qy + 1.9, qs - 3.8, qs - 3.8);
+  doc.setFont("Inter", "bold").setFontSize(3.9); text(doc, CARD_MUTED);
+  doc.text("SCAN TO OPEN PROFILE", qx + qs / 2, qy + qs + 3.4, { align: "center", charSpace: 0.3 });
+
+  const bx = X + 4.5, bw = qx - bx - 3;
+  doc.setFont("Inter", "bold").setFontSize(4.4); text(doc, CARD_ACCENT);
+  doc.text("CARD HOLDER", bx, Y + 15.2, { charSpace: 0.45 });
+  doc.setFont("InterTight", "bold").setFontSize(15); text(doc, DEEP);
+  let nsz = 15; doc.setFontSize(nsz);
+  while (nsz > 10 && doc.getTextWidth(data.name) > bw) { nsz -= 0.5; doc.setFontSize(nsz); }
+  doc.text((doc.splitTextToSize(data.name, bw) as string[])[0] ?? "", bx, Y + 20.6, { charSpace: -0.15 });
+  doc.setFont("Inter", "normal").setFontSize(6.2); text(doc, CARD_MUTED);
+  doc.text((doc.splitTextToSize(data.email, bw) as string[])[0] ?? "", bx, Y + 25.2);
+  doc.setFontSize(5.2);
+  doc.text("If found, please return to", bx, Y + 33);
+  doc.setFont("Inter", "bold"); text(doc, DEEP); doc.text("PINCODE IT", bx, Y + 36.2);
+  doc.setFont("Inter", "normal"); text(doc, CARD_MUTED);
+  doc.text("admin@pincodeit.com · Dhaka, Bangladesh", bx, Y + 39.4);
+
+  doc.setFont("Inter", "bold").setFontSize(4.4); text(doc, CARD_MUTED);
+  doc.text("BUILD · IMPROVE · SUPPORT", X + 4.5, fcy + 0.5, { charSpace: 0.45 });
+  pill(doc, code, right, fcy, FOREST, [255, 255, 255], 4.6, 4.6, 0.4);
   cropMarks(doc, PW, PH);
   return new Uint8Array(doc.output("arraybuffer"));
 }
