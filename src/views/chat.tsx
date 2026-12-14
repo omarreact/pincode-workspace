@@ -576,7 +576,7 @@ function Conversation({ id }: { id: string }) {
           onChange={(e) => { setBody(e.target.value); void pulseTyping({ data: { channelId: id } }); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } if (e.key === "Escape") { setReply(null); setEditing(null); } }}
           placeholder="Type a message"
-          className="max-h-36 min-h-10 min-w-0 flex-1 resize-none rounded-3xl bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
+          className="max-h-36 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl [scrollbar-width:none] bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
         />
         <button type="submit" disabled={!body.trim()} className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-accent-fg transition hover:bg-accent-hover disabled:bg-surface-2 disabled:text-muted" aria-label={editing ? "Save edit" : "Send"}>
           {editing ? <Check className="size-5" /> : <SendHorizontal className="size-5" />}

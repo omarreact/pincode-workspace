@@ -359,6 +359,8 @@ function FloatingDock({ pathname }: { pathname: string }) {
     { to: "/chat", label: "Team Chat", icon: MessageSquare },
     { to: "/meet", label: "Meetings", icon: Video },
   ] as const;
+  // Chat and meeting rooms have their own controls at the bottom edge.
+  if (pathname.startsWith("/chat/") || pathname.startsWith("/meet/")) return null;
   return (
     <div className="fixed right-4 bottom-4 z-30 flex flex-col gap-3 md:right-6 md:bottom-6" aria-label="Quick actions">
       {items.map(({ to, label, icon: Icon }) => {
