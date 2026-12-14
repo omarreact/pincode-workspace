@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as WsRouteImport } from './routes/_ws'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetRouteImport } from './routes/reset'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as WsActivityRouteImport } from './routes/_ws/activity'
@@ -71,6 +72,11 @@ const WsRoute = WsRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetRoute = ResetRouteImport.update({
@@ -307,6 +313,7 @@ const ApiGithubWebhookRoute = ApiGithubWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
   '/activity': typeof WsActivityRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
   '/activity': typeof WsActivityRoute
@@ -409,6 +417,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_ws': typeof WsRouteWithChildren
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
   '/_ws/activity': typeof WsActivityRoute
@@ -461,6 +470,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/privacy'
     | '/reset'
     | '/setup'
     | '/activity'
@@ -511,6 +521,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/privacy'
     | '/reset'
     | '/setup'
     | '/activity'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_ws'
     | '/login'
+    | '/privacy'
     | '/reset'
     | '/setup'
     | '/_ws/activity'
@@ -614,6 +626,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   WsRoute: typeof WsRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetRoute: typeof ResetRoute
   SetupRoute: typeof SetupRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset': {
@@ -1058,6 +1078,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   WsRoute: WsRouteWithChildren,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetRoute: ResetRoute,
   SetupRoute: SetupRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
