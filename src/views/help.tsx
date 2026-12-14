@@ -129,17 +129,18 @@ const SECTIONS: Section[] = [
   },
   {
     id: "nearby",
-    title: "Nearby Share (fast same-network transfer)",
+    title: "Nearby Share (direct file transfer)",
     body: (
       <>
-        <P>Send big files straight to a colleague sitting on the same Wi-Fi or office network. The file goes device to device and is never uploaded to the server, so it is fast and uses no storage.</P>
+        <P>Send big files straight to a teammate. The file goes device to device and is never stored on the server. Teammates on the same Wi-Fi connect fastest; teammates on other networks work too, through an encrypted relay when needed.</P>
         <OL>
           <li>Both of you open <B>Files → Nearby Share</B> and keep the page open.</li>
-          <li>Your colleague appears under <B>On your network</B> within a few seconds.</li>
+          <li>Your teammate appears under <B>On your network</B> (same Wi-Fi) or <B>Online elsewhere</B> within a few seconds.</li>
           <li>Click <B>Send file</B> next to their name and choose one or more files.</li>
           <li>They click <B>Accept</B> and pick where to save it. The progress bar shows the transfer.</li>
+          <li>If a transfer fails, click <B>Retry</B>.</li>
         </OL>
-        <Tip>If nobody appears, check that you are on the same network (not one on mobile data and one on Wi-Fi) and that a VPN is not routing you separately. Keep the tab open until the transfer is done. For someone who is offline, upload to File Manager instead.</Tip>
+        <Tip>Keep both tabs open until the transfer is done (the screen stays awake on supported phones). Someone who is not online appears under Offline; for them, upload to File Manager instead.</Tip>
       </>
     ),
   },

@@ -432,6 +432,10 @@ export const nearbyPoll = createServerFn({ method: "POST" })
   .validator(pass<{ after?: number }>)
   .handler(async ({ context, data }) => (await import("./nearby.server")).nearbyPoll(context.userId, data));
 
+export const nearbyIce = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./nearby.server")).nearbyIce(context.userId));
+
 export const nearbySend = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ to: string; kind: string; payload: string }>)

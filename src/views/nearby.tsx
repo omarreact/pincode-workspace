@@ -1,13 +1,15 @@
-import { Check, Download, Loader2, Send, Wifi, X } from "lucide-react";
+import { Check, Download, Globe, Loader2, RotateCw, Send, Wifi, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Empty, Page } from "@/components/ui";
-import { nearbyPoll, nearbySend } from "@/server/fns";
+import { nearbyIce, nearbyPoll, nearbySend } from "@/server/fns";
 
-const ICE = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+const FALLBACK_ICE: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+const CONNECT_TIMEOUT_MS = 25_000;
+const ANSWER_TIMEOUT_MS = 45_000;
 const CHUNK = 64 * 1024;
 const HIGH_WATER = 8 * 1024 * 1024;
 
-type Peer = { userId: string; name: string };
+type Peer = { userId: string; name: string; nearby?: boolean };
 type Transfer = {
   id: string;
   peerId: string;
@@ -18,6 +20,7 @@ type Transfer = {
   done: number;
   state: "waiting" | "pending" | "active" | "done" | "failed" | "declined";
   error?: string;
+  file?: File;
 };
 type Session = {
   pc: RTCPeerConnection;
@@ -28,6 +31,7 @@ type Session = {
   sink?: { write: (c: ArrayBuffer) => Promise<void> | void; close: () => Promise<Blob | null> };
   meta?: { name: string; size: number; mime: string };
   asked?: boolean;
+  timer?: ReturnType<typeof setTimeout>;
 };
 
 function fmt(bytes: number) {
@@ -46,6 +50,11 @@ const sid = () => crypto.randomUUID();
 
 export function NearbyPage() {
   const [peers, setPeers] = useState<Peer[]>([]);
+  const [offline, setOffline] = useState<Peer[]>([]);
+  const [relay, setRelay] = useState<boolean | null>(null);
+  const iceRef = useRef<RTCIceServer[]>(FALLBACK_ICE);
+  const iceAt = useRef(0);
+  const wake = useRef<{ release: () => Promise<void> } | null>(null);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [error, setError] = useState<string | null>(null);
   const sessions = useRef(new Map<string, Session>());
@@ -62,20 +71,44 @@ export function NearbyPage() {
     await nearbySend({ data: { to, kind, payload: JSON.stringify({ sid: id, data }) } });
   }, []);
 
+  const loadIce = useCallback(async () => {
+    if (Date.now() - iceAt.current < 30 * 60_000) return;
+    try {
+      const res = await nearbyIce();
+      iceRef.current = res.iceServers as RTCIceServer[];
+      iceAt.current = Date.now();
+      setRelay(res.relay);
+    } catch {
+      /* keep the public STUN fallback so same-network transfers still work */
+    }
+  }, []);
+
   const makePc = useCallback(
     (id: string, peerId: string): Session => {
-      const pc = new RTCPeerConnection({ iceServers: ICE });
+      const pc = new RTCPeerConnection({ iceServers: iceRef.current });
       const session: Session = { pc, queue: [], remoteSet: false };
       pc.onicecandidate = (e) => {
         if (e.candidate) void signal(peerId, "ice", id, e.candidate.toJSON()).catch(() => undefined);
       };
+      session.timer = setTimeout(() => {
+        if (pc.connectionState !== "connected") {
+          setTransfers((l) => l.map((t) => (t.id === id && (t.state === "waiting" || t.state === "pending") && !session.dc?.readyState?.startsWith("open") ? { ...t, state: "failed", error: "Could not connect. Check both internet connections and try again." } : t)));
+        }
+      }, CONNECT_TIMEOUT_MS);
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "failed") patch(id, { state: "failed", error: "Could not connect directly." });
+        if (pc.connectionState === "connected") clearTimeout(session.timer);
+        if (pc.connectionState === "disconnected") {
+          // Brief network blips often heal on their own; nudge ICE to look for a new path.
+          try { pc.restartIce(); } catch { /* ignore */ }
+        }
+        if (pc.connectionState === "failed") {
+          setTransfers((l) => l.map((t) => (t.id === id && t.state !== "done" && t.state !== "declined" ? { ...t, state: "failed", error: "Connection lost. Try again." } : t)));
+        }
       };
       sessions.current.set(id, session);
       return session;
     },
-    [patch, signal],
+    [signal],
   );
 
   const wireChannel = useCallback(
@@ -101,6 +134,8 @@ export function NearbyPage() {
         }
         dc.send(JSON.stringify({ t: "done" }));
         patch(id, { state: "done", done: file.size });
+        // Let the last bytes drain before closing.
+        setTimeout(() => session.pc.close(), 3000);
       };
 
       dc.onopen = () => {
@@ -155,9 +190,17 @@ export function NearbyPage() {
   const sendFile = useCallback(
     async (peer: Peer, file: File) => {
       const id = sid();
-      setTransfers((l) => [{ id, peerId: peer.userId, peerName: peer.name, dir: "send", name: file.name, size: file.size, done: 0, state: "waiting" }, ...l]);
+      setTransfers((l) => [{ id, peerId: peer.userId, peerName: peer.name, dir: "send", name: file.name, size: file.size, done: 0, state: "waiting", file }, ...l]);
       try {
+        await loadIce();
         const session = makePc(id, peer.userId);
+        const answerTimer = setTimeout(() => {
+          setTransfers((l) => l.map((t) => (t.id === id && t.state === "waiting" ? { ...t, state: "failed", error: "No response. They may have closed the page." } : t)));
+          session.pc.close();
+        }, ANSWER_TIMEOUT_MS);
+        session.pc.addEventListener("connectionstatechange", () => {
+          if (session.pc.connectionState === "connected") clearTimeout(answerTimer);
+        });
         session.file = file;
         const dc = session.pc.createDataChannel("file", { ordered: true });
         wireChannel(id, session, dc, "send");
@@ -168,7 +211,7 @@ export function NearbyPage() {
         patch(id, { state: "failed", error: err instanceof Error ? err.message : "Could not start." });
       }
     },
-    [makePc, patch, signal, wireChannel],
+    [loadIce, makePc, patch, signal, wireChannel],
   );
 
   const flushQueue = async (session: Session) => {
@@ -187,7 +230,8 @@ export function NearbyPage() {
       const id = parsed.sid;
       if (s.kind === "offer") {
         const peer = peersRef.current.find((p) => p.userId === s.from);
-        setTransfers((l) => [{ id, peerId: s.from, peerName: peer?.name ?? "Someone nearby", dir: "receive", name: "Incoming file", size: 0, done: 0, state: "waiting" }, ...l]);
+        setTransfers((l) => [{ id, peerId: s.from, peerName: peer?.name ?? "A teammate", dir: "receive", name: "Incoming file", size: 0, done: 0, state: "waiting" }, ...l]);
+        await loadIce();
         const session = makePc(id, s.from);
         session.pc.ondatachannel = (e) => wireChannel(id, session, e.channel, "receive");
         await session.pc.setRemoteDescription(parsed.data);
@@ -207,7 +251,7 @@ export function NearbyPage() {
         else session.queue.push(parsed.data);
       }
     },
-    [makePc, signal, wireChannel],
+    [loadIce, makePc, signal, wireChannel],
   );
 
   // Poll for people on the same network and for connection messages.
@@ -219,8 +263,10 @@ export function NearbyPage() {
       try {
         const res = await nearbyPoll({ data: { after: after.current } });
         if (stop) return;
-        peersRef.current = res.peers;
-        setPeers(res.peers);
+        const all = [...res.people, ...res.offline];
+        peersRef.current = all;
+        setPeers(res.people);
+        setOffline(res.offline);
         setError(null);
         for (const s of res.signals) {
           after.current = Math.max(after.current, s.id);
@@ -237,6 +283,25 @@ export function NearbyPage() {
       clearTimeout(timer);
     };
   }, [handleSignal]);
+
+  useEffect(() => {
+    void loadIce();
+  }, [loadIce]);
+
+  // Keep the screen awake and warn before leaving while a transfer is running.
+  const running = transfers.some((t) => t.state === "active" || (t.dir === "send" && t.state === "waiting"));
+  useEffect(() => {
+    if (!running) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    const nav = navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
+    void nav.wakeLock?.request("screen").then((l) => { wake.current = l; }).catch(() => undefined);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      void wake.current?.release().catch(() => undefined);
+      wake.current = null;
+    };
+  }, [running]);
 
   useEffect(
     () => () => {
@@ -273,6 +338,13 @@ export function NearbyPage() {
     patch(t.id, { state: "declined" });
   }
 
+  function retry(t: Transfer) {
+    const peer = peersRef.current.find((p) => p.userId === t.peerId) ?? { userId: t.peerId, name: t.peerName };
+    sessions.current.get(t.id)?.pc.close();
+    setTransfers((l) => l.filter((x) => x.id !== t.id));
+    if (t.file) void sendFile(peer, t.file);
+  }
+
   function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const peer = peers.find((p) => p.userId === pickFor.current);
     const files = [...(e.target.files ?? [])];
@@ -281,33 +353,48 @@ export function NearbyPage() {
   }
 
   return (
-    <Page title="Nearby share" lede="Send files straight to teammates on the same Wi-Fi or office network. Files go device to device and are never uploaded to the server.">
+    <Page title="Nearby share" lede="Send files straight to any teammate who has this page open — on your Wi-Fi or anywhere else. Files go device to device and are never stored on the server.">
       <input ref={input} type="file" multiple className="hidden" onChange={onPick} />
       {error ? <div className="mb-4 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">{error}</div> : null}
 
-      <section className="mb-8">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink"><Wifi className="size-4" /> On your network</h2>
-        {peers.length === 0 ? (
-          <Empty title="No one nearby yet" body="Ask a teammate on the same network to open this page. They appear here within a few seconds." />
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {peers.map((p) => (
-              <li key={p.userId} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
-                <span className="min-w-0 truncate text-sm font-medium">{p.name}</span>
-                <button
-                  className="pin-btn-primary inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold"
-                  onClick={() => {
-                    pickFor.current = p.userId;
-                    input.current?.click();
-                  }}
-                >
-                  <Send className="size-4" /> Send file
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {relay === false ? (
+        <div className="mb-4 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs text-muted">
+          Direct connection mode. Transfers between different networks may fail behind strict firewalls until a relay is enabled by an admin.
+        </div>
+      ) : null}
+
+      {[
+        { key: "near", title: "On your network", icon: <Wifi className="size-4" />, list: peers.filter((p) => p.nearby), empty: "No one on your network yet. Ask a teammate on the same Wi-Fi to open this page." },
+        { key: "far", title: "Online elsewhere", icon: <Globe className="size-4" />, list: peers.filter((p) => !p.nearby), empty: "No other teammates are online right now." },
+      ].map((group) => (
+        <section key={group.key} className="mb-8">
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">{group.icon} {group.title}</h2>
+          {group.list.length === 0 ? (
+            <Empty title="Nobody here" body={group.empty} />
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {group.list.map((p) => (
+                <li key={p.userId} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+                  <span className="min-w-0 truncate text-sm font-medium">{p.name}</span>
+                  <button
+                    className="pin-btn-primary inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold"
+                    onClick={() => {
+                      pickFor.current = p.userId;
+                      input.current?.click();
+                    }}
+                  >
+                    <Send className="size-4" /> Send file
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {offline.length > 0 ? (
+        <p className="mb-8 text-xs text-muted">Offline: {offline.slice(0, 12).map((p) => p.name).join(", ")}{offline.length > 12 ? ` and ${offline.length - 12} more` : ""}. They appear above as soon as they open Nearby share.</p>
+      ) : null}
 
       {transfers.length > 0 ? (
         <section>
@@ -332,6 +419,8 @@ export function NearbyPage() {
                       <button className="pin-btn-primary inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-3 text-sm font-semibold" onClick={() => void accept(t)}><Download className="size-4" /> Accept</button>
                       <button className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-sm" onClick={() => decline(t)}><X className="size-4" /> Decline</button>
                     </div>
+                  ) : t.state === "failed" && t.dir === "send" && t.file ? (
+                    <button className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-sm" onClick={() => retry(t)}><RotateCw className="size-4" /> Retry</button>
                   ) : t.state === "done" ? (
                     <Check className="size-5 text-ok" />
                   ) : t.state === "active" || t.state === "waiting" ? (
