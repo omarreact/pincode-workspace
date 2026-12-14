@@ -477,6 +477,11 @@ export const getMyWelcomeCard = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./welcome.server")).myWelcomeCard(context.userId));
 
+export const getMyOfficialEmail = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ refresh?: boolean }>)
+  .handler(async ({ context, data }) => (await import("./official-email.server")).myOfficialEmail(context.userId, Boolean(data?.refresh)));
+
 export const resendWelcomeEmail = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => {

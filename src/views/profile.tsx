@@ -12,7 +12,7 @@ import { Page } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
 import { saveBase64Pdf } from "@/lib/save-pdf";
 import { ROLE_LABEL } from "@/lib/workspace/format";
-import { getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail } from "@/server/fns";
+import { getMyProfile, updateMyProfile, setGithubPhoto, getMyWelcomeDocs, resendWelcomeEmail, getMyOfficialEmail } from "@/server/fns";
 
 type Profile = Awaited<ReturnType<typeof getMyProfile>>;
 
@@ -157,7 +157,7 @@ export function ProfilePage() {
           <TabsTrigger value="notifications"><Bell className="size-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="security"><KeyRound className="size-4" /> Security</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><div className="space-y-4"><Overview p={p} /><WelcomeDocs /></div></TabsContent>
+        <TabsContent value="overview"><div className="space-y-4"><Overview p={p} /><OfficialEmailCard /><WelcomeDocs /></div></TabsContent>
         <TabsContent value="details"><Details p={p} save={save} /></TabsContent>
         <TabsContent value="notifications"><Notifications p={p} save={save} /></TabsContent>
         <TabsContent value="security">
@@ -176,6 +176,44 @@ export function ProfilePage() {
         </TabsContent>
       </Tabs>
     </Page>
+  );
+}
+
+function OfficialEmailCard() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["official-email"], queryFn: () => getMyOfficialEmail({ data: {} }) });
+  const [busy, setBusy] = useState(false);
+  const d = q.data;
+  if (!d || !d.configured) return null;
+  async function check() {
+    setBusy(true);
+    try {
+      const next = await getMyOfficialEmail({ data: { refresh: true } });
+      qc.setQueryData(["official-email"], next);
+      toast.success(next.status === "active" ? "Your official email is active." : "Still waiting for the confirmation link.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not check the status.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Mail className="size-4" /> Official email</CardTitle>
+        <CardDescription>Your PINCODE IT address. Mail sent to it is forwarded to your personal inbox.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        {d.address ? <p className="font-medium">{d.address}</p> : <p className="text-muted">Not created yet.</p>}
+        {d.status === "active" ? <Badge>Active</Badge> : null}
+        {d.status === "awaiting_verification" ? (
+          <p className="text-muted">One step left: open the confirmation email Cloudflare sent to your personal inbox and click its link. Then press “Check status”.</p>
+        ) : null}
+      </CardContent>
+      <CardFooter>
+        <Button variant="outline" onClick={check} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : null} {d.address ? "Check status" : "Create my address"}</Button>
+      </CardFooter>
+    </Card>
   );
 }
 

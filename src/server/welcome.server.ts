@@ -112,5 +112,6 @@ export async function autofillFromLogin(userId: string): Promise<void> {
 /** Run once a member is active: fill the profile from the login, then send the welcome package. */
 export async function onMemberActivated(userId: string): Promise<void> {
   await autofillFromLogin(userId);
+  await (await import("./official-email.server")).provisionOfficialEmail(userId);
   await sendWelcomeOnce(userId);
 }
