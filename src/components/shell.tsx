@@ -303,7 +303,7 @@ export function WorkspaceFrame() {
   return (
     <NearbyProvider>
     <div className="pin-stage min-h-screen bg-bg text-ink">
-      {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 lg:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
+      {ui.navOpen ? <button className="fixed inset-0 z-[35] bg-black/55 backdrop-blur-[2px] lg:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
       <aside className={`pin-sidebar fixed inset-y-2 left-2 z-40 flex w-[17rem] max-w-[calc(100vw-1rem)] flex-col transition-transform lg:inset-y-3 lg:left-3 lg:w-64 ${ui.navOpen ? "translate-x-0" : "-translate-x-[110%]"} ${ui.navCollapsed ? "lg:pointer-events-none lg:-translate-x-[110%]" : "lg:translate-x-0"}`}>
         <div className="flex items-center justify-between gap-2 px-4 py-4">
           <Link to="/dashboard" className="min-w-0" onClick={() => ui.setNavOpen(false)}>
