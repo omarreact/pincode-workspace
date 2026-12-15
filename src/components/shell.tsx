@@ -1,3 +1,4 @@
+import { native } from "@/lib/native-bridge";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import {
@@ -242,14 +243,7 @@ export function WorkspaceFrame() {
 
   // Tell the Android and Windows apps how many chats are unread so they can badge their icon.
   useEffect(() => {
-    const n = data?.chatUnread ?? 0;
-    const w = window as unknown as { PincodeBridge?: { setUnreadCount?: (n: number) => void }; pincodeDesktop?: { setUnreadCount?: (n: number) => void } };
-    try {
-      w.PincodeBridge?.setUnreadCount?.(n);
-      w.pincodeDesktop?.setUnreadCount?.(n);
-    } catch {
-      /* the website works the same without a native shell */
-    }
+    native.setUnreadCount(data?.chatUnread ?? 0);
   }, [data?.chatUnread]);
 
   useEffect(() => {

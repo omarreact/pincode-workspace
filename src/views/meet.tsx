@@ -1,3 +1,4 @@
+import { native } from "@/lib/native-bridge";
 import { UserAvatar } from "@/components/user-avatar";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -238,6 +239,15 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
   const media = useRef<LocalMedia>({});
   const stateRef = useRef<PeerState>({ mic: true, cam: !audioOnly, screen: false, hand: false });
   const [ui, setUi] = useState<PeerState>(stateRef.current);
+  // Lets the Android app keep the call alive in the background while a meeting is open.
+  useEffect(() => {
+    if (!joined) return;
+    native.setMeetingActive(true, ui.screen);
+  }, [joined, ui.screen]);
+  useEffect(() => {
+    if (!joined) return;
+    return () => native.setMeetingActive(false);
+  }, [joined]);
   const [preview, setPreview] = useState<MediaStream | null>(null);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);

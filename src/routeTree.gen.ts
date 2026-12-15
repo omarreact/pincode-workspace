@@ -35,6 +35,7 @@ import { Route as WsTasksRouteImport } from './routes/_ws/tasks'
 import { Route as WsTimeRouteImport } from './routes/_ws/time'
 import { Route as WsTrashRouteImport } from './routes/_ws/trash'
 import { Route as WsWelcomeRouteImport } from './routes/_ws/welcome'
+import { Route as MeetingsNewRouteImport } from './routes/meetings.new'
 import { Route as WsAdminIndexRouteImport } from './routes/_ws/admin/index'
 import { Route as WsAdminBackupsRouteImport } from './routes/_ws/admin/backups'
 import { Route as WsAdminBrandingRouteImport } from './routes/_ws/admin/branding'
@@ -203,6 +204,11 @@ const WsWelcomeRoute = WsWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
   getParentRoute: () => WsRoute,
+} as any)
+const MeetingsNewRoute = MeetingsNewRouteImport.update({
+  id: '/meetings/new',
+  path: '/meetings/new',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const WsAdminIndexRoute = WsAdminIndexRouteImport.update({
   id: '/admin/',
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/time': typeof WsTimeRoute
   '/trash': typeof WsTrashRoute
   '/welcome': typeof WsWelcomeRoute
+  '/meetings/new': typeof MeetingsNewRoute
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/branding': typeof WsAdminBrandingRoute
   '/admin/health': typeof WsAdminHealthRoute
@@ -487,6 +494,7 @@ export interface FileRoutesByTo {
   '/time': typeof WsTimeRoute
   '/trash': typeof WsTrashRoute
   '/welcome': typeof WsWelcomeRoute
+  '/meetings/new': typeof MeetingsNewRoute
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/branding': typeof WsAdminBrandingRoute
   '/admin/health': typeof WsAdminHealthRoute
@@ -554,6 +562,7 @@ export interface FileRoutesById {
   '/_ws/time': typeof WsTimeRoute
   '/_ws/trash': typeof WsTrashRoute
   '/_ws/welcome': typeof WsWelcomeRoute
+  '/meetings/new': typeof MeetingsNewRoute
   '/_ws/admin/backups': typeof WsAdminBackupsRoute
   '/_ws/admin/branding': typeof WsAdminBrandingRoute
   '/_ws/admin/health': typeof WsAdminHealthRoute
@@ -621,6 +630,7 @@ export interface FileRouteTypes {
     | '/time'
     | '/trash'
     | '/welcome'
+    | '/meetings/new'
     | '/admin/backups'
     | '/admin/branding'
     | '/admin/health'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
     | '/time'
     | '/trash'
     | '/welcome'
+    | '/meetings/new'
     | '/admin/backups'
     | '/admin/branding'
     | '/admin/health'
@@ -752,6 +763,7 @@ export interface FileRouteTypes {
     | '/_ws/time'
     | '/_ws/trash'
     | '/_ws/welcome'
+    | '/meetings/new'
     | '/_ws/admin/backups'
     | '/_ws/admin/branding'
     | '/_ws/admin/health'
@@ -800,6 +812,7 @@ export interface RootRouteChildren {
   ResetRoute: typeof ResetRoute
   SetupRoute: typeof SetupRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
+  MeetingsNewRoute: typeof MeetingsNewRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAvatarUserIdRoute: typeof ApiAvatarUserIdRoute
   ApiChatStreamRoute: typeof ApiChatStreamRoute
@@ -999,6 +1012,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/welcome'
       preLoaderRoute: typeof WsWelcomeRouteImport
       parentRoute: typeof WsRoute
+    }
+    '/meetings/new': {
+      id: '/meetings/new'
+      path: '/meetings/new'
+      fullPath: '/meetings/new'
+      preLoaderRoute: typeof MeetingsNewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_ws/admin/': {
       id: '/_ws/admin/'
@@ -1371,6 +1391,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetRoute: ResetRoute,
   SetupRoute: SetupRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
+  MeetingsNewRoute: MeetingsNewRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAvatarUserIdRoute: ApiAvatarUserIdRoute,
   ApiChatStreamRoute: ApiChatStreamRoute,
