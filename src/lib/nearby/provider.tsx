@@ -29,6 +29,9 @@ export type Transfer = {
   text?: string;
   speed?: number;
   at?: number;
+  /** True when the connection dropped part-way and the same transfer can carry on from where it stopped. */
+  resumable?: boolean;
+  note?: string;
 };
 type Session = {
   pc: RTCPeerConnection;
@@ -41,7 +44,14 @@ type Session = {
   asked?: boolean;
   text?: string;
   timer?: ReturnType<typeof setTimeout>;
+  received?: number;
+  resumed?: boolean;
+  finished?: boolean;
 };
+
+type Paused = { meta: { name: string; size: number; mime: string }; sink: Sink; received: number; peerId: string; timer: ReturnType<typeof setTimeout> };
+const RESUME_TRIES = 3;
+const PAUSE_KEEP_MS = 5 * 60_000;
 
 export function fmt(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -148,6 +158,10 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
   const peersRef = useRef<Peer[]>([]);
   const after = useRef(0);
   const transfersRef = useRef<Transfer[]>([]);
+  const paused = useRef(new Map<string, Paused>());
+  const resumeTries = useRef(new Map<string, number>());
+  const dropRef = useRef<(id: string, session: Session, dir: "send" | "receive") => void>(() => undefined);
+  const resumeRef = useRef<(id: string) => void>(() => undefined);
   const acceptRef = useRef<(id: string) => void>(() => undefined);
   const declineRef = useRef<(id: string) => void>(() => undefined);
 
@@ -251,7 +265,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       };
       session.timer = setTimeout(() => {
         if (pc.connectionState !== "connected") {
-          setTransfers((l) => l.map((t) => (t.id === id && (t.state === "waiting" || t.state === "pending") && !session.dc?.readyState?.startsWith("open") ? { ...t, state: "failed", error: "Could not connect. Check both internet connections and try again." } : t)));
+          setTransfers((l) => l.map((t) => (t.id === id && (t.state === "waiting" || t.state === "pending") && !session.dc?.readyState?.startsWith("open") ? { ...t, state: "failed", error: "Could not connect. Check both internet connections and try again.", resumable: t.dir === "send" && !!t.file && t.done > 0 } : t)));
         }
       }, CONNECT_TIMEOUT_MS);
       pc.onconnectionstatechange = () => {
@@ -261,7 +275,12 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           try { pc.restartIce(); } catch { /* ignore */ }
         }
         if (pc.connectionState === "failed") {
-          setTransfers((l) => l.map((t) => (t.id === id && t.state !== "done" && t.state !== "declined" ? { ...t, state: "failed", error: "Connection lost. Try again." } : t)));
+          const live = transfersRef.current.find((t) => t.id === id);
+          if (live?.state === "active") {
+            dropRef.current(id, session, live.dir);
+          } else {
+            setTransfers((l) => l.map((t) => (t.id === id && t.state !== "done" && t.state !== "declined" && t.state !== "cancelled" ? { ...t, state: "failed", error: "Connection lost. Try again." } : t)));
+          }
         }
       };
       sessions.current.set(id, session);
@@ -289,12 +308,12 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       session.dc = dc;
       dc.binaryType = "arraybuffer";
       dc.bufferedAmountLowThreshold = HIGH_WATER / 2;
-      let received = 0;
+      session.received ??= 0;
 
-      const stream = async () => {
+      const stream = async (from: number) => {
         const file = session.file!;
-        let offset = 0;
-        patch(id, { state: "active" });
+        let offset = from;
+        patch(id, { state: "active", note: undefined, error: undefined, resumable: false, done: from });
         while (offset < file.size) {
           if (dc.readyState !== "open") throw new Error("Connection closed.");
           if (dc.bufferedAmount > HIGH_WATER) {
@@ -306,6 +325,8 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           progress(id, offset);
         }
         dc.send(JSON.stringify({ t: "done" }));
+        session.finished = true;
+        resumeTries.current.delete(id);
         patch(id, { state: "done", done: file.size });
         // Let the last bytes drain before closing.
         setTimeout(() => session.pc.close(), 3000);
@@ -326,7 +347,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       dc.onmessage = async (event) => {
         try {
           if (typeof event.data === "string") {
-            const msg = JSON.parse(event.data) as { t: string; name?: string; size?: number; mime?: string; body?: string };
+            const msg = JSON.parse(event.data) as { t: string; name?: string; size?: number; mime?: string; body?: string; offset?: number };
             if (msg.t === "text" && dir === "receive") {
               const body = String(msg.body ?? "").slice(0, 8000);
               patch(id, { name: "Message", kind: "text", text: body, size: body.length, done: body.length, state: "done" });
@@ -334,14 +355,31 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
               return;
             }
             if (msg.t === "meta" && dir === "receive") {
-              session.meta = { name: String(msg.name ?? "file"), size: Number(msg.size ?? 0), mime: String(msg.mime ?? "") };
-              patch(id, { name: session.meta.name, size: session.meta.size, state: "pending" });
+              const incoming = { name: String(msg.name ?? "file"), size: Number(msg.size ?? 0), mime: String(msg.mime ?? "") };
+              if (session.resumed && session.meta && session.sink && session.meta.name === incoming.name && session.meta.size === incoming.size) {
+                // Same file again after a dropped connection: carry on without asking again.
+                patch(id, { state: "active", note: undefined, error: undefined, done: session.received ?? 0 });
+                dc.send(JSON.stringify({ t: "accept", offset: session.received ?? 0 }));
+                return;
+              }
+              if (session.resumed) {
+                void session.sink?.abort?.();
+                session.sink = undefined;
+                session.resumed = false;
+                session.received = 0;
+              }
+              session.meta = incoming;
+              patch(id, { name: session.meta.name, size: session.meta.size, state: "pending", note: undefined });
               announce(id, session.meta.name, session.meta.size);
             } else if (msg.t === "accept" && dir === "send") {
-              await stream();
+              const size = session.file?.size ?? 0;
+              const from = Number.isInteger(msg.offset) && (msg.offset as number) > 0 && (msg.offset as number) <= size ? (msg.offset as number) : 0;
+              await stream(from);
             } else if (msg.t === "reject" && dir === "send") {
               patch(id, { state: "declined" });
             } else if (msg.t === "done" && dir === "receive") {
+              session.finished = true;
+              paused.current.delete(id);
               const blob = await session.sink?.close();
               if (blob && session.meta) {
                 const url = URL.createObjectURL(blob);
@@ -351,7 +389,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 60_000);
               }
-              patch(id, { state: "done", done: session.meta?.size ?? received, blob: blob ?? undefined });
+              patch(id, { state: "done", done: session.meta?.size ?? session.received ?? 0, blob: blob ?? undefined });
               if (blob && session.meta && getAutoSave()) {
                 const name = session.meta.name;
                 void saveToDrive(blob, name, "Received files")
@@ -366,21 +404,44 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
             return;
           }
           const chunk = event.data as ArrayBuffer;
-          received += chunk.byteLength;
+          session.received = (session.received ?? 0) + chunk.byteLength;
           await session.sink?.write(chunk);
-          progress(id, received);
+          progress(id, session.received);
         } catch (err) {
           void session.sink?.abort?.();
           patch(id, { state: "failed", error: err instanceof Error ? err.message : "Transfer failed." });
         }
       };
-      dc.onclose = () => {
-        setTransfers((list) =>
-          list.map((t) => (t.id === id && (t.state === "active" || t.state === "waiting") ? { ...t, state: "failed", error: "Connection closed." } : t)),
-        );
-      };
+      dc.onclose = () => dropRef.current(id, session, dir);
     },
     [patch, progress, announce],
+  );
+
+  /** Opens a fresh connection for a transfer: a new one, or the same one picking up again after a drop. */
+  const openSession = useCallback(
+    async (id: string, peer: Peer, payload: { file?: File; text?: string }, resumed: boolean) => {
+      try {
+        await loadIce();
+        const session = makePc(id, peer.userId);
+        const answerTimer = setTimeout(() => {
+          setTransfers((l) => l.map((t) => (t.id === id && t.state === "waiting" ? { ...t, state: "failed", error: "No response. They may have closed the page.", resumable: resumed } : t)));
+          session.pc.close();
+        }, ANSWER_TIMEOUT_MS);
+        session.pc.addEventListener("connectionstatechange", () => {
+          if (session.pc.connectionState === "connected") clearTimeout(answerTimer);
+        });
+        session.file = payload.file;
+        session.text = payload.text;
+        const dc = session.pc.createDataChannel("file", { ordered: true });
+        wireChannel(id, session, dc, "send");
+        const offer = await session.pc.createOffer();
+        await session.pc.setLocalDescription(offer);
+        await signal(peer.userId, "offer", id, session.pc.localDescription);
+      } catch (err) {
+        patch(id, { state: "failed", error: err instanceof Error ? err.message : "Could not start.", resumable: resumed });
+      }
+    },
+    [loadIce, makePc, patch, signal, wireChannel],
   );
 
   const startSend = useCallback(
@@ -405,29 +466,74 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
         },
         ...l,
       ]);
-      try {
-        await loadIce();
-        const session = makePc(id, peer.userId);
-        const answerTimer = setTimeout(() => {
-          setTransfers((l) => l.map((t) => (t.id === id && t.state === "waiting" ? { ...t, state: "failed", error: "No response. They may have closed the page." } : t)));
-          session.pc.close();
-        }, ANSWER_TIMEOUT_MS);
-        session.pc.addEventListener("connectionstatechange", () => {
-          if (session.pc.connectionState === "connected") clearTimeout(answerTimer);
-        });
-        session.file = file;
-        session.text = payload.text;
-        const dc = session.pc.createDataChannel("file", { ordered: true });
-        wireChannel(id, session, dc, "send");
-        const offer = await session.pc.createOffer();
-        await session.pc.setLocalDescription(offer);
-        await signal(peer.userId, "offer", id, session.pc.localDescription);
-      } catch (err) {
-        patch(id, { state: "failed", error: err instanceof Error ? err.message : "Could not start." });
-      }
+      await openSession(id, peer, payload, false);
     },
-    [loadIce, makePc, patch, signal, wireChannel],
+    [openSession],
   );
+
+  /** Reconnects a send that dropped part-way; the receiver tells us how much it already has. */
+  const resume = useCallback(
+    async (id: string) => {
+      const t = transfersRef.current.find((x) => x.id === id);
+      if (!t || t.dir !== "send" || !t.file) return;
+      const old = sessions.current.get(id);
+      sessions.current.delete(id);
+      clearTimeout(old?.timer);
+      old?.pc.close();
+      patch(id, { state: "waiting", error: undefined, resumable: false, note: "Reconnecting…" });
+      const peer = peersRef.current.find((p) => p.userId === t.peerId) ?? { userId: t.peerId, name: t.peerName };
+      await openSession(id, peer, { file: t.file }, true);
+    },
+    [openSession, patch],
+  );
+  resumeRef.current = (id) => void resume(id);
+
+  /** Keeps what a receiver already has so the sender can carry on instead of starting over. */
+  const pauseReceive = useCallback(
+    (id: string, session: Session, peerId: string) => {
+      if (!session.sink || !session.meta || session.finished || paused.current.has(id)) return false;
+      const sink = session.sink;
+      const timer = setTimeout(() => {
+        if (!paused.current.delete(id)) return;
+        void sink.abort?.();
+        patch(id, { state: "failed", error: "Transfer expired. Ask them to send it again.", note: undefined, resumable: false });
+      }, PAUSE_KEEP_MS);
+      paused.current.set(id, { meta: session.meta, sink, received: session.received ?? 0, peerId, timer });
+      return true;
+    },
+    [patch],
+  );
+
+  const dropPaused = useCallback((id: string) => {
+    const p = paused.current.get(id);
+    if (!p) return;
+    clearTimeout(p.timer);
+    paused.current.delete(id);
+    void p.sink.abort?.();
+  }, []);
+
+  dropRef.current = (id, session, dir) => {
+    const t = transfersRef.current.find((x) => x.id === id);
+    if (!t || session.finished || sessions.current.get(id) !== session) return;
+    if (t.state !== "active" && t.state !== "waiting") return;
+    if (t.state === "active" && dir === "receive" && pauseReceive(id, session, t.peerId)) {
+      patch(id, { state: "waiting", note: "Connection dropped. Waiting for the sender to reconnect…", error: undefined });
+      return;
+    }
+    if (t.state === "active" && dir === "send" && t.file && t.done > 0) {
+      const tries = resumeTries.current.get(id) ?? 0;
+      if (tries < RESUME_TRIES) {
+        resumeTries.current.set(id, tries + 1);
+        patch(id, { state: "waiting", note: `Connection dropped. Reconnecting (try ${tries + 1} of ${RESUME_TRIES})…`, error: undefined });
+        setTimeout(() => resumeRef.current(id), 1500 * (tries + 1));
+        return;
+      }
+      patch(id, { state: "failed", error: "Connection lost. Resume when both of you are back online.", note: undefined, resumable: true });
+      return;
+    }
+    patch(id, { state: "failed", error: "Connection closed.", note: undefined });
+  };
+
   const sendFile = useCallback((peer: Peer, file: File) => startSend(peer, { file }), [startSend]);
   const sendText = useCallback((peer: Peer, text: string) => startSend(peer, { text: text.slice(0, 8000) }), [startSend]);
 
@@ -437,8 +543,10 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     try { session?.dc?.send(JSON.stringify({ t: "reject" })); } catch { /* ignore */ }
     session?.pc.close();
     clearTimeout(session?.timer);
-    patch(id, { state: "cancelled" });
-  }, [patch]);
+    resumeTries.current.delete(id);
+    dropPaused(id);
+    patch(id, { state: "cancelled", note: undefined, resumable: false });
+  }, [patch, dropPaused]);
 
   const flushQueue = async (session: Session) => {
     session.remoteSet = true;
@@ -456,9 +564,32 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       const id = parsed.sid;
       if (s.kind === "offer") {
         const peer = peersRef.current.find((p) => p.userId === s.from);
-        setTransfers((l) => [{ id, peerId: s.from, peerName: peer?.name ?? "A teammate", dir: "receive", name: "Incoming file", size: 0, done: 0, state: "waiting" }, ...l]);
+        const known = transfersRef.current.find((t) => t.id === id);
+        if (known && known.peerId !== s.from) return; // somebody else's id: never let it hijack a transfer
+        const old = sessions.current.get(id);
+        if (old) {
+          // The sender came back before we noticed the old connection die: keep what we have.
+          if (known) pauseReceive(id, old, s.from);
+          sessions.current.delete(id);
+          clearTimeout(old.timer);
+          old.pc.close();
+        }
+        const keep = paused.current.get(id);
+        if (keep && keep.peerId === s.from && known) {
+          clearTimeout(keep.timer);
+          paused.current.delete(id);
+        } else {
+          if (keep) dropPaused(id);
+          setTransfers((l) => [{ id, peerId: s.from, peerName: peer?.name ?? "A teammate", dir: "receive", name: "Incoming file", size: 0, done: 0, state: "waiting" }, ...l.filter((t) => t.id !== id)]);
+        }
         await loadIce();
         const session = makePc(id, s.from);
+        if (keep && keep.peerId === s.from && known) {
+          session.meta = keep.meta;
+          session.sink = keep.sink;
+          session.received = keep.received;
+          session.resumed = true;
+        }
         session.pc.ondatachannel = (e) => wireChannel(id, session, e.channel, "receive");
         await session.pc.setRemoteDescription(parsed.data);
         await flushQueue(session);
@@ -477,7 +608,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
         else session.queue.push(parsed.data);
       }
     },
-    [loadIce, makePc, signal, wireChannel],
+    [loadIce, makePc, signal, wireChannel, pauseReceive, dropPaused],
   );
 
   // Ringing: an incoming meeting call shows a pop-up and repeats the ring tone until answered.
@@ -558,6 +689,8 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     () => () => {
       for (const s of sessions.current.values()) s.pc.close();
       sessions.current.clear();
+      for (const p of paused.current.values()) { clearTimeout(p.timer); void p.sink.abort?.(); }
+      paused.current.clear();
     },
     [],
   );
@@ -571,7 +704,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
       if (w.showSaveFilePicker && !getAutoSave()) {
         const handle = await w.showSaveFilePicker({ suggestedName: meta.name });
         const writable = await handle.createWritable();
-        session.sink = { write: (c) => writable.write(c), close: async () => (await writable.close(), null) };
+        session.sink = { write: (c) => writable.write(c), close: async () => (await writable.close(), null), abort: async () => { await writable.abort?.().catch(() => undefined); } };
       } else {
         session.sink = (await diskSink(meta.name)) ?? undefined;
         if (!session.sink) {
@@ -596,13 +729,19 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     const session = sessions.current.get(id);
     try { session?.dc?.send(JSON.stringify({ t: "reject" })); } catch { /* channel already closed */ }
     session?.pc.close();
+    dropPaused(id);
     patch(id, { state: "declined" });
-  }, [patch]);
+  }, [patch, dropPaused]);
 
   acceptRef.current = (id) => void accept(id);
   declineRef.current = decline;
 
   const retry = (t: Transfer) => {
+    if (t.dir === "send" && t.resumable && t.file) {
+      resumeTries.current.set(t.id, 0);
+      void resume(t.id);
+      return;
+    }
     const peer = peersRef.current.find((p) => p.userId === t.peerId) ?? { userId: t.peerId, name: t.peerName };
     sessions.current.get(t.id)?.pc.close();
     setTransfers((l) => l.filter((x) => x.id !== t.id));

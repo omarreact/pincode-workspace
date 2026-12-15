@@ -231,7 +231,7 @@ export function NearbyPage() {
                           {t.size && t.kind !== "text" ? ` · ${fmt(t.size)}` : ""}
                           {t.state === "active" && t.size ? ` · ${Math.round((t.done / t.size) * 100)}%` : ""}
                           {t.state === "active" && t.speed ? ` · ${rate(t.speed)} · ${eta(t)}` : ""}
-                          {t.state === "waiting" ? (t.dir === "send" ? " · waiting for them…" : " · connecting…") : ""}
+                          {t.state === "waiting" ? (t.note ? ` · ${t.note}${t.size ? ` (${Math.round((t.done / t.size) * 100)}% done)` : ""}` : t.dir === "send" ? " · waiting for them…" : " · connecting…") : ""}
                           {t.state === "pending" ? " · wants to send you this" : ""}
                           {t.state === "declined" ? " · declined" : ""}
                           {t.state === "cancelled" ? " · cancelled" : ""}
@@ -250,7 +250,7 @@ export function NearbyPage() {
                             <button className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-xs hover:bg-surface-2" onClick={() => cancel(t.id)}><Ban className="size-3.5" /> Cancel</button>
                           </>
                         ) : t.state === "failed" || t.state === "cancelled" || t.state === "declined" ? (
-                          t.dir === "send" && (t.file || t.kind === "text") ? <button className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-sm" onClick={() => retry(t)}><RotateCw className="size-4" /> Retry</button> : null
+                          t.dir === "send" && (t.file || t.kind === "text") ? <button className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-line px-3 text-sm" onClick={() => retry(t)}><RotateCw className="size-4" /> {t.resumable ? "Resume" : "Retry"}</button> : null
                         ) : t.state === "done" ? (
                           <>
                             {t.dir === "receive" && t.blob && !t.drive ? (
