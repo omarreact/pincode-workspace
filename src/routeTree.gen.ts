@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetRouteImport } from './routes/reset'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known.assetlinks[.]json'
 import { Route as WsActivityRouteImport } from './routes/_ws/activity'
 import { Route as WsBoardRouteImport } from './routes/_ws/board'
 import { Route as WsCalendarRouteImport } from './routes/_ws/calendar'
@@ -69,6 +70,9 @@ import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complet
 import { Route as ApiFilesContentRouteImport } from './routes/api/files/content'
 import { Route as ApiFilesUploadRouteImport } from './routes/api/files/upload'
 import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhook'
+import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
+import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -99,6 +103,12 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAssetlinksDotjsonRoute =
+  DotwellKnownAssetlinksDotjsonRouteImport.update({
+    id: '/.well-known/assetlinks.json',
+    path: '/.well-known/assetlinks.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const WsActivityRoute = WsActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
@@ -369,6 +379,22 @@ const ApiGithubWebhookRoute = ApiGithubWebhookRouteImport.update({
   path: '/api/github/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
+  id: '/api/native/shell-version',
+  path: '/api/native/shell-version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNativePushRegisterDeviceTokenRoute =
+  ApiNativePushRegisterDeviceTokenRouteImport.update({
+    id: '/api/native/push/register-device-token',
+    path: '/api/native/push/register-device-token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiNativePushUnregisterRoute = ApiNativePushUnregisterRouteImport.update({
+  id: '/api/native/push/unregister',
+  path: '/api/native/push/unregister',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -376,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/activity': typeof WsActivityRoute
   '/board': typeof WsBoardRoute
   '/calendar': typeof WsCalendarRoute
@@ -423,6 +450,7 @@ export interface FileRoutesByFullPath {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin/': typeof WsAdminIndexRoute
   '/chat/': typeof WsChatIndexRoute
   '/files/': typeof WsFilesIndexRoute
@@ -430,6 +458,8 @@ export interface FileRoutesByFullPath {
   '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
+  '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
+  '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -437,6 +467,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/activity': typeof WsActivityRoute
   '/board': typeof WsBoardRoute
   '/calendar': typeof WsCalendarRoute
@@ -484,6 +515,7 @@ export interface FileRoutesByTo {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin': typeof WsAdminIndexRoute
   '/chat': typeof WsChatIndexRoute
   '/files': typeof WsFilesIndexRoute
@@ -491,6 +523,8 @@ export interface FileRoutesByTo {
   '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
+  '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
+  '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -500,6 +534,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset': typeof ResetRoute
   '/setup': typeof SetupRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/_ws/activity': typeof WsActivityRoute
   '/_ws/board': typeof WsBoardRoute
   '/_ws/calendar': typeof WsCalendarRoute
@@ -547,6 +582,7 @@ export interface FileRoutesById {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/_ws/admin/': typeof WsAdminIndexRoute
   '/_ws/chat/': typeof WsChatIndexRoute
   '/_ws/files/': typeof WsFilesIndexRoute
@@ -554,6 +590,8 @@ export interface FileRoutesById {
   '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
+  '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
+  '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -563,6 +601,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset'
     | '/setup'
+    | '/.well-known/assetlinks.json'
     | '/activity'
     | '/board'
     | '/calendar'
@@ -610,6 +649,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/native/shell-version'
     | '/admin/'
     | '/chat/'
     | '/files/'
@@ -617,6 +657,8 @@ export interface FileRouteTypes {
     | '/meet/'
     | '/projects/'
     | '/team/'
+    | '/api/native/push/register-device-token'
+    | '/api/native/push/unregister'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -624,6 +666,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset'
     | '/setup'
+    | '/.well-known/assetlinks.json'
     | '/activity'
     | '/board'
     | '/calendar'
@@ -671,6 +714,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/native/shell-version'
     | '/admin'
     | '/chat'
     | '/files'
@@ -678,6 +722,8 @@ export interface FileRouteTypes {
     | '/meet'
     | '/projects'
     | '/team'
+    | '/api/native/push/register-device-token'
+    | '/api/native/push/unregister'
   id:
     | '__root__'
     | '/'
@@ -686,6 +732,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset'
     | '/setup'
+    | '/.well-known/assetlinks.json'
     | '/_ws/activity'
     | '/_ws/board'
     | '/_ws/calendar'
@@ -733,6 +780,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/native/shell-version'
     | '/_ws/admin/'
     | '/_ws/chat/'
     | '/_ws/files/'
@@ -740,6 +788,8 @@ export interface FileRouteTypes {
     | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
+    | '/api/native/push/register-device-token'
+    | '/api/native/push/unregister'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -749,6 +799,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetRoute: typeof ResetRoute
   SetupRoute: typeof SetupRoute
+  DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAvatarUserIdRoute: typeof ApiAvatarUserIdRoute
   ApiChatStreamRoute: typeof ApiChatStreamRoute
@@ -760,6 +811,9 @@ export interface RootRouteChildren {
   ApiFilesContentRoute: typeof ApiFilesContentRoute
   ApiFilesUploadRoute: typeof ApiFilesUploadRoute
   ApiGithubWebhookRoute: typeof ApiGithubWebhookRoute
+  ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
+  ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -804,6 +858,13 @@ declare module '@tanstack/react-router' {
       path: '/setup'
       fullPath: '/setup'
       preLoaderRoute: typeof SetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/assetlinks.json': {
+      id: '/.well-known/assetlinks.json'
+      path: '/.well-known/assetlinks.json'
+      fullPath: '/.well-known/assetlinks.json'
+      preLoaderRoute: typeof DotwellKnownAssetlinksDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_ws/activity': {
@@ -1184,6 +1245,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/native/shell-version': {
+      id: '/api/native/shell-version'
+      path: '/api/native/shell-version'
+      fullPath: '/api/native/shell-version'
+      preLoaderRoute: typeof ApiNativeShellVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/native/push/register-device-token': {
+      id: '/api/native/push/register-device-token'
+      path: '/api/native/push/register-device-token'
+      fullPath: '/api/native/push/register-device-token'
+      preLoaderRoute: typeof ApiNativePushRegisterDeviceTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/native/push/unregister': {
+      id: '/api/native/push/unregister'
+      path: '/api/native/push/unregister'
+      fullPath: '/api/native/push/unregister'
+      preLoaderRoute: typeof ApiNativePushUnregisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1288,6 +1370,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetRoute: ResetRoute,
   SetupRoute: SetupRoute,
+  DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAvatarUserIdRoute: ApiAvatarUserIdRoute,
   ApiChatStreamRoute: ApiChatStreamRoute,
@@ -1299,6 +1382,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesContentRoute: ApiFilesContentRoute,
   ApiFilesUploadRoute: ApiFilesUploadRoute,
   ApiGithubWebhookRoute: ApiGithubWebhookRoute,
+  ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
+  ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
