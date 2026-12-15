@@ -3,7 +3,8 @@ import { meetLeave, meetPoll, meetSend, nearbyIce } from "@/server/fns";
 import { playSound } from "@/lib/sound";
 
 export type PeerState = { mic: boolean; cam: boolean; screen: boolean; hand: boolean };
-export type Remote = { userId: string; name: string; stream: MediaStream | null; state: PeerState; connected: boolean };
+export type Quality = "unknown" | "good" | "fair" | "poor";
+export type Remote = { userId: string; name: string; stream: MediaStream | null; state: PeerState; connected: boolean; quality: Quality };
 export type ChatLine = { id: string; from: string; name: string; text: string; at: number; mine: boolean };
 export type LocalMedia = { audio?: MediaStreamTrack; camera?: MediaStreamTrack; screen?: MediaStreamTrack };
 
@@ -16,6 +17,11 @@ type Conn = {
   dead: boolean;
   initiator: boolean;
   startedAt: number;
+  restartTimer?: ReturnType<typeof setTimeout>;
+  restarts: number;
+  lastStats?: { at: number; lost: number; received: number };
+  quality: Quality;
+  better: number;
 };
 
 const FALLBACK_ICE: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
@@ -44,6 +50,7 @@ export function useMeeting(opts: {
   const info = useRef(new Map<string, Remote>());
   const missing = useRef(new Map<string, number>());
   const iceRef = useRef<RTCIceServer[]>(FALLBACK_ICE);
+  const iceReady = useRef<Promise<void>>(Promise.resolve());
   const after = useRef(0);
   const knownPeers = useRef(new Set<string>());
   const firstPoll = useRef(true);
@@ -138,10 +145,105 @@ export function useMeeting(opts: {
     [patchRemote, state],
   );
 
+  /**
+   * Mesh calls send one copy of the video to every person, so each copy gets a share of the uplink.
+   * Poor links get a smaller, lower-resolution picture instead of freezing.
+   */
+  const tuneSender = useCallback((conn: Conn) => {
+    const peers = Math.max(1, conns.current.size);
+    const base = peers <= 1 ? 1_500_000 : peers <= 3 ? 900_000 : 450_000;
+    const cap = conn.quality === "poor" ? Math.min(base, 250_000) : conn.quality === "fair" ? Math.min(base, 600_000) : base;
+    for (const t of conn.pc.getTransceivers()) {
+      const sender = t.sender;
+      if (sender.track?.kind !== "video") continue;
+      try {
+        const params = sender.getParameters();
+        if (!params.encodings?.length) params.encodings = [{}];
+        const enc = params.encodings[0];
+        if (enc.maxBitrate === cap) continue;
+        enc.maxBitrate = cap;
+        enc.scaleResolutionDownBy = conn.quality === "poor" ? 2 : 1;
+        void sender.setParameters(params).catch(() => undefined);
+      } catch {
+        /* some browsers do not allow changing encodings yet */
+      }
+    }
+  }, []);
+
+  /** Reads packet loss and round-trip time every few seconds and turns them into good, fair or poor. */
+  const measure = useCallback(
+    async (peerId: string, conn: Conn) => {
+      if (conn.pc.connectionState !== "connected") return;
+      try {
+        const report = await conn.pc.getStats();
+        let lost = 0;
+        let received = 0;
+        let rtt = 0;
+        report.forEach((stat) => {
+          if (stat.type === "inbound-rtp") {
+            lost += Number(stat.packetsLost ?? 0);
+            received += Number(stat.packetsReceived ?? 0);
+          }
+          if (stat.type === "candidate-pair" && stat.state === "succeeded" && (stat.nominated || stat.selected) && typeof stat.currentRoundTripTime === "number") {
+            rtt = stat.currentRoundTripTime * 1000;
+          }
+        });
+        const prev = conn.lastStats;
+        conn.lastStats = { at: Date.now(), lost, received };
+        if (!prev) return;
+        const dLost = Math.max(0, lost - prev.lost);
+        const dRecv = Math.max(0, received - prev.received);
+        const loss = dLost + dRecv > 0 ? dLost / (dLost + dRecv) : 0;
+        const next: Quality = loss > 0.08 || rtt > 600 ? "poor" : loss > 0.03 || rtt > 300 ? "fair" : "good";
+        const rank: Record<Quality, number> = { unknown: 3, good: 3, fair: 2, poor: 1 };
+        if (next === conn.quality) {
+          conn.better = 0;
+        } else if (rank[next] < rank[conn.quality]) {
+          // Drop quality straight away; climb back only after two good readings in a row.
+          conn.better = 0;
+          conn.quality = next;
+          patchRemote(peerId, { quality: next });
+          tuneSender(conn);
+        } else if (++conn.better >= 2) {
+          conn.better = 0;
+          conn.quality = next;
+          patchRemote(peerId, { quality: next });
+          tuneSender(conn);
+        }
+      } catch {
+        /* stats are best effort */
+      }
+    },
+    [patchRemote, tuneSender],
+  );
+
+  /** The side that made the offer asks for a fresh network route. The other side answers on the same connection. */
+  const restartIce = useCallback(
+    async (peerId: string, conn: Conn) => {
+      if (conn.dead || conn.pc.signalingState === "closed") return;
+      if (conn.pc.connectionState === "connected") return;
+      if (!conn.initiator) return;
+      if (conn.restarts >= 3) {
+        conn.dead = true;
+        return;
+      }
+      conn.restarts += 1;
+      try {
+        const offer = await conn.pc.createOffer({ iceRestart: true });
+        await conn.pc.setLocalDescription(offer);
+        await signal(peerId, "offer", conn.sid, conn.pc.localDescription);
+        conn.restartTimer = setTimeout(() => void restartIce(peerId, conn), 6000);
+      } catch {
+        conn.dead = true;
+      }
+    },
+    [signal],
+  );
+
   const makeConn = useCallback(
     (peerId: string, sid: string, initiator: boolean): Conn => {
       const pc = new RTCPeerConnection({ iceServers: iceRef.current });
-      const conn: Conn = { pc, sid, queue: [], remoteSet: false, dead: false, initiator, startedAt: Date.now() };
+      const conn: Conn = { pc, sid, queue: [], remoteSet: false, dead: false, initiator, startedAt: Date.now(), restarts: 0, quality: "unknown", better: 0 };
       pc.onicecandidate = (e) => {
         if (e.candidate) void signal(peerId, "ice", sid, e.candidate.toJSON()).catch(() => undefined);
       };
@@ -153,27 +255,39 @@ export function useMeeting(opts: {
         e.track.onunmute = () => publish();
       };
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "connected") patchRemote(peerId, { connected: true });
+        if (pc.connectionState === "connected") {
+          clearTimeout(conn.restartTimer);
+          conn.restarts = 0;
+          patchRemote(peerId, { connected: true });
+          tuneSender(conn);
+        }
         if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+          clearTimeout(conn.restartTimer);
           conn.dead = true;
           patchRemote(peerId, { connected: false });
         }
         if (pc.connectionState === "disconnected") {
           patchRemote(peerId, { connected: false });
-          try { pc.restartIce(); } catch { /* ignore */ }
+          // Wi-Fi to mobile data hand-offs usually recover on their own; if not, the caller renegotiates the route.
+          clearTimeout(conn.restartTimer);
+          conn.restartTimer = setTimeout(() => void restartIce(peerId, conn), 3000);
         }
+      };
+      pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === "failed" && !conn.dead) void restartIce(peerId, conn);
       };
       pc.ondatachannel = (e) => wireDc(peerId, e.channel);
       conns.current.set(peerId, conn);
       return conn;
     },
-    [patchRemote, publish, signal, wireDc],
+    [patchRemote, publish, restartIce, signal, tuneSender, wireDc],
   );
 
   const startOffer = useCallback(
     async (peerId: string) => {
       const sid = crypto.randomUUID();
       const old = conns.current.get(peerId);
+      if (old) clearTimeout(old.restartTimer);
       old?.pc.close();
       const conn = makeConn(peerId, sid, true);
       conn.pc.addTransceiver("audio", { direction: "sendrecv" });
@@ -198,6 +312,17 @@ export function useMeeting(opts: {
       const peerId = s.from;
       if (s.kind === "offer") {
         const old = conns.current.get(peerId);
+        if (old && old.sid === parsed.sid && old.pc.signalingState !== "closed") {
+          // The caller is restarting the route on the same connection.
+          await old.pc.setRemoteDescription(parsed.data);
+          old.remoteSet = true;
+          for (const c of old.queue.splice(0)) await old.pc.addIceCandidate(c).catch(() => undefined);
+          const reply = await old.pc.createAnswer();
+          await old.pc.setLocalDescription(reply);
+          await signal(peerId, "answer", parsed.sid, old.pc.localDescription);
+          return;
+        }
+        if (old) clearTimeout(old.restartTimer);
         if (old && old.sid !== parsed.sid) old.pc.close();
         const conn = makeConn(peerId, parsed.sid, false);
         await conn.pc.setRemoteDescription(parsed.data);
@@ -231,14 +356,28 @@ export function useMeeting(opts: {
     let stop = false;
     let timer: ReturnType<typeof setTimeout>;
     let errors = 0;
-    void nearbyIce()
-      .then((res) => {
-        iceRef.current = res.iceServers as RTCIceServer[];
-      })
-      .catch(() => undefined);
+    // Relay (TURN) details must be ready before the first connection, or calls behind strict networks fail to start.
+    iceReady.current = Promise.race([
+      nearbyIce()
+        .then((res) => {
+          if (res.iceServers?.length) iceRef.current = res.iceServers as RTCIceServer[];
+        })
+        .catch(() => undefined),
+      new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+    ]);
+    const statsTimer = setInterval(() => {
+      for (const [peerId, conn] of conns.current) void measure(peerId, conn);
+    }, 3000);
+    const onOnline = () => {
+      clearTimeout(timer);
+      void tick();
+    };
+    window.addEventListener("online", onOnline);
 
     const tick = async () => {
       try {
+        await iceReady.current;
+        if (stop) return;
         const res = await meetPoll({ data: { id: code, after: after.current } });
         if (stop) return;
         errors = 0;
@@ -253,7 +392,7 @@ export function useMeeting(opts: {
         for (const p of res.peers) {
           missing.current.delete(p.userId);
           if (!info.current.has(p.userId)) {
-            info.current.set(p.userId, { userId: p.userId, name: p.name, stream: null, state: { ...OFF }, connected: false });
+            info.current.set(p.userId, { userId: p.userId, name: p.name, stream: null, state: { ...OFF }, connected: false, quality: "unknown" });
             if (firstPoll.current === false) playSound("join");
             knownPeers.current.add(p.userId);
             publish();
@@ -293,12 +432,13 @@ export function useMeeting(opts: {
         }
         errors += 1;
         setStatus("reconnecting");
-        if (errors > 25) {
+        // Keep trying for a few minutes: a lift ride through a dead zone should not end the call.
+        if (errors > 150) {
           setStatus("ended");
           return;
         }
       }
-      if (!stop) timer = setTimeout(tick, document.hidden ? 2500 : 1000);
+      if (!stop) timer = setTimeout(tick, errors > 0 ? Math.min(4000, 1000 + errors * 250) : document.hidden ? 2500 : 1000);
     };
     void tick();
     const connsRef = conns.current;
@@ -306,12 +446,17 @@ export function useMeeting(opts: {
     return () => {
       stop = true;
       clearTimeout(timer);
-      for (const conn of connsRef.values()) conn.pc.close();
+      clearInterval(statsTimer);
+      window.removeEventListener("online", onOnline);
+      for (const conn of connsRef.values()) {
+        clearTimeout(conn.restartTimer);
+        conn.pc.close();
+      }
       connsRef.clear();
       infoRef.clear();
       void meetLeave({ data: { id: code } }).catch(() => undefined);
     };
-  }, [active, code, handleSignal, meId, publish, startOffer]);
+  }, [active, code, handleSignal, measure, meId, publish, startOffer]);
 
   return { remotes, title, hostId, status, chat, sendChat, broadcastState, refreshOutgoing };
 }

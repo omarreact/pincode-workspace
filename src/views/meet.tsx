@@ -25,7 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Empty, Input, Page } from "@/components/ui";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { useMeeting, type LocalMedia, type PeerState, type Remote } from "@/lib/meet/engine";
+import { useMeeting, type LocalMedia, type PeerState, type Quality, type Remote } from "@/lib/meet/engine";
 import { playSound } from "@/lib/sound";
 import { errText } from "@/lib/workspace/format";
 import { boot, createMeeting, listMembers, meetingInfo, recentMeetings } from "@/server/fns";
@@ -129,7 +129,7 @@ export function MeetHome() {
 
 const tileAvatarSize = () => (typeof window !== "undefined" && window.innerWidth >= 640 ? 96 : 80);
 
-type TileModel = { id: string; name: string; stream: MediaStream | null; mic: boolean; cam: boolean; screen: boolean; hand: boolean; local: boolean; connected: boolean };
+type TileModel = { id: string; name: string; stream: MediaStream | null; mic: boolean; cam: boolean; screen: boolean; hand: boolean; local: boolean; connected: boolean; quality: Quality };
 
 function useSpeaking(stream: MediaStream | null, enabled: boolean) {
   const [speaking, setSpeaking] = useState(false);
@@ -198,6 +198,8 @@ function Tile({ tile, big, onPin, pinned }: { tile: TileModel; big?: boolean; on
           {!tile.mic ? <MicOff className="size-3.5 shrink-0 text-red-400" /> : null}
           <span className="truncate font-medium">{tile.local ? "You" : tile.name}{tile.screen ? " · presenting" : ""}</span>
           {!tile.connected && !tile.local ? <span className="rounded bg-amber-500/80 px-1.5 text-[10px]">connecting</span> : null}
+          {tile.connected && !tile.local && tile.quality === "poor" ? <span className="rounded bg-red-500/80 px-1.5 text-[10px]" title="Packets are being lost. Video quality is lowered to keep the audio clear.">weak connection</span> : null}
+          {tile.connected && !tile.local && tile.quality === "fair" ? <span className="rounded bg-amber-500/80 px-1.5 text-[10px]">unstable</span> : null}
         </span>
         {tile.hand ? <Hand className="size-4 shrink-0 text-amber-300" /> : null}
       </div>
@@ -262,6 +264,46 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
     [engine],
   );
 
+  const refreshRef = useRef(engine.refreshOutgoing);
+  refreshRef.current = engine.refreshOutgoing;
+  const recovering = useRef(false);
+
+  /** If a headset is unplugged or the camera is taken by another app, get the device back instead of leaving a silent call. */
+  const watchTrack = useCallback((track: MediaStreamTrack | undefined, kind: "audio" | "video") => {
+    if (!track) return;
+    track.addEventListener("ended", async () => {
+      const current = kind === "audio" ? media.current.audio : media.current.camera;
+      if (current !== track || recovering.current) return;
+      recovering.current = true;
+      const wasOn = kind === "audio" ? stateRef.current.mic : stateRef.current.cam;
+      toast.message(kind === "audio" ? "Your microphone was disconnected. Trying to reconnect it…" : "Your camera was disconnected. Trying to reconnect it…");
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        try {
+          const fresh = await navigator.mediaDevices.getUserMedia(kind === "audio" ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } } : { video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+          const next = kind === "audio" ? fresh.getAudioTracks()[0] : fresh.getVideoTracks()[0];
+          if (!next) break;
+          next.enabled = wasOn;
+          if (kind === "audio") media.current.audio = next;
+          else media.current.camera = next;
+          watchTrack(next, kind);
+          refreshRef.current();
+          if (kind === "video") setPreview(new MediaStream([next]));
+          toast.success(kind === "audio" ? "Microphone is back." : "Camera is back.");
+          recovering.current = false;
+          return;
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
+      recovering.current = false;
+      if (kind === "audio") setState({ mic: false });
+      else setState({ cam: false });
+      toast.error(kind === "audio" ? "Could not get the microphone back. Plug it in again and tap the mic button." : "Could not get the camera back.");
+    });
+    // setState is stable enough for this one-shot handler
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Camera + microphone: ask once, in the lobby, so the join button is instant.
   useEffect(() => {
     let cancelled = false;
@@ -273,8 +315,8 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
         return;
       }
       const tries: MediaStreamConstraints[] = audioOnly
-        ? [{ audio: true }, { audio: true, video: true }]
-        : [{ audio: { echoCancellation: true, noiseSuppression: true }, video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" } }, { audio: true }, { video: true }];
+        ? [{ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }, { audio: true, video: true }]
+        : [{ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 }, facingMode: "user" } }, { audio: true }, { video: true }];
       for (const c of tries) {
         try {
           stream = await md.getUserMedia(c);
@@ -290,6 +332,8 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
       if (stream) {
         media.current.audio = stream.getAudioTracks()[0];
         media.current.camera = stream.getVideoTracks()[0];
+        watchTrack(media.current.audio, "audio");
+        watchTrack(media.current.camera, "video");
         if (audioOnly && media.current.camera) media.current.camera.enabled = false;
         stateRef.current = { ...stateRef.current, mic: Boolean(media.current.audio), cam: Boolean(media.current.camera) && !audioOnly };
         setUi(stateRef.current);
@@ -299,7 +343,7 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
     return () => {
       cancelled = true;
     };
-  }, [audioOnly]);
+  }, [audioOnly, watchTrack]);
 
   // Always release the devices when leaving the page.
   useEffect(
@@ -319,8 +363,13 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
     const timer = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
     const nav = navigator as unknown as { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
     let lock: { release: () => Promise<void> } | null = null;
-    void nav.wakeLock?.request("screen").then((l) => { lock = l; }).catch(() => undefined);
+    const hold = () => { void nav.wakeLock?.request("screen").then((l) => { lock = l; }).catch(() => undefined); };
+    hold();
+    // The browser drops the screen lock when the tab is hidden, so take it again when the person comes back.
+    const onVisible = () => { if (document.visibilityState === "visible") hold(); };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
+      document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("beforeunload", warn);
       clearInterval(timer);
       void lock?.release().catch(() => undefined);
@@ -408,8 +457,8 @@ export function MeetRoom({ code, audioOnly }: { code: string; audioOnly?: boolea
   }, [joined, screenStream, preview]);
 
   const tiles: TileModel[] = [
-    { id: meId || "me", name: me?.name ?? "You", stream: localStream, mic: ui.mic, cam: ui.cam, screen: ui.screen, hand: ui.hand, local: true, connected: true },
-    ...engine.remotes.map((r: Remote) => ({ id: r.userId, name: r.name, stream: r.stream, mic: r.state.mic, cam: r.state.cam, screen: r.state.screen, hand: r.state.hand, local: false, connected: r.connected })),
+    { id: meId || "me", name: me?.name ?? "You", stream: localStream, mic: ui.mic, cam: ui.cam, screen: ui.screen, hand: ui.hand, local: true, connected: true, quality: "good" as Quality },
+    ...engine.remotes.map((r: Remote) => ({ id: r.userId, name: r.name, stream: r.stream, mic: r.state.mic, cam: r.state.cam, screen: r.state.screen, hand: r.state.hand, local: false, connected: r.connected, quality: r.quality })),
   ];
   const presenter = tiles.find((t) => t.screen && !t.local) ?? tiles.find((t) => t.screen);
   const spotlightId = pinned && tiles.some((t) => t.id === pinned) ? pinned : presenter?.id ?? null;
