@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { BrandMark } from "@/components/brand";
 import { AssignmentsCard, ProjectRings, WeekCard } from "@/views/dashboard-widgets";
 import { Button, Card, Page, Select } from "@/components/ui";
 
@@ -48,10 +49,17 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
   useEffect(() => { if (activeFilters > 0) setShowFilters(true); }, [activeFilters]);
 
   return (
-    <Page
-      title={mine ? "My dashboard" : greeting(me.data?.member?.name)}
-      lede={mine ? "Work assigned to you, from the live project records." : dash ? (dash.upcoming.length ? `${dash.upcoming.length} upcoming deadline${dash.upcoming.length === 1 ? "" : "s"} across ${dash.stats.activeProjects} active project${dash.stats.activeProjects === 1 ? "" : "s"}.` : "Nothing is due soon. Counts and lists come from the live workspace records.") : "Loading the latest from the workspace."}
-    >
+    <div className="space-y-5">
+      <section className="pin-hero">
+        <p className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink">
+          <BrandMark className="size-5" /> PINCODE IT Team Workspace
+        </p>
+        <h1 className="mt-3 text-3xl font-bold text-ink md:text-4xl">{mine ? "My dashboard" : greeting(me.data?.member?.name)}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-muted md:text-base">
+          {new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date())}
+          {dash ? ` · ${summary(dash.stats.overdue, dash.upcoming.length, dash.stats.activeProjects)}` : ""}
+        </p>
+      </section>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}>
           <SlidersHorizontal className="size-4" /> Filters{activeFilters ? ` (${activeFilters})` : ""}
@@ -162,7 +170,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
           ]} /> : null}
         </>
       ) : null}
-    </Page>
+    </div>
   );
 }
 
@@ -174,11 +182,25 @@ function Filter({ label, value, onChange, children }: { label: string; value: st
   );
 }
 
+function properName(name?: string): string {
+  const first = name?.trim().split(/\s+/)[0] ?? "";
+  if (!first) return "";
+  // Account names are sometimes typed in capitals; show them the way people write a name.
+  return first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first;
+}
+
 function greeting(name?: string): string {
   const h = new Date().getHours();
   const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  const first = name?.trim().split(/\s+/)[0];
+  const first = properName(name);
   return first ? `${part}, ${first}` : "Overview";
+}
+
+function summary(overdue: number, upcoming: number, active: number): string {
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  if (overdue > 0) return `${plural(overdue, "task")} overdue and ${plural(upcoming, "deadline")} coming up`;
+  if (upcoming > 0) return `${plural(upcoming, "deadline")} coming up across ${plural(active, "active project")}`;
+  return "You are all caught up";
 }
 
 const CHIP: Record<string, string> = {

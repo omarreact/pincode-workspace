@@ -55,7 +55,7 @@ import { useUi } from "@/lib/workspace/ui-store";
 import { errText, minutesLabel, PRIORITIES, PROJECT_STATUSES, ROLE_LABEL, TASK_STATUSES } from "@/lib/workspace/format";
 import { boot, createProject, getMyAvatar, createTask, listMembers, loadProjects, stopTimer } from "@/server/fns";
 import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
-import { BrandLockup } from "./brand";
+import { BrandLockup, BrandMark } from "./brand";
 import { NearbyProvider } from "@/lib/nearby/provider";
 import { askNotificationPermission, installSoundUnlock, playSound, showSystemNotification } from "@/lib/sound";
 
@@ -303,15 +303,15 @@ export function WorkspaceFrame() {
   return (
     <NearbyProvider>
     <div className="pin-stage min-h-screen bg-bg text-ink">
-      {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 md:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
-      <aside className={`pin-sidebar fixed inset-y-2 left-2 z-40 flex w-[17rem] max-w-[calc(100vw-1rem)] flex-col transition-transform md:inset-y-3 md:left-3 md:w-64 ${ui.navOpen ? "translate-x-0" : "-translate-x-[110%]"} ${ui.navCollapsed ? "md:pointer-events-none md:-translate-x-[110%]" : "md:translate-x-0"}`}>
+      {ui.navOpen ? <button className="fixed inset-0 z-30 bg-ink/40 lg:hidden" aria-label="Close menu" onClick={() => ui.setNavOpen(false)} /> : null}
+      <aside className={`pin-sidebar fixed inset-y-2 left-2 z-40 flex w-[17rem] max-w-[calc(100vw-1rem)] flex-col transition-transform lg:inset-y-3 lg:left-3 lg:w-64 ${ui.navOpen ? "translate-x-0" : "-translate-x-[110%]"} ${ui.navCollapsed ? "lg:pointer-events-none lg:-translate-x-[110%]" : "lg:translate-x-0"}`}>
         <div className="flex items-center justify-between gap-2 px-4 py-4">
           <Link to="/dashboard" className="min-w-0" onClick={() => ui.setNavOpen(false)}>
             <BrandLockup detail={data.workspaceName && data.workspaceName !== "PINCODE IT" ? data.workspaceName : "Coding Made Simple."} />
           </Link>
-          <button className="rounded-full p-2 text-muted md:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
+          <button className="rounded-full p-2 text-muted lg:hidden" onClick={() => ui.setNavOpen(false)} aria-label="Close navigation"><X className="size-4" /></button>
         </div>
-        <button type="button" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation" className="pin-rail-edge hidden md:grid"><ChevronLeft className="size-3.5" /></button>
+        <button type="button" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation" className="pin-rail-edge hidden lg:grid"><ChevronLeft className="size-3.5" /></button>
         <nav ref={navRef} className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Main">
           {indicator ? <span aria-hidden className="pin-rail-ind" style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height }} /> : null}
           {NAV.map((group) => {
@@ -372,10 +372,10 @@ export function WorkspaceFrame() {
           </span>
         </Link>
       </aside>
-      <div className={ui.navCollapsed ? "md:pl-0" : "md:pl-[17.25rem]"}>
+      <div className={ui.navCollapsed ? "lg:pl-0" : "lg:pl-[17.25rem]"}>
         <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
-          <button className="rounded-full p-2 hover:bg-surface-2 md:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
-          <button className="hidden rounded-full p-2 hover:bg-surface-2 md:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>
+          <button className="rounded-full p-2 hover:bg-surface-2 lg:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
+          <button className="hidden rounded-full p-2 hover:bg-surface-2 lg:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>
           <HeaderSearch />
           <TimerChip running={data.running} onStop={async () => { await stopTimer(); await queryClient.invalidateQueries({ queryKey: ["boot"] }); }} />
           {canWrite(data.member.role) ? <Button variant="outline" className="hidden h-9 sm:inline-flex" onClick={() => ui.open("task")}><Plus className="size-4" /> Task</Button> : null}
@@ -385,6 +385,12 @@ export function WorkspaceFrame() {
         </header>
         <main className={pathname.startsWith("/chat") ? "pin-chat-shell mx-auto mt-2 mb-2 w-[calc(100%-1rem)] md:mt-3 md:mb-3 md:w-[calc(100%-3rem)]" : "pin-panel mx-auto mt-3 mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
           <Outlet />
+          {pathname.startsWith("/chat") ? null : (
+            <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-muted">
+              <span className="inline-flex items-center gap-2"><BrandMark className="size-4" /> PINCODE IT · Coding Made Simple.</span>
+              <span>Team Workspace</span>
+            </footer>
+          )}
         </main>
       </div>
       <RevealController />

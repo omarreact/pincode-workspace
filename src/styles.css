@@ -534,3 +534,40 @@ main table tbody tr { border-top: 0 !important; }
   box-shadow: 0 25px 60px color-mix(in srgb, var(--color-accent) 12%, transparent), 0 10px 24px rgba(16, 23, 20, 0.05);
 }
 html.dark .pin-chat-shell { border-color: rgba(255, 255, 255, 0.1); }
+
+/* Branded header of the Overview: soft mint wash with the PINCODE IT mark behind the greeting. */
+.pin-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 1.5rem 1.5rem 1.6rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--color-accent-soft) 92%, var(--color-surface)) 0%, color-mix(in srgb, var(--color-surface) 70%, transparent) 72%);
+  border: 1px solid color-mix(in srgb, #fff 70%, var(--color-line));
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--color-accent) 10%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.pin-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -2.5rem;
+  top: 50%;
+  width: 15rem;
+  height: 15rem;
+  transform: translateY(-50%) rotate(-8deg);
+  background: url("/brand/pincode-mark.svg") center / contain no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+}
+html.dark .pin-hero {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--color-accent) 18%, var(--color-surface)) 0%, color-mix(in srgb, var(--color-surface) 70%, transparent) 72%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+html.dark .pin-hero::after { opacity: 0.14; }
+@media (min-width: 768px) { .pin-hero { padding: 2rem 2.25rem 2.1rem; } }
+
+/* When the rail slides over the page (tablet and phone) it needs to be solid enough to read. */
+@media (max-width: 1023px) {
+  .pin-sidebar { background: color-mix(in srgb, var(--color-surface) 94%, transparent); }
+}

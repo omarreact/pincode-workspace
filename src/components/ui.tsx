@@ -240,7 +240,7 @@ export function Page({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4 pb-1">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold text-ink md:text-5xl">{title}</h1>
+          <h1 className="text-3xl font-bold text-ink md:text-4xl">{title}</h1>
           {lede ? <p className="mt-2 max-w-2xl text-sm text-muted md:text-base">{lede}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
