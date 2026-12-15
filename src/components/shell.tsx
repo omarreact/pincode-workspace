@@ -200,6 +200,8 @@ export function WorkspaceFrame() {
   const navRef = useRef<HTMLElement>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // A live meeting fills the whole screen, so the app header and glass panel (which would trap it) step aside.
+  const inRoom = pathname.startsWith("/meet/");
   const search = useRouterState({ select: (state) => state.location.search as Record<string, unknown> });
   const data = session.data;
   const router = useRouter();
@@ -373,7 +375,7 @@ export function WorkspaceFrame() {
         </Link>
       </aside>
       <div className={ui.navCollapsed ? "lg:pl-0" : "lg:pl-[17.25rem]"}>
-        <header className="pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5">
+        <header className={`pin-header sticky top-0 z-20 flex h-14 items-center gap-2 px-3 md:px-5 ${inRoom ? "hidden" : ""}`}>
           <button className="rounded-full p-2 hover:bg-surface-2 lg:hidden" onClick={() => ui.setNavOpen(true)} aria-label="Open navigation"><Menu className="size-5" /></button>
           <button className="hidden rounded-full p-2 hover:bg-surface-2 lg:inline-flex" onClick={() => ui.toggleNavCollapsed()} aria-label="Collapse navigation"><PanelLeftClose className="size-4" /></button>
           <HeaderSearch />
@@ -383,9 +385,9 @@ export function WorkspaceFrame() {
           <NotificationBell unread={data.unread} />
           <UserButton avatarUrl={avatar.data} />
         </header>
-        <main className={pathname.startsWith("/chat") ? "pin-chat-shell mx-auto mt-2 mb-2 w-[calc(100%-1rem)] md:mt-3 md:mb-3 md:w-[calc(100%-3rem)]" : "pin-panel mx-auto mt-3 mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
+        <main className={inRoom ? "" : pathname.startsWith("/chat") ? "pin-chat-shell mx-auto mt-2 mb-2 w-[calc(100%-1rem)] md:mt-3 md:mb-3 md:w-[calc(100%-3rem)]" : "pin-panel mx-auto mt-3 mb-6 w-[calc(100%-1.5rem)] max-w-7xl p-4 pb-24 md:w-[calc(100%-3rem)] md:p-8 md:pb-8"}>
           <Outlet />
-          {pathname.startsWith("/chat") ? null : (
+          {pathname.startsWith("/chat") || inRoom ? null : (
             <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-muted">
               <span className="inline-flex items-center gap-2"><BrandMark className="size-4" /> PINCODE IT · Coding Made Simple.</span>
               <span>Team Workspace</span>
