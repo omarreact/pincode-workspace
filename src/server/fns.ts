@@ -93,6 +93,16 @@ export const loadProject = createServerFn({ method: "POST" })
   .validator(pass<{ id: string }>)
   .handler(async ({ context, data }) => (await import("./work.server")).getProject(context.userId, data.id));
 
+export const saveProjectLink = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<Parameters<typeof import("./work.server").saveProjectLink>[1]>)
+  .handler(async ({ context, data }) => (await import("./work.server")).saveProjectLink(context.userId, data));
+
+export const deleteProjectLink = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<Parameters<typeof import("./work.server").deleteProjectLink>[1]>)
+  .handler(async ({ context, data }) => (await import("./work.server")).deleteProjectLink(context.userId, data));
+
 export const createProject = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<Parameters<typeof import("./work.server").createProject>[1]>)

@@ -84,8 +84,10 @@ export async function getProject(userId: string, id: string) {
     order by a.created_at desc limit 20
   `;
   const channel = await sql<Row>`select id from channels where project_id = ${id} order by created_at asc limit 1`;
+  const links = await sql<Row>`select id, kind, label, url, sort_order from project_links where project_id = ${id} order by sort_order, created_at`;
   return {
     project,
+    links: links.map((row) => ({ id: str(row, "id"), kind: str(row, "kind"), label: str(row, "label"), url: str(row, "url") })),
     members: members.map((row) => ({
       userId: str(row, "user_id"),
       name: str(row, "name"),
@@ -753,5 +755,47 @@ export async function clearSamples(userId: string) {
   await sql`delete from projects where is_sample = true`;
   await sql`delete from channels where is_sample = true`;
   await logActivity(sql, member.userId, "sample.clear", "workspace", "samples", "Removed sample projects");
+  return { ok: true };
+}
+
+
+const LINK_KINDS = ["live", "github", "html", "theme", "content", "sitemap", "other"] as const;
+
+function cleanLinkUrl(raw: string): string {
+  const value = raw.trim();
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Enter a full link that starts with https://");
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error("Only http and https links are allowed.");
+  return url.toString().slice(0, 600);
+}
+
+export async function saveProjectLink(
+  userId: string,
+  input: { projectId: string; id?: string; kind: string; label: string; url: string },
+) {
+  const sql = await db();
+  const member = requireActive(await loadMember(sql, userId));
+  await assertManage(sql, member, input.projectId);
+  const kind = (LINK_KINDS as readonly string[]).includes(input.kind) ? input.kind : "other";
+  const url = cleanLinkUrl(input.url);
+  const label = input.label.trim().slice(0, 80) || kind;
+  if (input.id) {
+    await sql`update project_links set kind = ${kind}, label = ${label}, url = ${url} where id = ${input.id} and project_id = ${input.projectId}`;
+  } else {
+    const id = `lnk-${crypto.randomUUID()}`;
+    await sql`insert into project_links (id, project_id, kind, label, url, sort_order) values (${id}, ${input.projectId}, ${kind}, ${label}, ${url}, 100)`;
+  }
+  return { ok: true };
+}
+
+export async function deleteProjectLink(userId: string, input: { projectId: string; id: string }) {
+  const sql = await db();
+  const member = requireActive(await loadMember(sql, userId));
+  await assertManage(sql, member, input.projectId);
+  await sql`delete from project_links where id = ${input.id} and project_id = ${input.projectId}`;
   return { ok: true };
 }

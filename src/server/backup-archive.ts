@@ -22,6 +22,7 @@ const DELETE_ORDER = [
   "tasks",
   "milestones",
   "project_members",
+  "project_links",
   "document_revisions",
   "documents",
   "file_activity",
