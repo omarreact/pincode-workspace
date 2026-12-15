@@ -1,11 +1,11 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Bell, CalendarDays, CheckCheck, CheckSquare, ChevronLeft, ChevronRight, FileUp, FolderPlus, MessageSquare, Plus, Video } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
-import { canManageProjects, canWrite } from "@/lib/workspace/pure";
-import { labelOf, PRIORITY_LABEL, shortStamp, TASK_STATUS_LABEL } from "@/lib/workspace/format";
-import { useUi } from "@/lib/workspace/ui-store";
-import { loadMilestones, loadNotifications, readAllNotifications, recentMeetings } from "@/server/fns";
+
+import { PRIORITY_LABEL } from "@/lib/workspace/format";
+
+import { loadMilestones } from "@/server/fns";
 
 // Widgets for the Overview page. Every one reads the workspace's own data and uses actions the app already has.
 
@@ -31,14 +31,9 @@ const PRIORITY_TONE: Record<string, string> = {
   low: "bg-surface-2 text-muted",
 };
 
-const STAGE: Record<string, number> = { backlog: 0, todo: 0, in_progress: 50, in_review: 75, testing: 90, blocked: 25, completed: 100 };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-function compactDate(value: string) {
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "" : new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(d);
-}
 
 function initials(name: string | null | undefined) {
   return (name || "?").trim().charAt(0).toUpperCase();
@@ -53,75 +48,6 @@ function Panel({ title, action, children, className = "" }: { title: string; act
       </div>
       {children}
     </section>
-  );
-}
-
-// Round tiles for the things people reach for most. Each one opens a screen or dialog the app already has.
-export function QuickActions({ role }: { role: string }) {
-  const ui = useUi();
-  const tile = "glass group flex min-h-16 items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-ink transition hover:-translate-y-0.5 hover:border-accent/50";
-  const icon = "grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-ink transition group-hover:bg-accent group-hover:text-accent-fg";
-  return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Quick actions">
-      {canWrite(role) ? (
-        <button type="button" className={tile} onClick={() => ui.open("task")}>
-          <span className={icon}><Plus className="size-4" aria-hidden /></span>New task
-        </button>
-      ) : null}
-      {canManageProjects(role) ? (
-        <button type="button" className={tile} onClick={() => ui.open("project")}>
-          <span className={icon}><FolderPlus className="size-4" aria-hidden /></span>New project
-        </button>
-      ) : null}
-      <Link to="/meet" className={tile}><span className={icon}><Video className="size-4" aria-hidden /></span>Start a meeting</Link>
-      <Link to="/chat" search={{ scope: undefined }} className={tile}><span className={icon}><MessageSquare className="size-4" aria-hidden /></span>Team chat</Link>
-      <Link to="/files" className={tile}><span className={icon}><FileUp className="size-4" aria-hidden /></span>Share a file</Link>
-    </div>
-  );
-}
-
-export function NotificationsCard() {
-  const client = useQueryClient();
-  const notes = useQuery({ queryKey: ["notes"], queryFn: () => loadNotifications() });
-  const rows = (notes.data ?? []).slice(0, 4);
-  const unread = (notes.data ?? []).filter((n) => !n.readAt).length;
-  return (
-    <Panel
-      title="Notifications"
-      action={
-        <button
-          type="button"
-          disabled={unread === 0}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-accent-ink hover:bg-accent-soft disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
-          onClick={async () => { await readAllNotifications(); await client.invalidateQueries(); }}
-        >
-          <CheckCheck className="size-3.5" aria-hidden /> Clear
-        </button>
-      }
-    >
-      {notes.isPending ? <p className="py-6 text-center text-sm text-muted">Loading…</p> : null}
-      {!notes.isPending && rows.length === 0 ? (
-        <div className="grid flex-1 place-items-center py-6 text-center text-sm text-muted">
-          <div><span className="mx-auto mb-2 grid size-10 place-items-center rounded-full bg-accent-soft text-accent-ink"><Bell className="size-5" aria-hidden /></span>You are all caught up.</div>
-        </div>
-      ) : (
-        <ul className="space-y-1.5">
-          {rows.map((note) => (
-            <li key={note.id}>
-              <a href={note.href || "/notifications"} className="flex items-start gap-3 rounded-2xl px-2 py-2 hover:bg-surface-2">
-                <span className={`mt-1.5 size-2 shrink-0 rounded-full ${note.readAt ? "bg-line" : "bg-accent"}`} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-ink">{note.title}</span>
-                  <span className="block truncate text-xs text-muted">{note.body}</span>
-                </span>
-                <span className="shrink-0 whitespace-nowrap text-[11px] text-muted">{compactDate(note.createdAt)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link to="/notifications" className="mt-auto pt-3 text-xs font-medium text-accent-ink hover:underline">See all notifications</Link>
-    </Panel>
   );
 }
 
@@ -240,45 +166,6 @@ export function WeekCard({ tasks }: { tasks: DashTask[] }) {
   );
 }
 
-// Tasks in play today, each with a progress bar: finished sub-tasks when there are any, otherwise how far along its status is.
-export function TodayTasksCard({ tasks }: { tasks: DashTask[] }) {
-  const today = iso(new Date());
-  const rows = tasks.filter((task) => task.status !== "completed" && (task.status === "in_progress" || task.status === "in_review" || task.status === "testing" || (task.dueDate && task.dueDate.slice(0, 10) <= today))).slice(0, 4);
-  return (
-    <Panel title="Today tasks" action={<Link to="/tasks" className="text-xs font-medium text-accent-ink hover:underline">Open board</Link>} className="md:col-span-2">
-      {rows.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">Nothing is in progress or due today.</p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {rows.map((task) => {
-            const pct = task.subtaskTotal > 0 ? Math.round((task.subtaskDone / task.subtaskTotal) * 100) : (STAGE[task.status] ?? 0);
-            return (
-              <li key={task.id}>
-                <Link to="/tasks" search={{ task: task.id }} className="block rounded-2xl bg-surface-2/70 p-4 hover:bg-surface-2">
-                  <span className="flex items-start gap-2">
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{task.title}</span>
-                    <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{task.projectCode}</span>
-                  </span>
-                  <span className="mt-3 flex items-center gap-3">
-                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${task.title} progress`}>
-                      <span className="block h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
-                    </span>
-                    <span className="text-xs font-semibold tabular-nums text-ink">{pct}%</span>
-                  </span>
-                  <span className="mt-3 flex items-center gap-3 text-xs text-muted">
-                    {task.subtaskTotal > 0 ? <span className="inline-flex items-center gap-1"><CheckSquare className="size-3.5" aria-hidden />{task.subtaskDone}/{task.subtaskTotal}</span> : <span>{labelOf(TASK_STATUS_LABEL, task.status)}</span>}
-                    {task.assigneeName ? <span className="ml-auto grid size-6 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent-ink" title={task.assigneeName}>{initials(task.assigneeName)}</span> : null}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
 function Ring({ pct, size = 72 }: { pct: number; size?: number }) {
   const r = 30;
   const c = 2 * Math.PI * r;
@@ -294,7 +181,7 @@ function Ring({ pct, size = 72 }: { pct: number; size?: number }) {
 }
 
 export function ProjectRings({ projects }: { projects: DashProject[] }) {
-  const rows = projects.filter((p) => p.taskTotal > 0).slice(0, 2);
+  const rows = projects.filter((p) => p.taskTotal > 0).slice(0, 3);
   return (
     <Panel title="Project progress">
       {rows.length === 0 ? (
@@ -313,27 +200,6 @@ export function ProjectRings({ projects }: { projects: DashProject[] }) {
             </li>
           ))}
         </ul>
-      )}
-    </Panel>
-  );
-}
-
-export function MeetingCard() {
-  const meetings = useQuery({ queryKey: ["meetings"], queryFn: () => recentMeetings(), refetchInterval: 15000 });
-  const next = (meetings.data ?? []).find((m) => !m.ended);
-  return (
-    <Panel title="Meetings">
-      {next ? (
-        <div className="rounded-2xl bg-ink p-4 text-bg">
-          <p className="truncate text-sm font-semibold">{next.title || "Team meeting"}</p>
-          <p className="mt-1 text-xs opacity-75">{next.live > 0 ? `${next.live} in the room now` : `Started ${shortStamp(next.createdAt)}`}</p>
-          <Link to="/meet/$code" params={{ code: next.id }} search={{ audio: undefined }} className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg hover:opacity-90"><Video className="size-4" aria-hidden /> Join</Link>
-        </div>
-      ) : (
-        <div className="rounded-2xl bg-surface-2/70 p-4">
-          <p className="text-sm text-muted">No meeting is open. Start one and invite your team.</p>
-          <Link to="/meet" className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-bg hover:opacity-90"><Video className="size-4" aria-hidden /> Start a meeting</Link>
-        </div>
       )}
     </Panel>
   );
