@@ -1,11 +1,11 @@
 import { UserAvatar } from "@/components/user-avatar";
 import { useNavigate } from "@tanstack/react-router";
 import { Ban, Check, Cloud, ClipboardCopy, Download, FileUp, Globe, History, Loader2, MessageSquareText, RotateCw, Send, Shield, Trash2, Users, Video, Wifi, X, Zap } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Empty, Modal, Page } from "@/components/ui";
 import { saveToDrive, shareDriveFile } from "@/lib/drive";
-import { fmt, useNearby, type Peer, type Transfer } from "@/lib/nearby/provider";
+import { fmt, pairCode, useNearby, type Peer, type Transfer } from "@/lib/nearby/provider";
 import { errText } from "@/lib/workspace/format";
 import { createMeeting } from "@/server/fns";
 
@@ -86,6 +86,12 @@ export function NearbyPage() {
   const [textTo, setTextTo] = useState<Peer | null>(null);
   const [text, setText] = useState("");
   const [tab, setTab] = useState<"live" | "history">("live");
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qr, setQr] = useState("");
+  useEffect(() => {
+    if (!qrOpen) return;
+    void import("qrcode").then((m) => m.toDataURL(`${window.location.origin}${window.location.pathname}`, { margin: 1, width: 240 })).then(setQr).catch(() => setQr(""));
+  }, [qrOpen]);
 
   const sentBytes = useMemo(() => transfers.filter((t) => t.dir === "send" && t.state === "done" && t.kind !== "text").reduce((a, t) => a + t.size, 0), [transfers]);
   const gotBytes = useMemo(() => transfers.filter((t) => t.dir === "receive" && t.state === "done" && t.kind !== "text").reduce((a, t) => a + t.size, 0), [transfers]);
@@ -161,6 +167,7 @@ export function NearbyPage() {
         <section className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">People online</h2>
+            <Button variant="outline" className="h-8 text-xs" onClick={() => setQrOpen(true)}>Open on your phone</Button>
             {peers.length > 1 ? <Button variant="outline" className="h-8 text-xs" onClick={() => choose(peers)}><Send className="size-3.5" /> Send to everyone ({peers.length})</Button> : null}
           </div>
           {peers.length === 0 ? (
@@ -220,6 +227,7 @@ export function NearbyPage() {
                         <p className="truncate text-sm font-medium">{t.kind === "text" ? (t.dir === "send" ? "Message sent" : "Message received") : t.name}</p>
                         <p className="text-xs text-muted">
                           {t.dir === "send" ? "To" : "From"} {t.peerName}
+                          {t.kind !== "text" && (t.state === "waiting" || t.state === "pending" || t.state === "active") ? ` · code ${pairCode(t.id)}` : ""}
                           {t.size && t.kind !== "text" ? ` · ${fmt(t.size)}` : ""}
                           {t.state === "active" && t.size ? ` · ${Math.round((t.done / t.size) * 100)}%` : ""}
                           {t.state === "active" && t.speed ? ` · ${rate(t.speed)} · ${eta(t)}` : ""}
@@ -294,6 +302,12 @@ export function NearbyPage() {
         ) : null}
       </div>
 
+      <Modal open={qrOpen} title="Open Nearby share on your phone" onClose={() => setQrOpen(false)}>
+        <div className="grid place-items-center gap-3 text-center">
+          {qr ? <img src={qr} alt="QR code for this page" className="size-60 rounded-lg border border-line bg-white p-2" /> : <Loader2 className="size-6 animate-spin" />}
+          <p className="text-sm text-muted">Scan with your phone camera, then sign in. Both devices must be signed in to the workspace before they appear in each other&apos;s list.</p>
+        </div>
+      </Modal>
       <Modal open={Boolean(textTo)} title={`Message ${textTo?.name ?? ""}`} onClose={() => setTextTo(null)}>
         <form
           className="space-y-3"

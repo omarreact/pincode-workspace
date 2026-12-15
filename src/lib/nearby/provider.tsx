@@ -36,7 +36,7 @@ type Session = {
   queue: RTCIceCandidateInit[];
   remoteSet: boolean;
   file?: File;
-  sink?: { write: (c: ArrayBuffer) => Promise<void> | void; close: () => Promise<Blob | null> };
+  sink?: Sink;
   meta?: { name: string; size: number; mime: string };
   asked?: boolean;
   text?: string;
@@ -56,6 +56,53 @@ export function fmt(bytes: number) {
 }
 
 const sid = () => crypto.randomUUID();
+
+/** A short code both people can read out loud to confirm they are on the same transfer. */
+export function pairCode(id: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i += 1) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return String(Math.abs(h) % 10000).padStart(4, "0");
+}
+
+/** Biggest file we dare to hold in memory when the browser cannot write to disk while receiving. */
+const MEMORY_LIMIT = 1.5 * 1024 * 1024 * 1024;
+
+type Sink = { write: (c: ArrayBuffer) => Promise<void> | void; close: () => Promise<Blob | null>; abort?: () => Promise<void> };
+
+/**
+ * Receives into the browser's private file store (OPFS) so even multi-gigabyte files never sit in memory.
+ * Returns null where the browser cannot do that (older Safari, some mobile browsers).
+ */
+async function diskSink(name: string): Promise<Sink | null> {
+  try {
+    const root = await navigator.storage?.getDirectory?.();
+    if (!root) return null;
+    const file = await root.getFileHandle(`nearby-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, { create: true });
+    const handle = file as unknown as { createWritable?: () => Promise<{ write: (c: ArrayBuffer) => Promise<void>; close: () => Promise<void>; abort: () => Promise<void> }>; getFile: () => Promise<File> };
+    if (!handle.createWritable) {
+      await root.removeEntry(file.name).catch(() => undefined);
+      return null;
+    }
+    const writable = await handle.createWritable();
+    return {
+      write: (c) => writable.write(c),
+      close: async () => {
+        await writable.close();
+        const saved = await handle.getFile();
+        // The file stays on disk; the browser reads it from there when saving.
+        setTimeout(() => void root.removeEntry(file.name).catch(() => undefined), 10 * 60_000);
+        return saved.slice(0, saved.size, saved.type) as Blob;
+      },
+      abort: async () => {
+        await writable.abort().catch(() => undefined);
+        await root.removeEntry(file.name).catch(() => undefined);
+      },
+    };
+  } catch {
+    void name;
+    return null;
+  }
+}
 
 
 export type NearbyApi = {
@@ -230,7 +277,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
     showSystemNotification(`${who} wants to send a file`, `${name} (${fmt(size)})`, () => acceptRef.current(id));
     toast(`${who} wants to send you a file`, {
       id: `nearby-${id}`,
-      description: `${name} · ${fmt(size)}`,
+      description: `${name} · ${fmt(size)} · code ${pairCode(id)}`,
       duration: 60_000,
       action: { label: "Accept", onClick: () => acceptRef.current(id) },
       cancel: { label: "Decline", onClick: () => declineRef.current(id) },
@@ -323,6 +370,7 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
           await session.sink?.write(chunk);
           progress(id, received);
         } catch (err) {
+          void session.sink?.abort?.();
           patch(id, { state: "failed", error: err instanceof Error ? err.message : "Transfer failed." });
         }
       };
@@ -525,8 +573,15 @@ export function NearbyProvider({ children }: { children: ReactNode }) {
         const writable = await handle.createWritable();
         session.sink = { write: (c) => writable.write(c), close: async () => (await writable.close(), null) };
       } else {
-        const parts: ArrayBuffer[] = [];
-        session.sink = { write: (c) => void parts.push(c), close: async () => new Blob(parts, { type: meta.mime }) };
+        session.sink = (await diskSink(meta.name)) ?? undefined;
+        if (!session.sink) {
+          if (meta.size > MEMORY_LIMIT) {
+            toast.error("This browser cannot receive a file this large. Use Chrome or Edge on a computer.");
+            return;
+          }
+          const parts: ArrayBuffer[] = [];
+          session.sink = { write: (c) => void parts.push(c), close: async () => new Blob(parts, { type: meta.mime }) };
+        }
       }
     } catch {
       return; // the person cancelled the save dialog; keep the request pending
