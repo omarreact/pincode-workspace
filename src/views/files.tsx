@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { Button, Card, Empty, Field, Input, Page, Select } from "@/components/ui";
 import { bytes, errText, shortStamp } from "@/lib/workspace/format";
 import { saveToDrive, shareDriveFile } from "@/lib/drive";
+import { UploadTray } from "@/components/upload-tray";
 import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
+import { useUploadQueue } from "@/lib/workspace/use-upload-queue";
 import { createFolder, createShare, fileAction, grantFile, listMembers, loadFiles, loadProjects, readFile, revokeShare } from "@/server/fns";
 
 export function FilesPage({ view = "browse", folder, project }: { view?: string; folder?: string; project?: string; onNavigate?: (next: { view?: string; folder?: string; project?: string }) => void }) {
@@ -14,8 +16,17 @@ export function FilesPage({ view = "browse", folder, project }: { view?: string;
   const listing = useQuery({ queryKey: ["files", view, folder ?? "", project ?? ""], queryFn: () => loadFiles({ data: { view, folderId: folder, projectId: project } }) });
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => loadProjects({ data: {} }) });
   const [folderName, setFolderName] = useState("");
-  const [progress, setProgress] = useState<number | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const queue = useUploadQueue();
   const data = listing.data;
+
+  function queueFiles(picked: File[]) {
+    if (!picked.length) return;
+    queue.add(picked, { folderId: folder, projectId: project }, async () => {
+      toast.success("Uploaded.");
+      await client.invalidateQueries({ queryKey: ["files"] });
+    });
+  }
 
   async function refresh() {
     await client.invalidateQueries({ queryKey: ["files"] });
@@ -26,6 +37,12 @@ export function FilesPage({ view = "browse", folder, project }: { view?: string;
       title={view === "browse" ? "File manager" : view === "shared" ? "Shared with me" : view === "recent" ? "Recent files" : view === "starred" ? "Starred" : view === "trash" ? "Trash" : "File activity"}
       lede="Files are stored on the office file store when this server has a data directory. Large archives upload in pieces, with progress, and are checked with SHA-256."
     >
+      <div
+        onDragOver={(event) => { if (view === "browse" && event.dataTransfer.types.includes("Files")) { event.preventDefault(); setDropping(true); } }}
+        onDragLeave={(event) => { if (event.currentTarget === event.target) setDropping(false); }}
+        onDrop={(event) => { if (view !== "browse") return; event.preventDefault(); setDropping(false); queueFiles(Array.from(event.dataTransfer.files)); }}
+        className={dropping ? "rounded-xl outline-2 outline-dashed outline-accent" : undefined}
+      >
       {view === "browse" ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {(data?.crumbs ?? []).map((crumb) => (
@@ -49,25 +66,16 @@ export function FilesPage({ view = "browse", folder, project }: { view?: string;
             {(projects.data ?? []).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </Select>
           <label className="pin-btn-primary inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-sm font-semibold">
-            {progress != null ? `Uploading ${Math.round(progress * 100)}%` : "Upload"}
-            <input className="hidden" type="file" onChange={async (event) => {
-              const file = event.target.files?.[0];
+            {queue.active ? "Add more files" : "Upload files"}
+            <input className="hidden" type="file" multiple onChange={(event) => {
+              const picked = Array.from(event.target.files ?? []);
               event.target.value = "";
-              if (!file) return;
-              try {
-                setProgress(0);
-                await uploadInChunks(file, { folderId: folder, projectId: project }, setProgress);
-                toast.success("Uploaded.");
-                await refresh();
-              } catch (error) {
-                toast.error(errText(error));
-              } finally {
-                setProgress(null);
-              }
+              queueFiles(picked);
             }} />
           </label>
         </div>
       ) : null}
+      <UploadTray items={queue.items} onCancel={queue.cancel} onRetry={queue.retry} className="mt-3" />
       {view === "activity" ? (
         <Card>
           {(data?.activity ?? []).map((item) => <p key={item.id} className="border-t border-line py-2 text-sm first:border-0">{item.actor} {item.action} {item.detail} <span className="text-xs text-muted">{shortStamp(item.createdAt)}</span></p>)}
@@ -94,6 +102,7 @@ export function FilesPage({ view = "browse", folder, project }: { view?: string;
           {(data?.files ?? []).length === 0 && (data?.folders ?? []).length === 0 ? <Empty title="Nothing in this view" body="Upload a document, archive, image, or source file. The office limit starts at 500 MB." /> : null}
         </div>
       )}
+      </div>
     </Page>
   );
 }
@@ -110,6 +119,10 @@ export function FileDetail({ id }: { id: string }) {
 
   const preview = data.preview === "image"
     ? <img src={data.content ? `data:${data.mime};base64,${data.content}` : fileDownloadUrl(id)} alt={data.file.name} className="max-h-96 rounded-md border border-line" />
+    : data.preview === "audio"
+      ? <audio controls preload="metadata" src={fileDownloadUrl(id)} className="w-full" />
+    : data.preview === "video"
+      ? <video controls preload="metadata" src={fileDownloadUrl(id)} className="max-h-96 w-full rounded-md border border-line bg-black" />
     : data.preview === "text"
       ? <pre className="max-h-96 overflow-auto rounded-md bg-surface-2 p-3 font-mono text-xs">{data.text}</pre>
       : <p className="text-sm text-muted">Preview is not available for this type. Download streams the file instead of loading it into the page.</p>;

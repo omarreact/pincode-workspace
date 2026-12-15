@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { constants, createReadStream } from "node:fs";
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -68,7 +68,7 @@ export async function writeBytesAtomic(filePath: string, bytes: Buffer): Promise
 
 export async function writeChunkAt(filePath: string, offset: number, bytes: Buffer): Promise<void> {
   await mkdir(path.dirname(filePath), { recursive: true });
-  const handle = await open(filePath, "a+");
+  const handle = await open(filePath, constants.O_RDWR | constants.O_CREAT);
   try {
     await handle.write(bytes, 0, bytes.length, offset);
   } finally {

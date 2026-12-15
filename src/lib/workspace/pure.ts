@@ -85,6 +85,58 @@ export const FILE_EXT = new Set([
   "rb",
   "yml",
   "yaml",
+  // Archives
+  "7z",
+  "tar",
+  "gz",
+  "tgz",
+  // Pictures and design files
+  "avif",
+  "bmp",
+  "ico",
+  "heic",
+  "heif",
+  "tif",
+  "tiff",
+  "psd",
+  "ai",
+  "eps",
+  "fig",
+  "sketch",
+  "xd",
+  // Audio and video (voice notes record as webm, ogg or m4a)
+  "mp3",
+  "wav",
+  "m4a",
+  "aac",
+  "ogg",
+  "oga",
+  "opus",
+  "flac",
+  "webm",
+  "mov",
+  "m4v",
+  "mkv",
+  "avi",
+  "3gp",
+  // Documents and notes
+  "rtf",
+  "odt",
+  "ods",
+  "odp",
+  "epub",
+  "log",
+  "ini",
+  "toml",
+  "srt",
+  "vtt",
+  "ics",
+  "vcf",
+  // Fonts
+  "ttf",
+  "otf",
+  "woff",
+  "woff2",
 ]);
 
 /** Office filesystem starting limit. Hosted database blobs are capped separately in deploy-policy. */
@@ -136,11 +188,13 @@ export function assertAllowedFile(name: string): string {
   return safe;
 }
 
-export function previewKind(name: string, mime: string): "image" | "pdf" | "text" | "none" {
+export function previewKind(name: string, mime: string): "image" | "pdf" | "text" | "audio" | "video" | "none" {
   const ext = fileExtension(name);
-  if (["png", "jpg", "jpeg", "gif", "webp"].includes(ext) && !mime.includes("svg")) return "image";
+  if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp"].includes(ext) && !mime.includes("svg")) return "image";
+  if (["mp3", "wav", "m4a", "aac", "ogg", "oga", "opus", "flac"].includes(ext) || (ext === "webm" && mime.startsWith("audio/"))) return "audio";
+  if (["mp4", "webm", "mov", "m4v"].includes(ext)) return "video";
   if (ext === "pdf") return "pdf";
-  if (["txt", "md", "json", "csv", "css", "sql", "xml", "yml", "yaml"].includes(ext)) return "text";
+  if (["txt", "md", "json", "csv", "css", "sql", "xml", "yml", "yaml", "log", "srt", "vtt"].includes(ext)) return "text";
   return "none";
 }
 

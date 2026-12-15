@@ -2,7 +2,7 @@ export type DeploymentMode = "preview" | "hosted" | "lan";
 export type StorageDriver = "filesystem" | "database";
 
 export const DEFAULT_FS_UPLOAD_BYTES = 500 * 1024 * 1024;
-export const HOSTED_DB_UPLOAD_BYTES = 8 * 1024 * 1024;
+export const HOSTED_DB_UPLOAD_BYTES = 25 * 1024 * 1024;
 const ABSOLUTE_FS_CAP = 2 * 1024 * 1024 * 1024 - 1;
 
 export function resolveDeploymentMode(input: { explicit?: string; hasDatabaseUrl: boolean }): DeploymentMode {

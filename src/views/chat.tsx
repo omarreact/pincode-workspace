@@ -2,11 +2,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Camera,
   Check,
   CheckCheck,
   ChevronDown,
   CornerUpLeft,
   FileText,
+  Image as ImageIcon,
+  Mic,
   MessageSquarePlus,
   Paperclip,
   Pencil,
@@ -23,10 +26,12 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button, Input, Modal } from "@/components/ui";
+import { UploadTray } from "@/components/upload-tray";
+import { useUploadQueue } from "@/lib/workspace/use-upload-queue";
 import { UserAvatar } from "@/components/user-avatar";
 import { errText } from "@/lib/workspace/format";
 import { scopeOf } from "@/lib/workspace/permissions";
-import { fileDownloadUrl, uploadInChunks } from "@/lib/workspace/transfer";
+import { fileDownloadUrl } from "@/lib/workspace/transfer";
 import type { Channel, ChatMessage } from "@/lib/workspace/types";
 import { boot, createChannel, createDm, createMeeting, deleteChannel, deleteMessage, editMessage, listMembers, loadChannels, openChannel, pinMessage, pulseTyping, reactMessage, sendMessage, syncChannel } from "@/server/fns";
 
@@ -67,6 +72,8 @@ function dayLabel(iso: string) {
   if (diff === 1) return "Yesterday";
   return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
+const isAudio = (name?: string | null) => Boolean(name && (/\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)$/i.test(name) || /^voice-note.*\.webm$/i.test(name)));
+const isVideo = (name?: string | null) => Boolean(name && !isAudio(name) && /\.(mp4|webm|mov|m4v)$/i.test(name));
 const isImage = (name?: string | null) => Boolean(name && /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(name));
 
 /* ----------------------------------------------------------------- shell */
@@ -256,7 +263,16 @@ function Conversation({ id }: { id: string }) {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const [link, setLink] = useState<"connecting" | "live" | "polling" | "offline">("connecting");
-  const [progress, setProgress] = useState<number | null>(null);
+  const queue = useUploadQueue();
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [recording, setRecording] = useState<{ startedAt: number } | null>(null);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const recordedChunks = useRef<Blob[]>([]);
+  const recordKeep = useRef(true);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const documentInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   const [calling, setCalling] = useState(false);
@@ -369,20 +385,71 @@ function Conversation({ id }: { id: string }) {
     }
   }
 
-  async function upload(file: File) {
-    try {
-      setProgress(0);
-      const uploaded = await uploadInChunks(file, { category: "chat-files" }, setProgress);
-      await sendMessage({ data: { channelId: id, body: body.trim() || file.name, fileId: uploaded.id } });
-      setBody("");
+  /** Every file becomes its own message, so a batch of photos lands as separate bubbles, like a phone chat. */
+  function queueFiles(files: File[]) {
+    if (!files.length) return;
+    const caption = files.length === 1 ? body.trim() : "";
+    if (caption) setBody("");
+    setAttachOpen(false);
+    queue.add(files, { category: "chat-files" }, async (uploaded, file) => {
+      await sendMessage({ data: { channelId: id, body: caption || file.name, fileId: uploaded.id } });
       await refresh();
       void client.invalidateQueries({ queryKey: ["channels"] });
-    } catch (error) {
-      toast.error(errText(error));
-    } finally {
-      setProgress(null);
+    });
+  }
+
+  async function startRecording() {
+    if (recording) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Voice notes are not supported in this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((candidate) => MediaRecorder.isTypeSupported(candidate));
+      const rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      recordedChunks.current = [];
+      recordKeep.current = true;
+      rec.ondataavailable = (event) => { if (event.data.size) recordedChunks.current.push(event.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        setRecording(null);
+        if (!recordKeep.current || !recordedChunks.current.length) return;
+        const mime = rec.mimeType || "audio/webm";
+        const ext = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+        queueFiles([new File(recordedChunks.current, `voice-note-${stamp}.${ext}`, { type: mime.split(";")[0] })]);
+      };
+      recorder.current = rec;
+      rec.start(500);
+      setAttachOpen(false);
+      setRecordSeconds(0);
+      setRecording({ startedAt: Date.now() });
+    } catch {
+      toast.error("Allow microphone access to record a voice note.");
     }
   }
+
+  function stopRecording(send: boolean) {
+    recordKeep.current = send;
+    if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();
+    else setRecording(null);
+  }
+
+  useEffect(() => {
+    if (!recording) return;
+    const timer = window.setInterval(() => {
+      const seconds = Math.floor((Date.now() - recording.startedAt) / 1000);
+      setRecordSeconds(seconds);
+      if (seconds >= 600) stopRecording(true);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [recording]);
+
+  useEffect(() => () => {
+    recordKeep.current = false;
+    if (recorder.current && recorder.current.state !== "inactive") recorder.current.stop();
+  }, []);
 
   async function startCall(audio: boolean) {
     setCalling(true);
@@ -417,7 +484,7 @@ function Conversation({ id }: { id: string }) {
       className="relative flex min-w-0 flex-1 flex-col"
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={(e) => { if (e.currentTarget === e.target) setDragging(false); }}
-      onDrop={(e) => { e.preventDefault(); setDragging(false); const f = e.dataTransfer.files?.[0]; if (f) void upload(f); }}
+      onDrop={(e) => { e.preventDefault(); setDragging(false); queueFiles(Array.from(e.dataTransfer.files ?? [])); }}
     >
       <header className="flex items-center gap-3 border-b border-line bg-surface px-3 py-2.5">
         <Link to="/chat" search={{ scope: undefined }} className="grid size-9 place-items-center rounded-full hover:bg-surface-2 lg:hidden" aria-label="Back to chats"><ArrowLeft className="size-5" /></Link>
@@ -468,7 +535,7 @@ function Conversation({ id }: { id: string }) {
         ref={scroller}
         className="pin-chat-wall min-h-0 flex-1 overflow-y-auto px-2.5 py-4 sm:px-4 md:px-[6%]"
         onScroll={(e) => { const el = e.currentTarget; setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 80); }}
-        onClick={() => { setMenu(null); setEmojiOpen(false); }}
+        onClick={() => { setMenu(null); setEmojiOpen(false); setAttachOpen(false); }}
       >
         {room.isPending ? <p className="py-10 text-center text-sm text-muted">Loading messages…</p> : null}
         {!room.isPending && shown.length === 0 ? (
@@ -499,7 +566,11 @@ function Conversation({ id }: { id: string }) {
                     ) : (
                       <>
                         {m.fileId && m.fileName ? (
-                          isImage(m.fileName) ? (
+                          isAudio(m.fileName) ? (
+                            <audio controls preload="none" src={fileDownloadUrl(m.fileId)} className="mb-1 h-10 w-64 max-w-full" aria-label={m.fileName} />
+                          ) : isVideo(m.fileName) ? (
+                            <video controls preload="metadata" playsInline src={fileDownloadUrl(m.fileId)} className="mb-1 max-h-72 w-full rounded-md bg-black" aria-label={m.fileName} />
+                          ) : isImage(m.fileName) ? (
                             <Link to="/files/$id" params={{ id: m.fileId }} className="mb-1 block overflow-hidden rounded-md">
                               <img src={fileDownloadUrl(m.fileId)} alt={m.fileName} loading="lazy" className="max-h-72 w-full object-cover" />
                             </Link>
@@ -510,7 +581,7 @@ function Conversation({ id }: { id: string }) {
                             </Link>
                           )
                         ) : null}
-                        {!(m.fileId && m.body === m.fileName) ? <p className="break-words whitespace-pre-wrap">{m.body}{" "}<span className="inline-block w-16" /></p> : <span className="inline-block w-16" />}
+                        {!(m.fileId && (m.body === m.fileName || (isAudio(m.fileName) && /^voice-note/i.test(m.body)))) ? <p className="break-words whitespace-pre-wrap">{m.body}{" "}<span className="inline-block w-16" /></p> : <span className="inline-block w-16" />}
                       </>
                     )}
                     <span className="absolute right-2 bottom-1 flex items-center gap-1 text-[11px] opacity-60">
@@ -584,18 +655,40 @@ function Conversation({ id }: { id: string }) {
         </div>
       ) : null}
 
-      <form className="flex items-end gap-2 border-t border-line bg-surface px-3 py-2.5" onSubmit={submit}>
+      {queue.items.length ? <UploadTray items={queue.items} onCancel={queue.cancel} onRetry={queue.retry} className="max-h-48 overflow-y-auto border-t border-line bg-surface px-3 pt-2" /> : null}
+      {recording ? (
+        <div className="flex items-center gap-3 border-t border-line bg-surface px-3 py-2.5" role="status">
+          <button type="button" onClick={() => stopRecording(false)} className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Discard voice note"><Trash2 className="size-5" /></button>
+          <span className="size-2.5 animate-pulse rounded-full bg-red-500" />
+          <span className="flex-1 text-sm tabular-nums">Recording {Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, "0")}</span>
+          <button type="button" onClick={() => stopRecording(true)} className="grid size-11 place-items-center rounded-full bg-accent text-accent-fg hover:bg-accent-hover" aria-label="Send voice note"><SendHorizontal className="size-5" /></button>
+        </div>
+      ) : null}
+      <form className={`${recording ? "hidden" : "flex"} items-end gap-2 border-t border-line bg-surface px-3 py-2.5`} onSubmit={submit}>
         <button type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Emoji" onClick={(e) => { e.stopPropagation(); setEmojiOpen((v) => !v); }}><Smile className="size-6" /></button>
-        <label className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Attach file">
-          {progress != null ? <span className="text-[11px] font-semibold">{Math.round(progress * 100)}%</span> : <Paperclip className="size-5" />}
-          <input className="hidden" type="file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
-        </label>
+        <div className="relative shrink-0">
+          <button type="button" className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label="Attach" aria-expanded={attachOpen} onClick={(e) => { e.stopPropagation(); setAttachOpen((v) => !v); setEmojiOpen(false); }}>
+            {queue.active ? <span className="text-[11px] font-semibold">{Math.round((queue.items.filter((i) => i.status !== "done").reduce((sum, i) => sum + i.ratio, 0) / Math.max(1, queue.items.filter((i) => i.status !== "done").length)) * 100)}%</span> : <Paperclip className="size-5" />}
+          </button>
+          {attachOpen ? (
+            <div className="absolute bottom-12 left-0 z-20 w-56 overflow-hidden rounded-2xl border border-line bg-surface py-1 text-sm shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <MenuItem icon={<ImageIcon className="size-4 text-accent" />} label="Photos and videos" onClick={() => photoInput.current?.click()} />
+              <MenuItem icon={<FileText className="size-4 text-accent" />} label="Document or any file" onClick={() => documentInput.current?.click()} />
+              <MenuItem icon={<Camera className="size-4 text-accent" />} label="Camera" onClick={() => cameraInput.current?.click()} />
+              <MenuItem icon={<Mic className="size-4 text-accent" />} label="Voice note" onClick={() => void startRecording()} />
+            </div>
+          ) : null}
+          <input ref={photoInput} className="hidden" type="file" multiple accept="image/*,video/*" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ""; queueFiles(list); }} />
+          <input ref={documentInput} className="hidden" type="file" multiple onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ""; queueFiles(list); }} />
+          <input ref={cameraInput} className="hidden" type="file" accept="image/*" capture="environment" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ""; queueFiles(list); }} />
+        </div>
         <textarea
           ref={area}
           rows={1}
           value={body}
           onChange={(e) => { setBody(e.target.value); void pulseTyping({ data: { channelId: id } }); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit(); } if (e.key === "Escape") { setReply(null); setEditing(null); } }}
+          onPaste={(e) => { const pasted = Array.from(e.clipboardData?.files ?? []); if (pasted.length) { e.preventDefault(); queueFiles(pasted); } }}
           placeholder="Type a message"
           className="max-h-36 min-h-10 min-w-0 flex-1 resize-none overflow-y-auto rounded-3xl [scrollbar-width:none] bg-surface-2 px-4 py-2.5 text-[15px] outline-none placeholder:text-muted"
         />
@@ -604,7 +697,7 @@ function Conversation({ id }: { id: string }) {
         </button>
       </form>
 
-      {dragging ? <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-accent/15 backdrop-blur-[1px]"><p className="rounded-2xl border-2 border-dashed border-accent bg-surface px-6 py-4 font-medium">Drop a file to send it</p></div> : null}
+      {dragging ? <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-accent/15 backdrop-blur-[1px]"><p className="rounded-2xl border-2 border-dashed border-accent bg-surface px-6 py-4 font-medium">Drop files to send them</p></div> : null}
     </div>
   );
 }

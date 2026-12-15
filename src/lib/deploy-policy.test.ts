@@ -26,7 +26,7 @@ test("hosted vercel keeps database blobs; lan uses the filesystem", () => {
   assert.equal(resolveStorageDriver({ mode: "hosted", vercel: "1" }), "database");
   assert.equal(resolveStorageDriver({ mode: "preview", storageDriver: "database" }), "database");
   assert.equal(maxUploadBytes({ driver: "filesystem" }), 500 * 1024 * 1024);
-  assert.equal(maxUploadBytes({ driver: "database", configured: 900_000_000 }), 8 * 1024 * 1024);
+  assert.equal(maxUploadBytes({ driver: "database", configured: 900_000_000 }), 25 * 1024 * 1024);
 });
 
 test("insecure cookies are an explicit private-LAN opt-in", () => {
