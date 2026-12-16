@@ -50,12 +50,14 @@ export const INTEGRATIONS: IntegrationProvider[] = [
   {
     id: "cpanel",
     name: "cPanel hosting",
-    note: "Create sub-domains and databases and install WordPress from the Hosting page. Create the token in cPanel under Manage API Tokens and paste it here, never in chat.",
+    note: "Create sub-domains and databases and install WordPress from the Hosting page. Prefer an SSH key (authorized in cPanel SSH Access) because many hosts block API calls with a bot check. Create an API token in cPanel under Manage API Tokens only if SSH is unavailable. Never paste keys in chat.",
     testable: true,
     keys: [
-      { key: "CPANEL_HOST", label: "cPanel host name", hint: "For example cpanel.example.com" },
+      { key: "CPANEL_HOST", label: "cPanel host name", hint: "For example bdix10.ebnserver.com or cpanel.example.com" },
       { key: "CPANEL_USER", label: "cPanel username" },
-      { key: "CPANEL_API_TOKEN", label: "API token", hint: "Shown only once by cPanel" },
+      { key: "CPANEL_SSH_PRIVATE_KEY", label: "SSH private key", hint: "Paste the full private key (including BEGIN/END lines). Authorize the matching public key in cPanel → SSH Access." },
+      { key: "CPANEL_SSH_PASSPHRASE", label: "SSH key passphrase (optional)", hint: "Only if the key is passphrase-protected" },
+      { key: "CPANEL_API_TOKEN", label: "API token (HTTPS fallback)", hint: "Shown only once by cPanel. Blocked by Imunify360 on many hosts." },
     ],
   },
   {

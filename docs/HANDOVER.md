@@ -30,22 +30,26 @@ Recent work (commits `70e75e6` to `620a37d`):
 
 ## Open problem: cPanel is blocked by the host's bot check
 
-Calling the cPanel API from Vercel returns an HTML page, "One moment, please... Loader ... your request is being verified", from the host's Imunify360 protection. Tried `cpanel.akogs-fashion.com`, `akogs-fashion.com` and the real server name `bdix10.ebnserver.com` (2026-12-17): all give the same challenge, so it is server-wide and no host name avoids it. Account `akogsfas`, server `bdix10`, Softaculous is installed. **Do not try to bypass or switch off that check.** The owner was told to ask hosting support to exempt API calls (`/execute/` and `/json-api/` on port 2083) for the account.
+Calling the cPanel API from Vercel returns an HTML page, "One moment, please... Loader ... your request is being verified", from the host's Imunify360 protection. Tried `cpanel.akogs-fashion.com`, `akogs-fashion.com` and the real server name `bdix10.ebnserver.com`: all give the same challenge, so it is server-wide and no host name avoids it. Account `akogsfas`, server `bdix10`, Softaculous is installed. **Do not try to bypass or switch off that check.** The owner was told to ask hosting support to exempt API calls (`/execute/` and `/json-api/` on port 2083) for the account.
+
+**SSH path now implemented (2026-12-17):**  
+If `CPANEL_SSH_PRIVATE_KEY` is saved on Integrations (and the matching public key is authorized in cPanel → SSH Access), all `uapi` calls run over SSH instead of HTTPS. `api2` calls still need the HTTPS token or host exemption. Test button reports "Connected via SSH" when the key works.
 
 Options that remain:
 1. Wait for the host to exempt the API calls, then press **Test** on Integrations. The Hosting code has never run against a live cPanel, so expect small fixes (Cron, Redirects and the WordPress unzip steps are the likeliest).
-2. Build an SSH-based connection (the owner would authorize a key under cPanel **SSH Access**; many shared plans have SSH off, so check that first) and run `uapi` over SSH instead of HTTPS.
-3. Add a Softaculous install path to the WordPress tab.
+2. Use the SSH path above (recommended while the bot check remains). Owner must authorize a public key in cPanel SSH Access and paste only the private key on Integrations.
+3. Add a Softaculous install path to the WordPress tab (not yet coded).
 
 The owner also shared an SSH key pair in chat (named `chatgpt-codex-full-access`, passphrase-protected); they were told to delete that key in cPanel and never to paste keys in chat. If SSH is used, a new key pair must go on Integrations only.
 
 The owner's old cPanel API token was pasted in chat and must be revoked; a new one should only be pasted on Integrations.
 
-## Progress on open items (2026-12-16)
+## Progress on open items (2026-12-17)
 
-- Activity avatars: `UserAvatar` added to project Activity tab and Files activity view (backend now returns `actorId`). Changes ready in local clone; will push to main.
-- SSH-based cPanel: skeleton being added (ssh2 package). Owner needs to authorize a public key in cPanel SSH Access and paste the private key on Integrations as `CPANEL_SSH_KEY`.
-- Softaculous: alternative install path being added to the WordPress tab in Hosting.
+- Activity avatars: pushed to main (`012a7f1`). Project Activity tab and Files activity now show `UserAvatar`.
+- SSH-based cPanel: implemented. Save `CPANEL_SSH_PRIVATE_KEY` (and optional passphrase) on Integrations. `uapi` calls use SSH when the key is present. Test reports "Connected via SSH".
+- Softaculous: still pending. Current WordPress install uses official zip + Fileman.
+- Imunify360 challenge message improved: error now explicitly mentions the bot check and recommends SSH or host exemption.
 
 ## Other open items (not started, owner has not approved)
 

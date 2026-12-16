@@ -1,15 +1,16 @@
+import { Client } from "ssh2";
 import { randomBytes } from "node:crypto";
 import { db, loadMember, logActivity, requireActive } from "./kit.server";
 import { getSecret } from "./integrations.server";
 import { can } from "@/lib/workspace/permissions";
 
 /**
- * cPanel hosting, driven by an API token the administrator saved on the Integrations page.
- * Every call is admin-only, goes to the saved host on port 2083 over https, and the token
- * never leaves the server. Nothing here deletes or overwrites anything.
+ * cPanel hosting. Prefer SSH (uapi over an authorized key) because many hosts
+ * block the HTTPS API with an Imunify360 JavaScript challenge. The HTTPS token
+ * path remains as a fallback. Keys live only on Integrations, encrypted.
  */
 
-type Conn = { host: string; user: string; token: string };
+type Conn = { host: string; user: string; token?: string; sshKey?: string; passphrase?: string };
 
 const HOST_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
 const LABEL_RE = /^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$/;
@@ -84,15 +85,82 @@ function cleanHost(raw: string): string {
 }
 
 async function conn(): Promise<Conn> {
-  const [host, user, token] = await Promise.all([getSecret("CPANEL_HOST"), getSecret("CPANEL_USER"), getSecret("CPANEL_API_TOKEN")]);
-  if (!host || !user || !token) throw new Error("Save the cPanel host, username and API token on the Integrations page first.");
+  const [host, user, token, sshKey, passphrase] = await Promise.all([
+    getSecret("CPANEL_HOST"),
+    getSecret("CPANEL_USER"),
+    getSecret("CPANEL_API_TOKEN"),
+    getSecret("CPANEL_SSH_PRIVATE_KEY"),
+    getSecret("CPANEL_SSH_PASSPHRASE"),
+  ]);
+  if (!host || !user) throw new Error("Save the cPanel host and username on the Integrations page first.");
   if (!/^[a-z0-9_]{1,32}$/i.test(user.trim())) throw new Error("The cPanel username saved on Integrations does not look valid.");
-  return { host: cleanHost(host), user: user.trim(), token: token.trim() };
+  if (!token && !sshKey) throw new Error("Save either an SSH private key or an API token on the Integrations page.");
+  return {
+    host: cleanHost(host),
+    user: user.trim(),
+    token: token?.trim() || undefined,
+    sshKey: sshKey?.trim() || undefined,
+    passphrase: passphrase?.trim() || undefined,
+  };
 }
 
 type Envelope<T> = { status?: number; data?: T; errors?: string[] | null; messages?: string[] | null };
 
+/** Run a uapi command over SSH and return the parsed JSON envelope. */
+async function sshUapi(c: Conn, module: string, fn: string, params: Record<string, string> = {}): Promise<unknown> {
+  if (!c.sshKey) throw new Error("No SSH key configured.");
+  const args = Object.entries(params)
+    .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
+    .join(" ");
+  const cmd = `uapi --output=json ${module} ${fn}${args ? " " + args : ""}`;
+  return new Promise((resolve, reject) => {
+    const client = new Client();
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      client.end();
+      reject(new Error("SSH command timed out."));
+    }, 50_000);
+    client
+      .on("ready", () => {
+        client.exec(cmd, (err, stream) => {
+          if (err) {
+            clearTimeout(timer);
+            client.end();
+            return reject(err);
+          }
+          stream
+            .on("data", (data: Buffer) => { stdout += data.toString(); })
+            .stderr.on("data", (data: Buffer) => { stderr += data.toString(); });
+          stream.on("close", (code: number) => {
+            clearTimeout(timer);
+            client.end();
+            if (code !== 0) return reject(new Error(stderr.trim() || `uapi exited ${code}`));
+            try {
+              resolve(JSON.parse(stdout.replace(/^\uFEFF/, "").trim()));
+            } catch {
+              reject(new Error(`SSH uapi returned non-JSON: ${stdout.slice(0, 140)}`));
+            }
+          });
+        });
+      })
+      .on("error", (err) => {
+        clearTimeout(timer);
+        reject(err);
+      })
+      .connect({
+        host: c.host,
+        port: 22,
+        username: c.user,
+        privateKey: c.sshKey!,
+        passphrase: c.passphrase || undefined,
+        readyTimeout: 15_000,
+      });
+  });
+}
+
 async function raw(c: Conn, path: string, init?: RequestInit): Promise<unknown> {
+  if (!c.token) throw new Error("No API token configured for HTTPS fallback.");
   const res = await fetch(`https://${c.host}:2083${path}`, {
     ...init,
     headers: { authorization: `cpanel ${c.user}:${c.token}`, ...(init?.headers ?? {}) },
@@ -107,20 +175,35 @@ async function raw(c: Conn, path: string, init?: RequestInit): Promise<unknown> 
   try {
     return JSON.parse(body.replace(/^\uFEFF/, "").trim());
   } catch {
-    // Say what came back (page text only, never the token) so a wrong host or a login page is obvious.
     const kind = res.headers.get("content-type")?.split(";")[0] ?? "unknown type";
     const peek = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
-    throw new Error(`cPanel at ${c.host} answered with ${kind} instead of data${peek ? `: "${peek}"` : ""}. Check the host name and username on Integrations.`);
+    const challenge = /one moment|being verified|imunify|loader/i.test(peek);
+    throw new Error(
+      `cPanel at ${c.host} answered with ${kind} instead of data${peek ? `: "${peek}"` : ""}. ${
+        challenge
+          ? "This is the host's Imunify360 bot check. Ask hosting support to exempt /execute/ and /json-api/ on port 2083, or use an SSH key instead (recommended)."
+          : "Check the host name and username on Integrations."
+      }`,
+    );
   }
 }
 
 async function uapi<T>(c: Conn, module: string, fn: string, params: Record<string, string> = {}): Promise<T> {
+  if (c.sshKey) {
+    const body = (await sshUapi(c, module, fn, params)) as Envelope<T>;
+    if (body.status !== 1) throw new Error(body.errors?.[0] ?? `cPanel could not run ${module}::${fn}.`);
+    return body.data as T;
+  }
   const body = (await raw(c, `/execute/${module}/${fn}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params).toString() })) as Envelope<T>;
   if (body.status !== 1) throw new Error(body.errors?.[0] ?? `cPanel could not run ${module}::${fn}.`);
   return body.data as T;
 }
 
 async function api2(c: Conn, module: string, fn: string, params: Record<string, string>): Promise<unknown[]> {
+  if (c.sshKey) {
+    // api2 over SSH is less common; fall through to HTTPS if no token, otherwise try HTTPS
+    if (!c.token) throw new Error("SSH is active but this action still needs the HTTPS API (api2). Add an API token or wait for host exemption.");
+  }
   const q = new URLSearchParams({ cpanel_jsonapi_apiversion: "2", cpanel_jsonapi_module: module, cpanel_jsonapi_func: fn, ...params });
   const body = (await raw(c, `/json-api/cpanel?${q}`)) as { cpanelresult?: { error?: string; data?: { result?: number | string; reason?: string }[] } };
   const r = body.cpanelresult;
@@ -135,7 +218,8 @@ export async function testCpanel(userId: string): Promise<{ ok: boolean; message
   try {
     const c = await conn();
     await uapi(c, "Variables", "get_user_information");
-    return { ok: true, message: "Connected." };
+    const via = c.sshKey ? "SSH" : "HTTPS API";
+    return { ok: true, message: `Connected via ${via}.` };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Could not connect." };
   }
