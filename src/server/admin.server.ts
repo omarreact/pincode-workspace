@@ -283,6 +283,7 @@ export async function listAudit(userId: string) {
   return rows.map((row) => ({
     id: str(row, "id"),
     actor: str(row, "actor"),
+    actorId: str(row, "user_id"),
     action: str(row, "action"),
     detail: str(row, "detail"),
     createdAt: instant(row.created_at),
@@ -368,6 +369,7 @@ export async function listBackups(userId: string) {
     note: str(row, "note"),
     sizeBytes: num(row, "size_bytes"),
     actor: str(row, "actor"),
+    actorId: str(row, "user_id"),
     createdAt: instant(row.created_at),
     location: str(row, "location") || "database",
     checksum: str(row, "checksum"),

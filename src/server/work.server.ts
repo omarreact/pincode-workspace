@@ -78,7 +78,7 @@ export async function getProject(userId: string, id: string) {
   `;
   const milestones = await sql<Row>`select * from milestones where project_id = ${id} order by due_date nulls last`;
   const activity = await sql<Row>`
-    select a.detail, a.action, a.created_at, coalesce(m.name, '') as actor
+    select a.detail, a.action, a.created_at, a.user_id, coalesce(m.name, '') as actor
     from activity a left join members m on m.user_id = a.user_id
     where a.project_id = ${id}
     order by a.created_at desc limit 20
@@ -107,6 +107,7 @@ export async function getProject(userId: string, id: string) {
       action: str(row, "action"),
       detail: str(row, "detail"),
       actor: str(row, "actor"),
+      actorId: str(row, "user_id"),
       createdAt: instant(row.created_at),
     })),
     channelId: channel[0] ? str(channel[0], "id") : null,
@@ -503,6 +504,7 @@ export async function getTask(userId: string, id: string) {
       action: str(row, "action"),
       detail: str(row, "detail"),
       actor: str(row, "actor"),
+      actorId: str(row, "user_id"),
       createdAt: instant(row.created_at),
     })),
     dependencies: deps.map((row) => ({ id: str(row, "depends_on_id"), title: str(row, "title"), status: str(row, "status") })),

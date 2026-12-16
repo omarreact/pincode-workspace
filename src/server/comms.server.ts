@@ -441,6 +441,7 @@ export async function listFiles(userId: string, input: { folderId?: string; view
         action: str(row, "action"),
         detail: str(row, "detail"),
         actor: str(row, "actor"),
+        actorId: str(row, "user_id"),
         fileName: str(row, "file_name"),
         fileId: strOrNull(row, "file_id"),
         createdAt: instant(row.created_at),

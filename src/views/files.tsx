@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Cloud } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Card, Empty, Field, Input, Page, Select } from "@/components/ui";
+import { UserAvatar } from "@/components/user-avatar";
 import { bytes, errText, shortStamp } from "@/lib/workspace/format";
 import { saveToDrive, shareDriveFile } from "@/lib/drive";
 import { UploadTray } from "@/components/upload-tray";
@@ -78,7 +79,7 @@ export function FilesPage({ view = "browse", folder, project }: { view?: string;
       <UploadTray items={queue.items} onCancel={queue.cancel} onRetry={queue.retry} className="mt-3" />
       {view === "activity" ? (
         <Card>
-          {(data?.activity ?? []).map((item) => <p key={item.id} className="border-t border-line py-2 text-sm first:border-0">{item.actor} {item.action} {item.detail} <span className="text-xs text-muted">{shortStamp(item.createdAt)}</span></p>)}
+          {(data?.activity ?? []).map((item) => <div key={item.id} className="flex items-center gap-3 border-t border-line py-2.5 first:border-t-0"><UserAvatar userId={item.actorId} name={item.actor} size={32} /><p className="min-w-0 flex-1 text-sm">{item.actor} {item.action} {item.detail}</p><span className="shrink-0 text-xs text-muted">{shortStamp(item.createdAt)}</span></div>)}
         </Card>
       ) : (
         <div className="grid gap-2">
