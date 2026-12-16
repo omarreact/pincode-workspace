@@ -30,12 +30,14 @@ Recent work (commits `70e75e6` to `620a37d`):
 
 ## Open problem: cPanel is blocked by the host's bot check
 
-Calling the cPanel API from Vercel returns an HTML page, "One moment, please... Loader ... your request is being verified", from the host's Imunify360 protection. Tried `cpanel.akogs-fashion.com` and `akogs-fashion.com`. Account `akogsfas`, server `bdix10`, Softaculous is installed. **Do not try to bypass or switch off that check.** The owner was told to ask hosting support to exempt API calls (`/execute/` and `/json-api/` on port 2083) for the account.
+Calling the cPanel API from Vercel returns an HTML page, "One moment, please... Loader ... your request is being verified", from the host's Imunify360 protection. Tried `cpanel.akogs-fashion.com`, `akogs-fashion.com` and the real server name `bdix10.ebnserver.com` (2026-12-17): all give the same challenge, so it is server-wide and no host name avoids it. Account `akogsfas`, server `bdix10`, Softaculous is installed. **Do not try to bypass or switch off that check.** The owner was told to ask hosting support to exempt API calls (`/execute/` and `/json-api/` on port 2083) for the account.
 
 Options that remain:
 1. Wait for the host to exempt the API calls, then press **Test** on Integrations. The Hosting code has never run against a live cPanel, so expect small fixes (Cron, Redirects and the WordPress unzip steps are the likeliest).
 2. Build an SSH-based connection (the owner would authorize a key under cPanel **SSH Access**; many shared plans have SSH off, so check that first) and run `uapi` over SSH instead of HTTPS.
 3. Add a Softaculous install path to the WordPress tab.
+
+The owner also shared an SSH key pair in chat (named `chatgpt-codex-full-access`, passphrase-protected); they were told to delete that key in cPanel and never to paste keys in chat. If SSH is used, a new key pair must go on Integrations only.
 
 The owner's old cPanel API token was pasted in chat and must be revoked; a new one should only be pasted on Integrations.
 
