@@ -103,10 +103,14 @@ async function raw(c: Conn, path: string, init?: RequestInit): Promise<unknown> 
   });
   if (res.status === 401 || res.status === 403) throw new Error("cPanel rejected the username or API token.");
   if (!res.ok) throw new Error(`cPanel answered ${res.status}.`);
+  const body = await res.text();
   try {
-    return await res.json();
+    return JSON.parse(body.replace(/^\uFEFF/, "").trim());
   } catch {
-    throw new Error("cPanel sent a reply this page could not read.");
+    // Say what came back (page text only, never the token) so a wrong host or a login page is obvious.
+    const kind = res.headers.get("content-type")?.split(";")[0] ?? "unknown type";
+    const peek = body.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+    throw new Error(`cPanel at ${c.host} answered with ${kind} instead of data${peek ? `: "${peek}"` : ""}. Check the host name and username on Integrations.`);
   }
 }
 
