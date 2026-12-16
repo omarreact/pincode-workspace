@@ -145,6 +145,9 @@ export async function testIntegration(userId: string, input: { provider: string 
       result = token ? await probe("https://api.resend.com/domains", { authorization: `Bearer ${token}` }) : { ok: false, message: "No API key saved." };
       break;
     }
+    case "cpanel":
+      result = await (await import("./cpanel.server")).testCpanel(me.userId);
+      break;
     default:
       result = { ok: false, message: "This provider cannot be tested here." };
   }

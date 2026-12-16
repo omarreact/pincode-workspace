@@ -40,6 +40,7 @@ import { Route as WsAdminIndexRouteImport } from './routes/_ws/admin/index'
 import { Route as WsAdminBackupsRouteImport } from './routes/_ws/admin/backups'
 import { Route as WsAdminBrandingRouteImport } from './routes/_ws/admin/branding'
 import { Route as WsAdminHealthRouteImport } from './routes/_ws/admin/health'
+import { Route as WsAdminHostingRouteImport } from './routes/_ws/admin/hosting'
 import { Route as WsAdminIntegrationsRouteImport } from './routes/_ws/admin/integrations'
 import { Route as WsAdminLicensesRouteImport } from './routes/_ws/admin/licenses'
 import { Route as WsAdminRolesRouteImport } from './routes/_ws/admin/roles'
@@ -228,6 +229,11 @@ const WsAdminBrandingRoute = WsAdminBrandingRouteImport.update({
 const WsAdminHealthRoute = WsAdminHealthRouteImport.update({
   id: '/admin/health',
   path: '/admin/health',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsAdminHostingRoute = WsAdminHostingRouteImport.update({
+  id: '/admin/hosting',
+  path: '/admin/hosting',
   getParentRoute: () => WsRoute,
 } as any)
 const WsAdminIntegrationsRoute = WsAdminIntegrationsRouteImport.update({
@@ -432,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/branding': typeof WsAdminBrandingRoute
   '/admin/health': typeof WsAdminHealthRoute
+  '/admin/hosting': typeof WsAdminHostingRoute
   '/admin/integrations': typeof WsAdminIntegrationsRoute
   '/admin/licenses': typeof WsAdminLicensesRoute
   '/admin/roles': typeof WsAdminRolesRoute
@@ -498,6 +505,7 @@ export interface FileRoutesByTo {
   '/admin/backups': typeof WsAdminBackupsRoute
   '/admin/branding': typeof WsAdminBrandingRoute
   '/admin/health': typeof WsAdminHealthRoute
+  '/admin/hosting': typeof WsAdminHostingRoute
   '/admin/integrations': typeof WsAdminIntegrationsRoute
   '/admin/licenses': typeof WsAdminLicensesRoute
   '/admin/roles': typeof WsAdminRolesRoute
@@ -566,6 +574,7 @@ export interface FileRoutesById {
   '/_ws/admin/backups': typeof WsAdminBackupsRoute
   '/_ws/admin/branding': typeof WsAdminBrandingRoute
   '/_ws/admin/health': typeof WsAdminHealthRoute
+  '/_ws/admin/hosting': typeof WsAdminHostingRoute
   '/_ws/admin/integrations': typeof WsAdminIntegrationsRoute
   '/_ws/admin/licenses': typeof WsAdminLicensesRoute
   '/_ws/admin/roles': typeof WsAdminRolesRoute
@@ -634,6 +643,7 @@ export interface FileRouteTypes {
     | '/admin/backups'
     | '/admin/branding'
     | '/admin/health'
+    | '/admin/hosting'
     | '/admin/integrations'
     | '/admin/licenses'
     | '/admin/roles'
@@ -700,6 +710,7 @@ export interface FileRouteTypes {
     | '/admin/backups'
     | '/admin/branding'
     | '/admin/health'
+    | '/admin/hosting'
     | '/admin/integrations'
     | '/admin/licenses'
     | '/admin/roles'
@@ -767,6 +778,7 @@ export interface FileRouteTypes {
     | '/_ws/admin/backups'
     | '/_ws/admin/branding'
     | '/_ws/admin/health'
+    | '/_ws/admin/hosting'
     | '/_ws/admin/integrations'
     | '/_ws/admin/licenses'
     | '/_ws/admin/roles'
@@ -1048,6 +1060,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsAdminHealthRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/admin/hosting': {
+      id: '/_ws/admin/hosting'
+      path: '/admin/hosting'
+      fullPath: '/admin/hosting'
+      preLoaderRoute: typeof WsAdminHostingRouteImport
+      parentRoute: typeof WsRoute
+    }
     '/_ws/admin/integrations': {
       id: '/_ws/admin/integrations'
       path: '/admin/integrations'
@@ -1312,6 +1331,7 @@ interface WsRouteChildren {
   WsAdminBackupsRoute: typeof WsAdminBackupsRoute
   WsAdminBrandingRoute: typeof WsAdminBrandingRoute
   WsAdminHealthRoute: typeof WsAdminHealthRoute
+  WsAdminHostingRoute: typeof WsAdminHostingRoute
   WsAdminIntegrationsRoute: typeof WsAdminIntegrationsRoute
   WsAdminLicensesRoute: typeof WsAdminLicensesRoute
   WsAdminRolesRoute: typeof WsAdminRolesRoute
@@ -1358,6 +1378,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsAdminBackupsRoute: WsAdminBackupsRoute,
   WsAdminBrandingRoute: WsAdminBrandingRoute,
   WsAdminHealthRoute: WsAdminHealthRoute,
+  WsAdminHostingRoute: WsAdminHostingRoute,
   WsAdminIntegrationsRoute: WsAdminIntegrationsRoute,
   WsAdminLicensesRoute: WsAdminLicensesRoute,
   WsAdminRolesRoute: WsAdminRolesRoute,

@@ -48,6 +48,17 @@ export const INTEGRATIONS: IntegrationProvider[] = [
     ],
   },
   {
+    id: "cpanel",
+    name: "cPanel hosting",
+    note: "Create sub-domains and databases and install WordPress from the Hosting page. Create the token in cPanel under Manage API Tokens and paste it here, never in chat.",
+    testable: true,
+    keys: [
+      { key: "CPANEL_HOST", label: "cPanel host name", hint: "For example cpanel.example.com" },
+      { key: "CPANEL_USER", label: "cPanel username" },
+      { key: "CPANEL_API_TOKEN", label: "API token", hint: "Shown only once by cPanel" },
+    ],
+  },
+  {
     id: "resend",
     name: "Resend",
     note: "Outgoing email.",

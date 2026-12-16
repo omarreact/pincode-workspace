@@ -610,6 +610,15 @@ export const testIntegration = createServerFn({ method: "POST" })
   .validator(pass<{ provider: string }>)
   .handler(async ({ context, data }) => (await import("./integrations.server")).testIntegration(context.userId, data));
 
+export const hostingOverview = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./cpanel.server")).hostingOverview(context.userId));
+
+export const installWordPress = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ label: string; rootDomain: string }>)
+  .handler(async ({ context, data }) => (await import("./cpanel.server")).installWordPress(context.userId, data));
+
 export const listTrash = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./trash.server")).listTrash(context.userId));
