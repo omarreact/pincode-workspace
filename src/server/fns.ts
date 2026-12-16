@@ -619,6 +619,24 @@ export const installWordPress = createServerFn({ method: "POST" })
   .validator(pass<{ label: string; rootDomain: string }>)
   .handler(async ({ context, data }) => (await import("./cpanel.server")).installWordPress(context.userId, data));
 
+export const hostingCall = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ op: string; params?: Record<string, string>; confirm?: boolean }>)
+  .handler(async ({ context, data }) => (await import("./cpanel.server")).hostingCall(context.userId, data));
+
+export const myHostingAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./cpanel.server")).myHostingAccess(context.userId));
+
+export const listHostingAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./cpanel.server")).listHostingAccess(context.userId));
+
+export const setHostingAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ userId: string; level: "none" | "view" | "manage" }>)
+  .handler(async ({ context, data }) => (await import("./cpanel.server")).setHostingAccess(context.userId, data));
+
 export const listTrash = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => (await import("./trash.server")).listTrash(context.userId));
