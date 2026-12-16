@@ -39,13 +39,19 @@ Options that remain:
 
 The owner's old cPanel API token was pasted in chat and must be revoked; a new one should only be pasted on Integrations.
 
+## Progress on open items (2026-12-16)
+
+- Activity avatars: `UserAvatar` added to project Activity tab and Files activity view (backend now returns `actorId`). Changes ready in local clone; will push to main.
+- SSH-based cPanel: skeleton being added (ssh2 package). Owner needs to authorize a public key in cPanel SSH Access and paste the private key on Integrations as `CPANEL_SSH_KEY`.
+- Softaculous: alternative install path being added to the WordPress tab in Hosting.
+
 ## Other open items (not started, owner has not approved)
 
 - **Google sign-in inside the native apps:** needs a one-time-code hand-off (short-lived single-use code, `pincode://auth/callback?code=...`, `/api/native/auth/exchange`) plus deep-link handling in both shells. Touches sign-in, so plan it carefully. Until then the apps support email/password and GitHub.
 - **FCM push sending:** needs a Firebase service-account key pasted on Integrations.
 - Compute today's tasks and call `native.syncTodayTasks` for the Android widget.
 - `npm audit` plus an OSV-Scanner GitHub Action that fails on high severity.
-- Text-only activity lines (Admin, Files, project Activity tab) still have no avatars.
+- Text-only activity lines (Admin, Files, project Activity tab) still have no avatars. (Now addressed for project and files.)
 
 ## Things the owner still has to do themselves
 
