@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, Empty, Field, Input, Page, Select } from "@/components/ui";
+import { UserAvatar } from "@/components/user-avatar";
 import { isAdmin } from "@/lib/workspace/pure";
 import { errText, minutesLabel, ROLE_LABEL, ROLES, shortStamp } from "@/lib/workspace/format";
 import { boot, inviteMember, issuePasswordReset, listDepartments, listInvites, listMembers, loadActivity, loadNotifications, loadWorkload, readAllNotifications, readNotification, renameDepartment, revokeInvite, updateMe, updateMember, mergeMembers, previewMemberMerge } from "@/server/fns";
@@ -24,10 +25,13 @@ export function TeamPage({ tab }: { tab?: string }) {
       {tab === "workload" ? (
         <div className="space-y-2">
           {(workload.data ?? []).map((row) => (
-            <Card key={row.userId} className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">{row.name}</p>
-                <p className="text-xs text-muted">{ROLE_LABEL[row.role] ?? row.role} · {row.department}</p>
+            <Card key={row.userId} className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <UserAvatar userId={row.userId} name={row.name} size={40} />
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{row.name}</p>
+                  <p className="text-xs text-muted">{ROLE_LABEL[row.role] ?? row.role} · {row.department}</p>
+                </div>
               </div>
               <p className="text-sm">{row.openTasks} open · {minutesLabel(row.minutesWeek)} this week</p>
             </Card>
@@ -76,9 +80,12 @@ export function TeamPage({ tab }: { tab?: string }) {
           <div className="grid gap-2">
             {(members.data ?? []).map((member) => (
               <Link key={member.userId} to="/team/$id" params={{ id: member.userId }} className="flex items-center justify-between rounded-md border border-line bg-surface px-3 py-3">
-                <span>
-                  <span className="block font-medium">{member.name}</span>
-                  <span className="text-xs text-muted">{member.email} · {member.jobTitle || "No title"} · {member.department}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <UserAvatar userId={member.userId} name={member.name} size={40} />
+                  <span className="min-w-0">
+                    <span className="block font-medium">{member.name}</span>
+                    <span className="text-xs text-muted">{member.email} · {member.jobTitle || "No title"} · {member.department}</span>
+                  </span>
                 </span>
                 <span className="text-right text-xs"><Badge tone={member.status === "active" ? "ok" : "warn"}>{member.status}</Badge><span className="mt-1 block text-muted">{ROLE_LABEL[member.role] ?? member.role}</span></span>
               </Link>
@@ -115,6 +122,7 @@ export function PersonPage({ id }: { id: string }) {
 
   return (
     <Page title={person.name} lede={`${person.email} · last active ${shortStamp(person.lastActiveAt)}`}>
+      <UserAvatar userId={person.userId} name={person.name} size={72} className="mb-1" />
       <Card>
         {self ? (
           <form className="grid gap-3 md:grid-cols-2" onSubmit={async (event) => {

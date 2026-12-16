@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { UserAvatar } from "@/components/user-avatar";
 import { Badge, Button, Card, Empty, Field, HealthPill, Input, Page, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canManageProjects, canWrite } from "@/lib/workspace/pure";
@@ -180,6 +181,7 @@ function MembersEditor({ projectId, current, people, canEdit, onSaved }: { proje
         {people.filter((person) => person.status === "active").map((person) => (
           <label key={person.userId} className="flex items-center gap-2 text-sm">
             <input type="checkbox" disabled={!canEdit} checked={ids.includes(person.userId)} onChange={(event) => setIds((list) => event.target.checked ? [...list, person.userId] : list.filter((id) => id !== person.userId))} />
+            <UserAvatar userId={person.userId} name={person.name} size={24} />
             {person.name}
           </label>
         ))}

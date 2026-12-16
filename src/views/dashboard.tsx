@@ -1,5 +1,6 @@
 import { CountUp } from "@/components/count-up";
 import { InlineLoader } from "@/components/preloader";
+import { UserAvatar } from "@/components/user-avatar";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Download, CheckSquare, Circle, FolderKanban, SlidersHorizontal, TriangleAlert, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -140,7 +141,7 @@ export function Dashboard({ search, onSearch }: { search: DashboardSearch; onSea
               <h2 className="mb-2 text-lg">Recent activity</h2>
               {dash.activity.length ? dash.activity.slice(0, 6).map((item) => (
                 <div key={item.id} className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent-ink">{(item.actor || "?").charAt(0).toUpperCase()}</span>
+                  <UserAvatar userId={item.actorId} name={item.actor} size={36} />
                   <p className="min-w-0 flex-1 text-sm"><span className="font-semibold">{item.actor}</span> <span className="text-muted">{item.detail}</span></p>
                   <span className="shrink-0 text-xs text-muted">{shortStamp(item.createdAt)}</span>
                 </div>

@@ -525,6 +525,7 @@ export async function activityFeed(userId: string) {
     detail: str(row, "detail"),
     projectId: str(row, "project_id") || null,
     actor: str(row, "actor"),
+    actorId: str(row, "user_id"),
     createdAt: instant(row.created_at),
   }));
 }

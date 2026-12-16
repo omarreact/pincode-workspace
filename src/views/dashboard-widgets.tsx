@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { UserAvatar } from "@/components/user-avatar";
 import { PRIORITY_LABEL } from "@/lib/workspace/format";
 
 import { loadMilestones } from "@/server/fns";
@@ -17,6 +18,7 @@ export type DashTask = {
   dueDate: string | null;
   status: string;
   priority: string;
+  assigneeId?: string | null;
   assigneeName: string | null;
   subtaskTotal: number;
   subtaskDone: number;
@@ -35,9 +37,6 @@ const PRIORITY_TONE: Record<string, string> = {
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 
-function initials(name: string | null | undefined) {
-  return (name || "?").trim().charAt(0).toUpperCase();
-}
 
 function Panel({ title, action, children, className = "" }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -90,7 +89,7 @@ export function AssignmentsCard({ tasks, mineOnly }: { tasks: DashTask[]; mineOn
                 <span className="mt-1.5 flex items-center gap-2 text-xs text-muted">
                   <span className="rounded-full border border-line px-2 py-0.5 text-ink/80">{task.projectCode}</span>
                   {task.dueDate ? <span className={task.dueDate.slice(0, 10) < today ? "text-danger" : ""}>{task.dueDate.slice(5, 10).replace("-", "/")}</span> : <span>No due date</span>}
-                  {task.assigneeName ? <span className="ml-auto grid size-5 place-items-center rounded-full bg-accent-soft text-[10px] font-bold text-accent-ink" title={task.assigneeName}>{initials(task.assigneeName)}</span> : null}
+                  {task.assigneeName ? <UserAvatar userId={task.assigneeId} name={task.assigneeName} size={22} className="ml-auto" /> : null}
                 </span>
               </Link>
             </li>

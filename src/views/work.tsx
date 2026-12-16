@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { UserAvatar } from "@/components/user-avatar";
 import { Badge, Button, Card, DuePill, Empty, Field, Input, Modal, Page, priorityTone, Select, statusTone, Textarea } from "@/components/ui";
 import { useUi } from "@/lib/workspace/ui-store";
 import { canWrite } from "@/lib/workspace/pure";
@@ -113,7 +114,7 @@ export function TasksPage({ search, onSearch }: { search: TaskSearch; onSearch: 
                   </td>
                   <td className="p-3"><Badge tone={statusTone(task.status)}>{labelOf(TASK_STATUS_LABEL, task.status)}</Badge></td>
                   <td className="p-3"><Badge tone={priorityTone(task.priority)}>{labelOf(PRIORITY_LABEL, task.priority)}</Badge></td>
-                  <td className="p-3">{task.assigneeName || "—"}</td>
+                  <td className="p-3">{task.assigneeName ? <span className="flex items-center gap-2"><UserAvatar userId={task.assigneeId} name={task.assigneeName} size={24} />{task.assigneeName}</span> : "—"}</td>
                   <td className="p-3"><span className="mr-2">{shortDate(task.dueDate)}</span><DuePill due={task.dueDate} status={task.status} /></td>
                 </tr>
               ))}
@@ -170,7 +171,7 @@ export function BoardPage({ projectId, onProject }: { projectId?: string; onProj
                   className="block w-full rounded-md border border-line bg-surface p-3 text-left"
                 >
                   <p className="text-sm font-medium">{task.title}</p>
-                  <p className="mt-1 text-xs text-muted">{task.projectCode} · {task.assigneeName || "Unassigned"}</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">{task.assigneeName ? <UserAvatar userId={task.assigneeId} name={task.assigneeName} size={18} /> : null}{task.projectCode} · {task.assigneeName || "Unassigned"}</p>
                   {isOverdue(task.dueDate, task.status) ? <p className="mt-1 text-xs text-danger">Overdue {shortDate(task.dueDate)}</p> : null}
                 </button>
               ))}
@@ -478,7 +479,7 @@ export function TaskDrawer({ id, onClose }: { id: string; onClose: () => void })
           </div>
           <div>
             <h3 className="text-sm font-semibold">Comments</h3>
-            {detail.comments.map((item) => <p key={item.id} className="mt-2 text-sm"><span className="font-medium">{item.author}</span> {item.body}</p>)}
+            {detail.comments.map((item) => <p key={item.id} className="mt-2 flex items-start gap-2 text-sm"><UserAvatar userId={item.userId} name={item.author} size={26} className="mt-0.5" /><span><span className="font-medium">{item.author}</span> {item.body}</span></p>)}
             <form className="mt-2 flex gap-2" onSubmit={async (event) => {
               event.preventDefault();
               await addComment({ data: { taskId: id, body: comment } });
