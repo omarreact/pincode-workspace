@@ -328,6 +328,7 @@ function WordPress({ canManage }: { canManage: boolean }) {
   const [root, setRoot] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
+  const [useSoft, setUseSoft] = useState(true);
   if (data.isPending) return <div className="h-24 animate-pulse rounded-md bg-surface-2" />;
   if (data.isError) return <Problem error={data.error} />;
   if (!canManage) return <Empty title="View only" body="You need manage access to install WordPress." />;
@@ -341,13 +342,17 @@ function WordPress({ canManage }: { canManage: boolean }) {
         const target = `${label.trim().toLowerCase()}.${rootDomain}`;
         if (!window.confirm(`Install a new WordPress at ${target}? This creates a sub-domain, a database and a database user. Nothing existing is changed.`)) return;
         setBusy(true); setDone(null);
-        try { setDone(await installWordPress({ data: { label, rootDomain } })); setLabel(""); await refresh(); } catch (error) { toast.error(errText(error)); } finally { setBusy(false); }
+        try { setDone(await installWordPress({ data: { label, rootDomain, useSoftaculous: useSoft } })); setLabel(""); await refresh(); } catch (error) { toast.error(errText(error)); } finally { setBusy(false); }
       }}>
         <Field label="Sub-domain name"><Input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="client1" required pattern="[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?" /></Field>
         <Field label="Domain"><Select value={rootDomain} onChange={(e) => setRoot(e.target.value)}>{domains.map((d) => <option key={d.domain} value={d.domain}>{d.domain}</option>)}</Select></Field>
+        <label className="flex items-center gap-2 text-xs text-muted">
+          <input type="checkbox" checked={useSoft} onChange={(e) => setUseSoft(e.target.checked)} />
+          Prefer Softaculous (SSH)
+        </label>
         <Button type="submit" disabled={busy || !label || !rootDomain}>{busy ? "Installing…" : "Install WordPress"}</Button>
       </form>
-      <p className="mt-2 text-xs text-muted">Downloads the official WordPress, checks its checksum, creates the database and writes the settings file. You finish the site title and admin account in the browser. It can take up to a minute.</p>
+      <p className="mt-2 text-xs text-muted">Prefer Softaculous when an SSH key is connected (faster, host-managed). Otherwise downloads the official WordPress, checks its checksum, creates the database and writes the settings file. You finish the site title and admin account in the browser.</p>
       {done ? (
         <div className="mt-4 rounded-md border border-line bg-surface-2 p-3 text-sm">
           <p className="font-semibold">WordPress files are ready.</p>

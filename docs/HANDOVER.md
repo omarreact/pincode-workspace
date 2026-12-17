@@ -48,7 +48,7 @@ The owner's old cPanel API token was pasted in chat and must be revoked; a new o
 
 - Activity avatars: pushed to main (`012a7f1`). Project Activity tab and Files activity now show `UserAvatar`.
 - SSH-based cPanel: implemented. Save `CPANEL_SSH_PRIVATE_KEY` (and optional passphrase) on Integrations. `uapi` calls use SSH when the key is present. Test reports "Connected via SSH".
-- Softaculous: still pending. Current WordPress install uses official zip + Fileman.
+- Softaculous: path added (2026-12-17). WordPress tab has a "Prefer Softaculous (SSH)" checkbox. When SSH key is present it tries the Softaculous CLI over SSH; on any failure it falls back to the official zip + Fileman path.
 - Imunify360 challenge message improved: error now explicitly mentions the bot check and recommends SSH or host exemption.
 
 ## Other open items (not started, owner has not approved)

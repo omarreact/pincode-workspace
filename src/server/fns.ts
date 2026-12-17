@@ -616,7 +616,7 @@ export const hostingOverview = createServerFn({ method: "POST" })
 
 export const installWordPress = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator(pass<{ label: string; rootDomain: string }>)
+  .validator(pass<{ label: string; rootDomain: string; useSoftaculous?: boolean }>)
   .handler(async ({ context, data }) => (await import("./cpanel.server")).installWordPress(context.userId, data));
 
 export const hostingCall = createServerFn({ method: "POST" })

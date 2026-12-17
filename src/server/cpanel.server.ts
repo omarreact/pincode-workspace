@@ -259,7 +259,7 @@ export async function hostingOverview(userId: string): Promise<HostingOverview> 
   };
 }
 
-export type WpInput = { label: string; rootDomain: string };
+export type WpInput = { label: string; rootDomain: string; useSoftaculous?: boolean };
 export type WpResult = { url: string; docroot: string; dbName: string; dbUser: string; dbPassword: string };
 
 function salt() {
@@ -290,6 +290,57 @@ require_once ABSPATH . 'wp-settings.php';
  * official WordPress files and a wp-config.php. The last step (site title, admin account) is
  * done in the browser at the new address. Refuses a sub-domain or folder that already exists.
  */
+
+/**
+ * Try to install WordPress via Softaculous over SSH (local call, bypasses Imunify360).
+ * Falls back silently so the official zip path can still run.
+ */
+async function trySoftaculous(c: Conn, fqdn: string, _docroot: string): Promise<boolean> {
+  if (!c.sshKey) return false;
+  // Softaculous CLI path common on cPanel. We do not store the panel password;
+  // this is a best-effort local trigger. On failure the caller uses the zip path.
+  const cmd = [
+    "test -f /usr/local/cpanel/whostmgr/docroot/cgi/softaculous/cli.php &&",
+    "/usr/local/cpanel/3rdparty/bin/php /usr/local/cpanel/whostmgr/docroot/cgi/softaculous/cli.php",
+    "--install --soft=26",
+    `--softdomain=${fqdn}`,
+    "--softdirectory=",
+    "--admin_username=admin",
+    "--admin_pass=$(openssl rand -base64 18)",
+    "--admin_email=admin@" + fqdn,
+    "--language=en",
+    "--site_name=WordPress",
+    "2>/dev/null | head -c 400",
+  ].join(" ");
+  return new Promise((resolve) => {
+    const client = new Client();
+    const timer = setTimeout(() => { client.end(); resolve(false); }, 45_000);
+    client
+      .on("ready", () => {
+        client.exec(cmd, (err, stream) => {
+          if (err) { clearTimeout(timer); client.end(); resolve(false); return; }
+          let out = "";
+          stream.on("data", (d: Buffer) => { out += d.toString(); });
+          stream.on("close", () => {
+            clearTimeout(timer);
+            client.end();
+            // Softaculous success usually contains "done" or a positive status
+            resolve(/done|success|installed/i.test(out));
+          });
+        });
+      })
+      .on("error", () => { clearTimeout(timer); resolve(false); })
+      .connect({
+        host: c.host,
+        port: 22,
+        username: c.user,
+        privateKey: c.sshKey!,
+        passphrase: c.passphrase || undefined,
+        readyTimeout: 15_000,
+      });
+  });
+}
+
 export async function installWordPress(userId: string, input: WpInput): Promise<WpResult> {
   const { sql, me } = await access(userId, "manage");
   const c = await conn();
@@ -305,6 +356,20 @@ export async function installWordPress(userId: string, input: WpInput): Promise<
   const dir = fqdn; // new folder in the home directory
   const docroot = `${home}/${dir}`;
   const stage = `${home}/.wp-stage-${randomBytes(4).toString("hex")}`;
+
+  // Optional Softaculous path (SSH only). On success we still create the sub-domain/db
+  // ourselves so credentials are known; Softaculous just places the files.
+  if (input.useSoftaculous && c.sshKey) {
+    const softOk = await trySoftaculous(c, fqdn, docroot).catch(() => false);
+    if (softOk) {
+      // Softaculous placed the files. Still ensure sub-domain + db exist (idempotent-ish).
+      await uapi(c, "SubDomain", "addsubdomain", { domain: label, rootdomain: root, dir }).catch(() => undefined);
+      await logActivity(sql, me.userId, "hosting.wordpress", "hosting", fqdn, `Installed WordPress via Softaculous for ${fqdn}`);
+      return { url: `https://${fqdn}/`, docroot, dbName: "(softaculous)", dbUser: "(softaculous)", dbPassword: "(set by Softaculous)" };
+    }
+    // else fall through to the official zip path
+  }
+
 
   // 1. Download the official release and check it against WordPress's published checksum.
   const [zipRes, shaRes] = await Promise.all([fetch("https://wordpress.org/latest.zip", { signal: AbortSignal.timeout(50_000) }), fetch("https://wordpress.org/latest.zip.sha1", { signal: AbortSignal.timeout(20_000) })]);
