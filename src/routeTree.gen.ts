@@ -56,6 +56,7 @@ import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
 import { Route as WsInfraAiToolsRouteImport } from './routes/_ws/infra/ai-tools'
 import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
+import { Route as WsInfraGoogleBusinessRouteImport } from './routes/_ws/infra/google-business'
 import { Route as WsInfraMediaRouteImport } from './routes/_ws/infra/media'
 import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
@@ -101,6 +102,11 @@ import { Route as ApiInfraCpanelUploadRouteImport } from './routes/api/infra/cpa
 import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
+import { Route as ApiInfraGoogleBusinessAiFormatRouteImport } from './routes/api/infra/google-business/ai-format'
+import { Route as ApiInfraGoogleBusinessLocationRouteImport } from './routes/api/infra/google-business/location'
+import { Route as ApiInfraGoogleBusinessPreviewRouteImport } from './routes/api/infra/google-business/preview'
+import { Route as ApiInfraGoogleBusinessPublishRouteImport } from './routes/api/infra/google-business/publish'
+import { Route as ApiInfraGoogleBusinessStatusRouteImport } from './routes/api/infra/google-business/status'
 import { Route as ApiInfraHostingDnsRouteImport } from './routes/api/infra/hosting/dns'
 import { Route as ApiInfraMediaListRouteImport } from './routes/api/infra/media/list'
 import { Route as ApiInfraMediaSignRouteImport } from './routes/api/infra/media/sign'
@@ -117,6 +123,8 @@ import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/a
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
 import { Route as ApiInfraGithubFilesIndexRouteImport } from './routes/api/infra/github/files/index'
 import { Route as ApiInfraGithubFilesWriteRouteImport } from './routes/api/infra/github/files/write'
+import { Route as ApiInfraGoogleBusinessOauthCallbackRouteImport } from './routes/api/infra/google-business/oauth/callback'
+import { Route as ApiInfraGoogleBusinessOauthStartRouteImport } from './routes/api/infra/google-business/oauth/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -353,6 +361,11 @@ const WsInfraControlPlaneRoute = WsInfraControlPlaneRouteImport.update({
   path: '/control-plane',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraGoogleBusinessRoute = WsInfraGoogleBusinessRouteImport.update({
+  id: '/google-business',
+  path: '/google-business',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraMediaRoute = WsInfraMediaRouteImport.update({
   id: '/media',
   path: '/media',
@@ -587,6 +600,36 @@ const ApiInfraGithubRepositoriesRoute =
     path: '/api/infra/github/repositories',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInfraGoogleBusinessAiFormatRoute =
+  ApiInfraGoogleBusinessAiFormatRouteImport.update({
+    id: '/api/infra/google-business/ai-format',
+    path: '/api/infra/google-business/ai-format',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessLocationRoute =
+  ApiInfraGoogleBusinessLocationRouteImport.update({
+    id: '/api/infra/google-business/location',
+    path: '/api/infra/google-business/location',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessPreviewRoute =
+  ApiInfraGoogleBusinessPreviewRouteImport.update({
+    id: '/api/infra/google-business/preview',
+    path: '/api/infra/google-business/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessPublishRoute =
+  ApiInfraGoogleBusinessPublishRouteImport.update({
+    id: '/api/infra/google-business/publish',
+    path: '/api/infra/google-business/publish',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessStatusRoute =
+  ApiInfraGoogleBusinessStatusRouteImport.update({
+    id: '/api/infra/google-business/status',
+    path: '/api/infra/google-business/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiInfraHostingDnsRoute = ApiInfraHostingDnsRouteImport.update({
   id: '/api/infra/hosting/dns',
   path: '/api/infra/hosting/dns',
@@ -675,6 +718,18 @@ const ApiInfraGithubFilesWriteRoute =
     path: '/api/infra/github/files/write',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInfraGoogleBusinessOauthCallbackRoute =
+  ApiInfraGoogleBusinessOauthCallbackRouteImport.update({
+    id: '/api/infra/google-business/oauth/callback',
+    path: '/api/infra/google-business/oauth/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessOauthStartRoute =
+  ApiInfraGoogleBusinessOauthStartRouteImport.update({
+    id: '/api/infra/google-business/oauth/start',
+    path: '/api/infra/google-business/oauth/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -719,6 +774,7 @@ export interface FileRoutesByFullPath {
   '/files/$id': typeof WsFilesIdRoute
   '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
@@ -766,6 +822,11 @@ export interface FileRoutesByFullPath {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
@@ -783,6 +844,8 @@ export interface FileRoutesByFullPath {
   '/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -827,6 +890,7 @@ export interface FileRoutesByTo {
   '/files/$id': typeof WsFilesIdRoute
   '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
@@ -874,6 +938,11 @@ export interface FileRoutesByTo {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
@@ -891,6 +960,8 @@ export interface FileRoutesByTo {
   '/infra/hosting': typeof WsInfraHostingIndexRoute
   '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
   '/api/infra/github/files': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRoutesById {
@@ -938,6 +1009,7 @@ export interface FileRoutesById {
   '/_ws/files/$id': typeof WsFilesIdRoute
   '/_ws/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/_ws/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/_ws/infra/media': typeof WsInfraMediaRoute
   '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
@@ -985,6 +1057,11 @@ export interface FileRoutesById {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
@@ -1002,6 +1079,8 @@ export interface FileRoutesById {
   '/_ws/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRouteTypes {
@@ -1049,6 +1128,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/infra/ai-tools'
     | '/infra/control-plane'
+    | '/infra/google-business'
     | '/infra/media'
     | '/infra/vercel'
     | '/knowledge/$id'
@@ -1096,6 +1176,11 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
@@ -1113,6 +1198,8 @@ export interface FileRouteTypes {
     | '/infra/hosting/'
     | '/infra/repositories/'
     | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
     | '/api/infra/github/files/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1157,6 +1244,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/infra/ai-tools'
     | '/infra/control-plane'
+    | '/infra/google-business'
     | '/infra/media'
     | '/infra/vercel'
     | '/knowledge/$id'
@@ -1204,6 +1292,11 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
@@ -1221,6 +1314,8 @@ export interface FileRouteTypes {
     | '/infra/hosting'
     | '/infra/repositories'
     | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
     | '/api/infra/github/files'
   id:
     | '__root__'
@@ -1267,6 +1362,7 @@ export interface FileRouteTypes {
     | '/_ws/files/$id'
     | '/_ws/infra/ai-tools'
     | '/_ws/infra/control-plane'
+    | '/_ws/infra/google-business'
     | '/_ws/infra/media'
     | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
@@ -1314,6 +1410,11 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
@@ -1331,6 +1432,8 @@ export interface FileRouteTypes {
     | '/_ws/infra/hosting/'
     | '/_ws/infra/repositories/'
     | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
     | '/api/infra/github/files/'
   fileRoutesById: FileRoutesById
 }
@@ -1373,6 +1476,11 @@ export interface RootRouteChildren {
   ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
+  ApiInfraGoogleBusinessAiFormatRoute: typeof ApiInfraGoogleBusinessAiFormatRoute
+  ApiInfraGoogleBusinessLocationRoute: typeof ApiInfraGoogleBusinessLocationRoute
+  ApiInfraGoogleBusinessPreviewRoute: typeof ApiInfraGoogleBusinessPreviewRoute
+  ApiInfraGoogleBusinessPublishRoute: typeof ApiInfraGoogleBusinessPublishRoute
+  ApiInfraGoogleBusinessStatusRoute: typeof ApiInfraGoogleBusinessStatusRoute
   ApiInfraHostingDnsRoute: typeof ApiInfraHostingDnsRoute
   ApiInfraMediaListRoute: typeof ApiInfraMediaListRoute
   ApiInfraMediaSignRoute: typeof ApiInfraMediaSignRoute
@@ -1388,6 +1496,8 @@ export interface RootRouteChildren {
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
   ApiInfraGithubFilesWriteRoute: typeof ApiInfraGithubFilesWriteRoute
+  ApiInfraGoogleBusinessOauthCallbackRoute: typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  ApiInfraGoogleBusinessOauthStartRoute: typeof ApiInfraGoogleBusinessOauthStartRoute
   ApiInfraGithubFilesIndexRoute: typeof ApiInfraGithubFilesIndexRoute
 }
 
@@ -1722,6 +1832,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraControlPlaneRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/google-business': {
+      id: '/_ws/infra/google-business'
+      path: '/google-business'
+      fullPath: '/infra/google-business'
+      preLoaderRoute: typeof WsInfraGoogleBusinessRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/media': {
       id: '/_ws/infra/media'
       path: '/media'
@@ -2037,6 +2154,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraGithubRepositoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/google-business/ai-format': {
+      id: '/api/infra/google-business/ai-format'
+      path: '/api/infra/google-business/ai-format'
+      fullPath: '/api/infra/google-business/ai-format'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessAiFormatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/location': {
+      id: '/api/infra/google-business/location'
+      path: '/api/infra/google-business/location'
+      fullPath: '/api/infra/google-business/location'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessLocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/preview': {
+      id: '/api/infra/google-business/preview'
+      path: '/api/infra/google-business/preview'
+      fullPath: '/api/infra/google-business/preview'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/publish': {
+      id: '/api/infra/google-business/publish'
+      path: '/api/infra/google-business/publish'
+      fullPath: '/api/infra/google-business/publish'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessPublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/status': {
+      id: '/api/infra/google-business/status'
+      path: '/api/infra/google-business/status'
+      fullPath: '/api/infra/google-business/status'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/hosting/dns': {
       id: '/api/infra/hosting/dns'
       path: '/api/infra/hosting/dns'
@@ -2149,12 +2301,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraGithubFilesWriteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/google-business/oauth/callback': {
+      id: '/api/infra/google-business/oauth/callback'
+      path: '/api/infra/google-business/oauth/callback'
+      fullPath: '/api/infra/google-business/oauth/callback'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessOauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/oauth/start': {
+      id: '/api/infra/google-business/oauth/start'
+      path: '/api/infra/google-business/oauth/start'
+      fullPath: '/api/infra/google-business/oauth/start'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessOauthStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface WsInfraRouteChildren {
   WsInfraAiToolsRoute: typeof WsInfraAiToolsRoute
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
+  WsInfraGoogleBusinessRoute: typeof WsInfraGoogleBusinessRoute
   WsInfraMediaRoute: typeof WsInfraMediaRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
@@ -2167,6 +2334,7 @@ interface WsInfraRouteChildren {
 const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraAiToolsRoute: WsInfraAiToolsRoute,
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
+  WsInfraGoogleBusinessRoute: WsInfraGoogleBusinessRoute,
   WsInfraMediaRoute: WsInfraMediaRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
@@ -2316,6 +2484,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
+  ApiInfraGoogleBusinessAiFormatRoute: ApiInfraGoogleBusinessAiFormatRoute,
+  ApiInfraGoogleBusinessLocationRoute: ApiInfraGoogleBusinessLocationRoute,
+  ApiInfraGoogleBusinessPreviewRoute: ApiInfraGoogleBusinessPreviewRoute,
+  ApiInfraGoogleBusinessPublishRoute: ApiInfraGoogleBusinessPublishRoute,
+  ApiInfraGoogleBusinessStatusRoute: ApiInfraGoogleBusinessStatusRoute,
   ApiInfraHostingDnsRoute: ApiInfraHostingDnsRoute,
   ApiInfraMediaListRoute: ApiInfraMediaListRoute,
   ApiInfraMediaSignRoute: ApiInfraMediaSignRoute,
@@ -2331,6 +2504,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
   ApiInfraGithubFilesWriteRoute: ApiInfraGithubFilesWriteRoute,
+  ApiInfraGoogleBusinessOauthCallbackRoute:
+    ApiInfraGoogleBusinessOauthCallbackRoute,
+  ApiInfraGoogleBusinessOauthStartRoute: ApiInfraGoogleBusinessOauthStartRoute,
   ApiInfraGithubFilesIndexRoute: ApiInfraGithubFilesIndexRoute,
 }
 export const routeTree = rootRouteImport
