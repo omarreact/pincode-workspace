@@ -44,6 +44,7 @@ import {
   Code2,
   LifeBuoy,
   Palette,
+  Network,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -55,13 +56,13 @@ import { UserButton } from "@/lib/auth/gates";
 import { canManageProjects, canWrite, isAdmin } from "@/lib/workspace/pure";
 import { useUi } from "@/lib/workspace/ui-store";
 import { errText, minutesLabel, PRIORITIES, PROJECT_STATUSES, ROLE_LABEL, TASK_STATUSES } from "@/lib/workspace/format";
-import { boot, createProject, getMyAvatar, myHostingAccess, createTask, listMembers, loadProjects, stopTimer } from "@/server/fns";
+import { boot, createProject, getMyAvatar, myHostingAccess, myInfraAccess, createTask, listMembers, loadProjects, stopTimer } from "@/server/fns";
 import { Badge, Button, Field, Input, Modal, Select, SkeletonPage, Textarea } from "./ui";
 import { BrandLockup, BrandMark } from "./brand";
 import { NearbyProvider } from "@/lib/nearby/provider";
 import { askNotificationPermission, installSoundUnlock, playSound, showSystemNotification } from "@/lib/sound";
 
-export type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean; hosting?: boolean };
+export type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; search?: Record<string, string>; admin?: boolean; hosting?: boolean; infra?: boolean };
 
 const GROUP_ICON: Record<string, LucideIcon> = {
   Workspace: LayoutDashboard,
@@ -74,6 +75,7 @@ const GROUP_ICON: Record<string, LucideIcon> = {
   Team: Users,
   Help: LifeBuoy,
   Administration: Shield,
+  Infrastructure: Network,
 };
 
 export const NAV: { label: string; items: NavItem[] }[] = [
@@ -145,6 +147,11 @@ export const NAV: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
+    // Owner and Super Admin only (the merged admin Control Center). The server checks again on every call.
+    label: "Infrastructure",
+    items: [{ to: "/infra", label: "Overview", icon: Network, infra: true }],
+  },
+  {
     label: "Development",
     items: [{ to: "/github", label: "GitHub", icon: Github }],
   },
@@ -200,6 +207,8 @@ export function WorkspaceFrame() {
   const avatar = useQuery({ queryKey: ["avatar"], queryFn: () => getMyAvatar(), staleTime: 5 * 60_000 });
   const hostingAccess = useQuery({ queryKey: ["hosting-me"], queryFn: () => myHostingAccess(), staleTime: 60_000 });
   const hostingLevel = hostingAccess.data?.level ?? "none";
+  const infraAccess = useQuery({ queryKey: ["infra-me"], queryFn: () => myInfraAccess(), staleTime: 60_000 });
+  const infraAllowed = infraAccess.data?.allowed === true;
   const ui = useUi();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const navRef = useRef<HTMLElement>(null);
@@ -327,7 +336,7 @@ export function WorkspaceFrame() {
         <nav ref={navRef} className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-3" aria-label="Main">
           {indicator ? <span aria-hidden className="pin-rail-ind" style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height }} /> : null}
           {NAV.map((group) => {
-            const items = group.items.filter((item) => (!item.admin || admin) && (!item.hosting || hostingLevel !== "none"));
+            const items = group.items.filter((item) => (!item.admin || admin) && (!item.hosting || hostingLevel !== "none") && (!item.infra || infraAllowed));
             if (!items.length) return null;
             const hasActive = items.some((item) => {
               const target = hrefOf(item.to, item.search);

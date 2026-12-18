@@ -22,6 +22,7 @@ import { Route as WsCalendarRouteImport } from './routes/_ws/calendar'
 import { Route as WsDashboardRouteImport } from './routes/_ws/dashboard'
 import { Route as WsGithubRouteImport } from './routes/_ws/github'
 import { Route as WsHelpRouteImport } from './routes/_ws/help'
+import { Route as WsInfraRouteImport } from './routes/_ws/infra'
 import { Route as WsMilestonesRouteImport } from './routes/_ws/milestones'
 import { Route as WsNearbyRouteImport } from './routes/_ws/nearby'
 import { Route as WsNotepadRouteImport } from './routes/_ws/notepad'
@@ -52,6 +53,7 @@ import { Route as WsChatIndexRouteImport } from './routes/_ws/chat/index'
 import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
+import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
 import { Route as WsMeetIndexRouteImport } from './routes/_ws/meet/index'
@@ -73,7 +75,9 @@ import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complet
 import { Route as ApiFilesContentRouteImport } from './routes/api/files/content'
 import { Route as ApiFilesUploadRouteImport } from './routes/api/files/upload'
 import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhook'
+import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
 import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
 
@@ -140,6 +144,11 @@ const WsGithubRoute = WsGithubRouteImport.update({
 const WsHelpRoute = WsHelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsInfraRoute = WsInfraRouteImport.update({
+  id: '/infra',
+  path: '/infra',
   getParentRoute: () => WsRoute,
 } as any)
 const WsMilestonesRoute = WsMilestonesRouteImport.update({
@@ -292,6 +301,11 @@ const WsFilesIdRoute = WsFilesIdRouteImport.update({
   path: '/files/$id',
   getParentRoute: () => WsRoute,
 } as any)
+const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsKnowledgeIndexRoute = WsKnowledgeIndexRouteImport.update({
   id: '/knowledge/',
   path: '/knowledge/',
@@ -397,11 +411,22 @@ const ApiGithubWebhookRoute = ApiGithubWebhookRouteImport.update({
   path: '/api/github/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraMonitoringRoute = ApiInfraMonitoringRouteImport.update({
+  id: '/api/infra/monitoring',
+  path: '/api/infra/monitoring',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
   id: '/api/native/shell-version',
   path: '/api/native/shell-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraControlPlaneCatalogRoute =
+  ApiInfraControlPlaneCatalogRouteImport.update({
+    id: '/api/infra/control-plane/catalog',
+    path: '/api/infra/control-plane/catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiNativePushRegisterDeviceTokenRoute =
   ApiNativePushRegisterDeviceTokenRouteImport.update({
     id: '/api/native/push/register-device-token',
@@ -427,6 +452,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
   '/help': typeof WsHelpRoute
+  '/infra': typeof WsInfraRouteWithChildren
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notepad': typeof WsNotepadRoute
@@ -471,14 +497,17 @@ export interface FileRoutesByFullPath {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin/': typeof WsAdminIndexRoute
   '/chat/': typeof WsChatIndexRoute
   '/files/': typeof WsFilesIndexRoute
+  '/infra/': typeof WsInfraIndexRoute
   '/knowledge/': typeof WsKnowledgeIndexRoute
   '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
@@ -539,14 +568,17 @@ export interface FileRoutesByTo {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin': typeof WsAdminIndexRoute
   '/chat': typeof WsChatIndexRoute
   '/files': typeof WsFilesIndexRoute
+  '/infra': typeof WsInfraIndexRoute
   '/knowledge': typeof WsKnowledgeIndexRoute
   '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
@@ -565,6 +597,7 @@ export interface FileRoutesById {
   '/_ws/dashboard': typeof WsDashboardRoute
   '/_ws/github': typeof WsGithubRoute
   '/_ws/help': typeof WsHelpRoute
+  '/_ws/infra': typeof WsInfraRouteWithChildren
   '/_ws/milestones': typeof WsMilestonesRoute
   '/_ws/nearby': typeof WsNearbyRoute
   '/_ws/notepad': typeof WsNotepadRoute
@@ -609,14 +642,17 @@ export interface FileRoutesById {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/_ws/admin/': typeof WsAdminIndexRoute
   '/_ws/chat/': typeof WsChatIndexRoute
   '/_ws/files/': typeof WsFilesIndexRoute
+  '/_ws/infra/': typeof WsInfraIndexRoute
   '/_ws/knowledge/': typeof WsKnowledgeIndexRoute
   '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
 }
@@ -635,6 +671,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/github'
     | '/help'
+    | '/infra'
     | '/milestones'
     | '/nearby'
     | '/notepad'
@@ -679,14 +716,17 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin/'
     | '/chat/'
     | '/files/'
+    | '/infra/'
     | '/knowledge/'
     | '/meet/'
     | '/projects/'
     | '/team/'
+    | '/api/infra/control-plane/catalog'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
   fileRoutesByTo: FileRoutesByTo
@@ -747,14 +787,17 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin'
     | '/chat'
     | '/files'
+    | '/infra'
     | '/knowledge'
     | '/meet'
     | '/projects'
     | '/team'
+    | '/api/infra/control-plane/catalog'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
   id:
@@ -772,6 +815,7 @@ export interface FileRouteTypes {
     | '/_ws/dashboard'
     | '/_ws/github'
     | '/_ws/help'
+    | '/_ws/infra'
     | '/_ws/milestones'
     | '/_ws/nearby'
     | '/_ws/notepad'
@@ -816,14 +860,17 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/_ws/admin/'
     | '/_ws/chat/'
     | '/_ws/files/'
+    | '/_ws/infra/'
     | '/_ws/knowledge/'
     | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
+    | '/api/infra/control-plane/catalog'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
   fileRoutesById: FileRoutesById
@@ -849,7 +896,9 @@ export interface RootRouteChildren {
   ApiFilesContentRoute: typeof ApiFilesContentRoute
   ApiFilesUploadRoute: typeof ApiFilesUploadRoute
   ApiGithubWebhookRoute: typeof ApiGithubWebhookRoute
+  ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
 }
@@ -945,6 +994,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof WsHelpRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/infra': {
+      id: '/_ws/infra'
+      path: '/infra'
+      fullPath: '/infra'
+      preLoaderRoute: typeof WsInfraRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/milestones': {
@@ -1157,6 +1213,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsFilesIdRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/infra/': {
+      id: '/_ws/infra/'
+      path: '/'
+      fullPath: '/infra/'
+      preLoaderRoute: typeof WsInfraIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/knowledge/': {
       id: '/_ws/knowledge/'
       path: '/knowledge'
@@ -1304,11 +1367,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/monitoring': {
+      id: '/api/infra/monitoring'
+      path: '/api/infra/monitoring'
+      fullPath: '/api/infra/monitoring'
+      preLoaderRoute: typeof ApiInfraMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/native/shell-version': {
       id: '/api/native/shell-version'
       path: '/api/native/shell-version'
       fullPath: '/api/native/shell-version'
       preLoaderRoute: typeof ApiNativeShellVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/control-plane/catalog': {
+      id: '/api/infra/control-plane/catalog'
+      path: '/api/infra/control-plane/catalog'
+      fullPath: '/api/infra/control-plane/catalog'
+      preLoaderRoute: typeof ApiInfraControlPlaneCatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/native/push/register-device-token': {
@@ -1328,6 +1405,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface WsInfraRouteChildren {
+  WsInfraIndexRoute: typeof WsInfraIndexRoute
+}
+
+const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraIndexRoute: WsInfraIndexRoute,
+}
+
+const WsInfraRouteWithChildren =
+  WsInfraRoute._addFileChildren(WsInfraRouteChildren)
+
 interface WsRouteChildren {
   WsActivityRoute: typeof WsActivityRoute
   WsBoardRoute: typeof WsBoardRoute
@@ -1335,6 +1423,7 @@ interface WsRouteChildren {
   WsDashboardRoute: typeof WsDashboardRoute
   WsGithubRoute: typeof WsGithubRoute
   WsHelpRoute: typeof WsHelpRoute
+  WsInfraRoute: typeof WsInfraRouteWithChildren
   WsMilestonesRoute: typeof WsMilestonesRoute
   WsNearbyRoute: typeof WsNearbyRoute
   WsNotepadRoute: typeof WsNotepadRoute
@@ -1382,6 +1471,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsDashboardRoute: WsDashboardRoute,
   WsGithubRoute: WsGithubRoute,
   WsHelpRoute: WsHelpRoute,
+  WsInfraRoute: WsInfraRouteWithChildren,
   WsMilestonesRoute: WsMilestonesRoute,
   WsNearbyRoute: WsNearbyRoute,
   WsNotepadRoute: WsNotepadRoute,
@@ -1445,7 +1535,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesContentRoute: ApiFilesContentRoute,
   ApiFilesUploadRoute: ApiFilesUploadRoute,
   ApiGithubWebhookRoute: ApiGithubWebhookRoute,
+  ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
 }

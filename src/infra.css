@@ -1,0 +1,520 @@
+/* Admin Control Center styles, scoped to the Infrastructure area (.infra). Generated from the
+   admin app's app/globals.css by prefixing every selector, so nothing leaks into Team pages. */
+.infra {color-scheme: light;
+  --brand-ink: #101714;
+  --brand-forest: #0d4033;
+  --brand-forest-green: #32885d;
+  --brand-green: #00b980;
+  --brand-green-dark: #008f64;
+  --brand-accent: #22b573;
+  --brand-blue: #147ce5;
+  --brand-paper: #f8faf8;
+  --brand-surface: #ffffff;
+  --brand-mint: #e6f7ee;
+  --brand-mint-strong: #dff8ef;
+  --brand-muted: #66766d;
+  --brand-border: #dce9e0;
+  --brand-shadow: 0 18px 55px rgba(13,64,51,.07);}
+.infra, .infra * {box-sizing:border-box}
+.infra {scroll-behavior:smooth}
+.infra {margin:0; background:var(--brand-paper); color:var(--brand-ink); font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; -webkit-font-smoothing:antialiased}
+.infra a {color:inherit; text-decoration:none}
+.infra button, .infra input, .infra select, .infra textarea {font:inherit}
+.infra button {cursor:pointer}
+.infra :where(a,button,input,select,textarea):focus-visible {outline:3px solid var(--brand-green); outline-offset:3px}
+.infra ::selection {background:#baf0d9; color:var(--brand-forest)}
+.infra .appShell {min-height:100vh; display:flex; background:var(--brand-paper)}
+.infra .sidebar {position:sticky; top:0; height:100vh; overflow-y:auto; width:260px; flex-shrink:0; display:flex; flex-direction:column; padding:30px 18px; background:linear-gradient(166deg,#0d4033 0%,#101714 100%); border-right:1px solid #276247; color:#fff}
+.infra .identity {display:flex; align-items:center; gap:12px; padding:0 12px 47px; font-size:20px; font-weight:800; letter-spacing:-.8px; color:#fff}
+.infra .identity small {display:block; font-size:9px; letter-spacing:2.4px; color:#b6d7c2; margin-top:4px}
+.infra .muted {color:#bedbca}
+.infra .brandmark {display:grid; place-items:center; flex-shrink:0; width:55px; height:55px; background:linear-gradient(140deg,var(--brand-green),var(--brand-accent)); color:var(--brand-forest); border-radius:17px; font-size:34px; font-weight:900; box-shadow:0 12px 26px rgba(0,185,128,.18)}
+.infra .brandmark span {color:#e6f7ee}
+.infra .brandmark.small {width:35px; height:35px; border-radius:10px; font-size:23px}
+.infra .sideHeading {padding:0 14px; margin-bottom:14px; color:#b6d7c2; font-size:10px; font-weight:700; letter-spacing:1.6px}
+.infra .sideHeading.second {margin-top:36px}
+.infra .sideLink {display:flex; align-items:center; gap:13px; padding:13px 14px; margin-bottom:4px; border-radius:10px; color:#d8eddf; font-size:13px; font-weight:600; transition:background .18s,color .18s,transform .18s}
+.infra .sideLink:hover, .infra .sideLink.selected {background:rgba(0,185,128,.2); color:#fff}
+.infra .sideLink.selected {box-shadow:inset 3px 0 0 var(--brand-green)}
+.infra .count {margin-left:auto; color:#b6d7c2}
+.infra .sideLink svg:last-child:not(:first-child) {margin-left:auto}
+.infra .sidebarFoot {margin-top:auto; display:flex; gap:10px; align-items:center; color:#b6d7c2; font-size:11px; padding:18px 14px 12px; border-top:1px solid #276247}
+.infra .main {min-width:0; flex:1}
+.infra .topbar {position:sticky; top:0; z-index:15; height:78px; display:flex; justify-content:space-between; align-items:center; gap:16px; padding:0 48px; border-bottom:1px solid var(--brand-border); background:rgba(255,255,255,.81); backdrop-filter:saturate(160%) blur(18px)}
+.infra .breadcrumbs {color:var(--brand-muted); font-size:12px}
+.infra .breadcrumbs span {margin:0 10px; color:#a2b4a8}
+.infra .account {display:flex; gap:13px; align-items:center; color:var(--brand-ink); font-size:12px}
+.infra .onlineDot {width:8px; height:8px; border-radius:50%; background:var(--brand-green); box-shadow:0 0 0 4px rgba(0,185,128,.12)}
+.infra .signout {border:1px solid #cbded2; background:#fff; color:var(--brand-forest); padding:9px 12px; border-radius:9px; font-weight:700; transition:border-color .18s,color .18s}
+.infra .signout:hover {color:var(--brand-green-dark); border-color:var(--brand-green)}
+.infra .content {max-width:1400px; margin:0 auto; padding:60px 48px 90px}
+.infra .headingRow {display:flex; align-items:center; justify-content:space-between; gap:15px}
+.infra .eyebrow {font-size:10px; font-weight:800; letter-spacing:2.4px; color:#007b55}
+.infra .headingRow h1 {font-size:clamp(27px,3.7vw,45px); letter-spacing:-1.8px; margin:16px 0 10px; color:var(--brand-ink); line-height:1.14}
+.infra .headingRow h1 span {color:var(--brand-forest-green)}
+.infra .headingRow p, .infra .sectionTitle p {color:var(--brand-muted); font-size:14px}
+.infra .timeTag {display:flex; align-items:center; gap:9px; padding:11px 16px; border:1px solid #cde5d5; border-radius:25px; background:var(--brand-mint); color:#24583e; font-size:11px; font-weight:700; white-space:nowrap}
+.infra .stats {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:43px 0 52px}
+.infra .stat {min-height:154px; display:flex; flex-direction:column; padding:25px; background:var(--brand-surface); border:1px solid var(--brand-border); border-radius:18px; box-shadow:var(--brand-shadow)}
+.infra .statLabel {display:flex; align-items:center; gap:9px; color:#59695e; font-size:12px}
+.infra .statLabel svg {color:var(--brand-forest-green)}
+.infra .stat strong {font-size:34px; letter-spacing:-1px; margin:21px 0 8px; color:var(--brand-ink)}
+.infra .stat strong.pending {font-size:23px; color:var(--brand-muted)}
+.infra .stat > span {font-size:11px; color:#77897c}
+.infra .sectionTitle {display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:23px}
+.infra .sectionTitle h2 {margin:0; font-size:24px; letter-spacing:-.5px}
+.infra .sectionTitle p {margin:9px 0 0}
+.infra .sectionTitle > span {font-size:12px; color:var(--brand-muted)}
+.infra .projectGrid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.infra .project {padding:24px; border:1px solid var(--brand-border); border-radius:19px; background:#fff; box-shadow:var(--brand-shadow); transition:border-color .2s,transform .2s,box-shadow .2s}
+.infra .project:hover {border-color:#69c9a1; transform:translateY(-2px); box-shadow:0 22px 55px rgba(13,64,51,.1)}
+.infra .projectTop {display:flex; justify-content:space-between; align-items:start}
+.infra .projectIcon {width:47px; height:47px; border-radius:13px; display:grid; place-items:center; font-weight:800; font-size:22px}
+.infra .lime {background:#dff8ef; color:#008f64}
+.infra .rose {background:#e6f7ee; color:#246b47}
+.infra .violet {background:#d6efe2; color:#0d4033}
+.infra .sky {background:#e4f1ff; color:#147ce5}
+.infra .projectBadge {font-size:9px; letter-spacing:1px; border:1px solid #cce3d4; color:#276247; background:#f2faf5; border-radius:6px; padding:6px 8px; font-weight:800}
+.infra .project h3 {font-size:21px; margin:25px 0 6px; color:var(--brand-ink)}
+.infra .project p {color:#68796d; font-size:13px; margin:0}
+.infra .domain {font-size:12px; color:#65766b; margin-top:24px; padding-bottom:22px}
+.infra .projectActions {border-top:1px solid var(--brand-border); display:flex; align-items:center; justify-content:space-between; padding-top:18px}
+.infra .projectActions a {font-weight:700; font-size:12px; color:#007b55; display:flex; align-items:center; gap:8px}
+.infra .projectActions a:hover {color:var(--brand-forest)}
+.infra .notice {display:flex; gap:14px; border:1px solid #c6e8d6; background:var(--brand-mint); padding:21px; border-radius:16px; margin-top:34px; color:var(--brand-forest)}
+.infra .notice p {margin:7px 0 0; color:#476b55; line-height:1.6; font-size:12px}
+.infra .notice strong {font-size:13px}
+.infra .loginShell {min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(circle at 75% 15%,#dff8ef 0%,transparent 48%),linear-gradient(145deg,#f8faf8,#eff7f1)}
+.infra .loginCard {width:min(100%,470px); padding:52px; border:1px solid var(--brand-border); border-radius:25px; background:#fff; box-shadow:0 32px 90px rgba(13,64,51,.12)}
+.infra .loginCard .eyebrow {margin-top:40px}
+.infra .loginCard h1 {font-size:49px; line-height:1.08; letter-spacing:-2px; margin:19px 0; color:var(--brand-ink)}
+.infra .loginCard h1 em {font-style:normal; color:var(--brand-forest-green)}
+.infra .loginCard p {line-height:1.7; color:var(--brand-muted); font-size:14px}
+.infra .primary {display:block; margin-top:30px; padding:17px; border-radius:12px; background:var(--brand-green); color:var(--brand-forest); text-align:center; font-size:14px; font-weight:800; transition:background .2s,transform .2s}
+.infra .primary:hover {background:#22ce98; transform:translateY(-1px)}
+.infra .fineprint {margin-top:19px; font-size:10px; text-align:center; color:#66766d}
+.infra .error {color:#8b2a2a; font-size:12px; margin-top:20px; padding:12px; border:1px solid #f0cece; background:#fff2f0; border-radius:8px}
+@media(max-width:900px) {
+.infra .sidebar {width:75px; padding:25px 9px}
+.infra .identity {padding:0 8px 40px}
+.infra .identity>span:last-child, .infra .sideHeading, .infra .sideLink {font-size:0}
+.infra .sideLink {justify-content:center}
+.infra .sideLink .count, .infra .sideLink svg:last-child:not(:first-child), .infra .sidebarFoot {display:none}
+.infra .topbar {padding:0 24px}
+.infra .content {padding:40px 24px}
+}
+@media(max-width:600px) {
+.infra .sidebar {display:none}
+.infra .stats, .infra .projectGrid {grid-template-columns:1fr}
+.infra .topbar {height:65px}
+.infra .headingRow {display:block}
+.infra .timeTag {display:inline-flex; margin-top:16px}
+.infra .content {padding:30px 18px 70px}
+.infra .stats {margin:30px 0}
+.infra .loginCard {padding:30px}
+.infra .loginCard h1 {font-size:39px}
+}
+@media(prefers-reduced-motion:reduce) {
+.infra, .infra *, .infra *::before, .infra *::after {scroll-behavior:auto!important; transition-duration:0.01ms!important; animation-duration:0.01ms!important}
+}
+.infra .app-nav-top {position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  background: rgba(13, 64, 51, .97);
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  backdrop-filter: saturate(150%) blur(16px);}
+.infra .app-nav-top-inner {width: min(100%, 1600px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 24px);
+  min-height: 68px;
+  padding: 10px clamp(16px, 2.5vw, 36px);}
+.infra .app-nav-logo {display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #fff;}
+.infra .app-nav-logo-mark {display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #00b980;
+  color: #0d4033;
+  font-size: 22px;
+  font-weight: 900;
+  box-shadow: 0 5px 16px rgba(0,185,128,.18);}
+.infra .app-nav-logo-text {font-size: 14px; font-weight: 850; letter-spacing: -.03em; line-height: 1.15; white-space: nowrap;}
+.infra .app-nav-logo-text > span {color: #8ee7bb;}
+.infra .app-nav-logo-text small {display: block; margin-top: 4px; color: #b6d7c2; font-size: 9px; font-weight: 650; letter-spacing: .16em;}
+.infra .app-nav-desktop {display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;}
+.infra .app-nav-desktop::-webkit-scrollbar {display: none}
+.infra .app-nav-desktop-link {display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  color: #d4eee0;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background .18s, color .18s;}
+.infra .app-nav-desktop-link > svg:last-child {display: none;}
+.infra .app-nav-desktop-link:hover, .infra .app-nav-desktop-link.is-active {background: rgba(0,185,128,.19); color: #fff;}
+.infra .app-nav-desktop-link.is-active {box-shadow: inset 0 -2px #00b980;}
+.infra .app-nav-desktop-session {display: flex; align-items: center; gap: 12px; flex: none;}
+.infra .app-nav-role {color: #c2ddca; font-size: 11px; font-weight: 650; text-transform: capitalize; white-space: nowrap;}
+.infra .app-nav-signout {display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #467961;
+  border-radius: 11px;
+  color: #fff;
+  background: rgba(255,255,255,.06);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;}
+.infra .app-nav-signout:hover {background: rgba(255,255,255,.13); border-color: #00b980;}
+.infra .app-nav-signout:disabled {opacity: .5; cursor: not-allowed;}
+.infra .app-nav-logout-error {margin-top: 8px; font-size: 12px; color: #ffc5b8;}
+.infra .app-nav-toggle {display: none;
+  margin-left: auto;
+  min-height: 44px;
+  min-width: 85px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 12px;
+  color: #fff;
+  background: rgba(255,255,255,.09);
+  font-size: 13px;
+  font-weight: 750;}
+.infra .app-nav-toggle:hover, .infra .app-nav-close:hover {background: rgba(0,185,128,.2);}
+.infra .app-nav-side-link {min-height: 45px;}
+.infra .app-nav-side-link.is-active {color: #fff; background: rgba(0,185,128,.22); box-shadow: inset 3px 0 #00b980;}
+.infra .app-nav-side-foot {margin-bottom: 12px;}
+.infra .app-nav-sidebar .app-nav-identity {padding-bottom: 36px; letter-spacing: -.03em;}
+.infra .app-nav-sidebar > form, .infra .app-nav-sidebar > .app-nav-signout, .infra .app-nav-sidebar > .app-nav-logout-error {margin-inline: 12px;}
+.infra .app-nav-sidebar nav {display: grid; gap: 2px;}
+.infra .app-nav-modal-root {position: fixed; z-index: 200; inset: 0; display: flex; justify-content: flex-end; isolation: isolate;}
+.infra .app-nav-backdrop {position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: rgba(8,22,15,.68);
+  backdrop-filter: blur(5px);
+  cursor: pointer;}
+.infra .app-nav-drawer {position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(370px, calc(100vw - 32px));
+  height: 100vh;
+  height: 100dvh;
+  padding: 18px 20px 22px;
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+  border-left: 1px solid #3a684e;
+  background: linear-gradient(175deg, #0d4033, #101714 90%);
+  color: #fff;
+  box-shadow: -18px 0 70px rgba(0,0,0,.35);
+  overflow-y: auto;
+  overscroll-behavior: contain;}
+.infra .app-nav-drawer-head {display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.14);}
+.infra .app-nav-close {display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid #45795e; border-radius: 12px; color: #fff; background: rgba(255,255,255,.06);}
+.infra .app-nav-menu-heading {margin: 22px 0 12px; color: #a6ccb4; font-size: 10px; font-weight: 800; letter-spacing: .16em;}
+.infra .app-nav-drawer-links {display: grid; gap: 4px;}
+.infra .app-nav-drawer-link {display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 48px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  color: #e2f2e8;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background .15s, color .15s;}
+.infra .app-nav-drawer-link:hover, .infra .app-nav-drawer-link.is-active {background: rgba(0,185,128,.2); color: #fff;}
+.infra .app-nav-drawer-link.is-active {box-shadow: inset 3px 0 #00b980;}
+.infra .app-nav-drawer-foot {margin-top: auto; padding-top: 28px;}
+.infra .app-nav-drawer-foot .app-nav-signout {font-size: 14px;}
+.infra .appShell > .main {min-width: 0; width: 100%;}
+.infra .content, .infra .projectGrid, .infra .stat, .infra .project, .infra .main, .infra .appShell {min-width: 0;}
+.infra .domain, .infra .project p, .infra .notice p, .infra .sectionTitle p {overflow-wrap: anywhere;}
+@media (min-width: 1024px) {
+.infra .app-nav-mobile-only {display: none !important;}
+}
+@media (max-width: 1023px) {
+.infra .sidebar.app-nav-sidebar {display: none !important;}
+.infra .app-nav-top-inner {min-height: 64px;}
+.infra .app-nav-desktop, .infra .app-nav-desktop-session {display: none !important;}
+.infra .app-nav-toggle {display: inline-flex;}
+.infra .topbar {position: relative; top: auto; height: auto; min-height: 64px; padding: 12px 24px; flex-wrap: wrap; gap: 9px;}
+.infra .content {padding: 36px 24px 70px;}
+.infra .headingRow {flex-wrap: wrap;}
+.infra .sectionTitle {flex-wrap: wrap;}
+}
+@media (max-width: 640px) {
+.infra .app-nav-top-inner {padding: 10px 14px;}
+.infra .app-nav-role {display: none;}
+.infra .content {padding: 28px 16px 65px;}
+.infra .topbar {min-height: 56px; padding: 10px 16px;}
+.infra .breadcrumbs {font-size: 11px;}
+.infra .account {justify-content: flex-start; min-width: 0; flex-wrap: wrap; gap: 9px; overflow-wrap: anywhere;}
+.infra .account form {flex: none;}
+.infra .stats {grid-template-columns: 1fr; margin: 25px 0 32px; gap: 12px;}
+.infra .stat {min-height: 132px; padding: 20px;}
+.infra .projectGrid {grid-template-columns: 1fr;}
+.infra .project {padding: 20px;}
+.infra .projectActions {flex-wrap: wrap; gap: 16px;}
+.infra .headingRow h1 {font-size: clamp(28px, 8vw, 37px); line-height: 1.18; letter-spacing: -.04em;}
+.infra .timeTag {white-space: normal;}
+.infra .sectionTitle > span {display: none;}
+.infra .loginShell {padding: 16px;}
+.infra .loginCard {padding: 26px 22px;}
+.infra .loginCard h1 {font-size: clamp(31px, 8vw, 39px);}
+.infra input:not([type="checkbox"]):not([type="radio"]), .infra select, .infra textarea {min-width: 0; max-width: 100%; font-size: 16px;}
+.infra .responsive-form-grid > *, .infra .responsive-form-grid label, .infra .responsive-project-workspace label {min-width: 0;}
+.infra .responsive-project-workspace select {width: 100%; max-width: 100%;}
+.infra .responsive-project-workspace {min-width: 0;}
+.infra .responsive-content {padding-inline: 16px;}
+.infra .responsive-card {padding: 16px;}
+.infra .responsive-text {overflow-wrap: anywhere;}
+.infra .responsive-stack {flex-direction: column; align-items: stretch;}
+.infra .responsive-stack > * {width: 100%;}
+.infra .responsive-pills {flex-wrap: nowrap; overflow-x: auto; padding-bottom: 7px; overscroll-behavior-x: contain;}
+.infra .responsive-pills > * {flex-shrink: 0;}
+}
+@media (max-width: 359px) {
+.infra .app-nav-logo-text {font-size: 12px;}
+.infra .app-nav-logo-mark {width: 34px; height: 34px;}
+.infra .app-nav-toggle {min-width: 72px; padding: 9px;}
+.infra .app-nav-toggle span {display: none;}
+.infra .responsive-card {padding: 12px;}
+}
+@media (min-width:1024px) and (max-width:1279px) {
+.infra .app-nav-top:not(.app-nav-mobile-only) .app-nav-desktop, .infra .app-nav-top:not(.app-nav-mobile-only) .app-nav-desktop-session {display: none !important;}
+.infra .app-nav-top:not(.app-nav-mobile-only) .app-nav-toggle {display: inline-flex;}
+}
+.infra .skip-link {position:fixed; top:-80px; left:20px; z-index:300; padding:14px 20px; background:#fff; border:2px solid var(--brand-green); border-radius:8px}
+.infra .skip-link:focus {top:12px}
+.infra .overview-shell .sidebar {width:246px; padding:29px 15px 22px; background:#0d3029; border-color:#20463b}
+.infra .overview-shell .identity {font-size:17px}
+.infra .overview-shell .sideLink {font-size:11px; padding:11px 13px; min-height:42px; margin-bottom:3px; font-weight:500; color:#b8ccc4}
+.infra .overview-shell .sideLink.is-active {background:#1b4b3c; color:#b4f2d7; box-shadow:inset 3px 0 #00b980}
+.infra .overview-shell .sideHeading {font-size:9px; color:#80a496}
+.infra .overview-shell .sidebarFoot {font-size:10px; border-color:#315045}
+.infra .overview-shell .topbar {height:73px; padding-inline:38px}
+.infra .overview-shell .breadcrumbs {font-size:11px}
+.infra .overview-shell .breadcrumbs strong {color:#32483b; font-weight:500}
+.infra .account-avatar {display:grid; place-items:center; width:32px; height:32px; background:#e5eee8; color:#325c46; border:1px solid #cfddd3; border-radius:50%; font-size:10px; font-weight:700}
+.infra .secure-session {display:flex; align-items:center; gap:6px; color:#66766d; font-size:10px}
+.infra .account-divider {width:1px; height:22px; background:#dce9e0; margin:0 7px}
+.infra .overview-content {max-width:1530px; padding:36px 38px 22px}
+.infra .overview-shell .headingRow h1 {font-size:31px; letter-spacing:-1.1px; margin:10px 0}
+.infra .overview-shell .headingRow p {font-size:12px; margin:0}
+.infra .overview-shell .eyebrow {font-size:9px; letter-spacing:1.8px}
+.infra .dashboard-primary {display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 17px; border-radius:7px; background:#0d4033; color:#fff; font-size:11px; font-weight:600; min-height:44px; white-space:nowrap}
+.infra .dashboard-primary:hover {background:#166049}
+.infra .workspace-banner {display:flex; justify-content:space-between; min-height:244px; padding:29px 35px; margin-top:29px; background:#e6f2ea; border:1px solid #d2e8db; border-radius:12px; position:relative; overflow:hidden}
+.infra .banner-label {display:flex; align-items:center; gap:7px; font-size:8px; font-weight:700; letter-spacing:1.8px; color:#346b50}
+.infra .banner-label>span {width:5px; height:5px; border-radius:50%; background:#32885d}
+.infra .workspace-banner h2 {font-size:32px; line-height:1.1; letter-spacing:-1.2px; margin:16px 0 10px; font-weight:600; color:#174d3b}
+.infra .workspace-banner p {font-size:11px; line-height:1.7; color:#4c6856; margin:0}
+.infra .workspace-banner a {display:inline-flex; align-items:center; gap:12px; margin-top:18px; font-size:11px; font-weight:650; color:#1d5841}
+.infra .workspace-art {position:relative; width:330px; flex:none; min-height:215px; margin:-13px 7px -8px 0; display:grid; place-items:center}
+.infra .art-orbit {position:absolute; border:1px solid #bedbc9; border-radius:50%; width:184px; height:184px; transform:rotate(-25deg)}
+.infra .orbit-two {width:280px; height:226px; border-style:dashed; opacity:.8}
+.infra .art-core {z-index:1; width:92px; height:92px; display:grid; place-items:center; border-radius:23px; background:#fff; box-shadow:0 12px 25px #1f71481c; transform:rotate(-9deg); border:1px solid #c5dfce}
+.infra .art-node {position:absolute; z-index:2; display:grid; place-items:center; width:49px; height:49px; border:1px solid #c8ded0; background:#f8fcf9; color:#32885d; border-radius:13px; box-shadow:0 7px 15px #1f71480c}
+.infra .node-code {left:38px; top:34px; font:700 19px monospace; transform:rotate(-8deg)}
+.infra .node-layers {right:28px; top:48px; transform:rotate(10deg)}
+.infra .node-globe {bottom:14px; left:78px; transform:rotate(8deg)}
+.infra .art-dot {position:absolute; width:9px; height:9px; background:#56a678; border:2px solid #e6f2ea; border-radius:50%}
+.infra .dot-one {left:98px; top:18px}
+.infra .dot-two {right:68px; bottom:45px}
+.infra .art-caption {position:absolute; right:0; bottom:9px; font-size:7px; letter-spacing:1.7px; color:#4c6856}
+.infra .overview-shell .stats {margin:22px 0 35px; gap:16px}
+.infra .overview-shell .stat {min-height:129px; padding:20px 21px; border-radius:10px; box-shadow:0 3px 5px #0d403303}
+.infra .overview-shell .statLabel {font-size:10px; gap:8px}
+.infra .overview-shell .statLabel>svg:last-child:not(:first-child) {margin-left:auto; color:#9aada0}
+.infra .overview-shell .stat strong {font-size:26px; font-weight:600; margin:17px 0 7px; display:flex; align-items:center; gap:9px; letter-spacing:-.8px}
+.infra .overview-shell .stat strong small {font-size:10px; letter-spacing:0; font-weight:400; color:#5c6e61; align-self:flex-end; padding-bottom:4px}
+.infra .overview-shell .stat strong i {width:7px; height:7px; background:#00b980; border-radius:50%}
+.infra .overview-shell .stat strong.pending {font-size:22px; color:#66766d}
+.infra .overview-shell .stat>span {font-size:10px; color:#5c6e61}
+.infra .featured-section {scroll-margin-top:90px}
+.infra .overview-shell .sectionTitle {margin-bottom:19px}
+.infra .overview-shell .sectionTitle h2 {font-size:20px; font-weight:600; letter-spacing:-.5px; margin-top:8px}
+.infra .overview-shell .sectionTitle p {font-size:11px; margin-top:6px}
+.infra .section-count {font-size:10px; vertical-align:middle; color:#526959; background:#e9f0eb; padding:4px 6px; border-radius:5px; margin-left:9px; letter-spacing:0}
+.infra .text-action {display:flex; align-items:center; gap:8px; color:#397556; font-size:10px; font-weight:600; min-height:44px}
+.infra .project-toolbar {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:17px}
+.infra .project-filters {display:flex; flex-wrap:wrap; gap:4px; background:#eaf0eb; padding:4px; border-radius:7px}
+.infra .project-filters button {min-height:36px; padding:8px 13px; font-size:10px; border:0; background:transparent; border-radius:5px; color:#526959}
+.infra .project-filters button[aria-pressed=true] {background:#fff; color:#205139; box-shadow:0 1px 5px #163c2010; font-weight:600}
+.infra .project-search {display:flex; gap:8px; align-items:center; border:1px solid #dce5de; border-radius:7px; padding:0 12px; color:#859489; background:#fff; min-height:42px; width:214px}
+.infra .project-search input {min-width:0; width:100%; outline:none; background:transparent; font-size:11px; border:0; padding:10px 0; color:#243c2d}
+.infra .project-search:focus-within {outline:2px solid #00b980; outline-offset:2px}
+.infra .overview-shell .projectGrid {grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px}
+.infra .overview-shell .project {border-radius:10px; padding:19px 17px; box-shadow:0 3px 5px #0d403303}
+.infra .overview-shell .projectIcon {width:40px; height:40px; border-radius:10px}
+.infra .overview-shell .rose {background:#fff0f1; color:#c2667c}
+.infra .overview-shell .violet {background:#f1edfb; color:#8d73bf}
+.infra .overview-shell .projectBadge {border:0; background:#f0f5f1; color:#526959; font-size:7px; letter-spacing:.7px; padding:5px}
+.infra .overview-shell .project h3 {font-size:17px; font-weight:600; margin:19px 0 6px}
+.infra .overview-shell .project p {font-size:10px}
+.infra .overview-shell .domain {display:flex; align-items:center; gap:5px; font-size:9px; margin-top:20px; padding-bottom:17px; flex-wrap:wrap}
+.infra .overview-shell .projectActions {padding-top:10px; gap:6px}
+.infra .overview-shell .projectActions a {min-height:32px; font-size:9px; gap:4px}
+.infra .project-provider-links {display:flex; gap:8px}
+.infra .project-result {font-size:9px; color:#5c6e61; margin-top:12px}
+.infra .project-empty {display:grid; justify-items:center; text-align:center; padding:35px 15px; background:#fff; border:1px dashed #c8dccc; border-radius:10px; color:#66766d}
+.infra .project-empty h3 {color:#243c2d; margin:13px 0 5px}
+.infra .project-empty p {font-size:12px}
+.infra .project-empty button {display:flex; align-items:center; gap:7px; padding:10px 14px; border:1px solid #cbded2; border-radius:7px; background:#e6f7ee; color:#0d4033; font-size:12px}
+.infra .quick-tools {margin-top:33px}
+.infra .quick-tool-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+.infra .quick-tool {display:flex; align-items:center; gap:12px; min-width:0; border:1px solid #dce9e0; background:#fff; border-radius:9px; padding:17px 15px; transition:border-color .2s}
+.infra .quick-tool:hover {border-color:#78b596}
+.infra .quick-tool>svg {margin-left:auto; color:#8d9e91; flex-shrink:0}
+.infra .quick-tool strong {font-size:11px; font-weight:600}
+.infra .quick-tool p {font-size:9px; color:#5c6e61; margin:5px 0 0}
+.infra .tool-icon {display:grid; place-items:center; width:38px; height:38px; border-radius:9px; flex-shrink:0}
+.infra .mint {background:#e6f7ee; color:#32885d}
+.infra .blue {background:#edf3fc; color:#648bc1}
+.infra .purple {background:#f2edfa; color:#9876bf}
+.infra .overview-repositories {margin:40px 0 28px; padding-top:30px; border-top:1px solid #dce9e0}
+.infra .registry-loading {display:flex; align-items:center; gap:9px; padding:25px; border:1px solid #dce9e0; border-radius:12px; background:#fff; color:#66766d; font-size:12px}
+.infra .overview-shell .notice {align-items:center; padding:18px 20px; border-radius:9px; margin-top:24px}
+.infra .overview-shell .notice>svg {flex-shrink:0}
+.infra .overview-shell .notice>svg:last-child {margin-left:auto; opacity:.5}
+.infra .overview-shell .notice strong {font-size:11px}
+.infra .overview-shell .notice p {font-size:10px; margin-top:5px}
+.infra .workspace-footer {display:flex; justify-content:space-between; gap:12px; padding:24px 0 0; color:#5c6e61; font-size:9px}
+.infra .workspace-login {min-height:100vh; display:grid; grid-template-columns:1fr 1fr; background:#f8faf8}
+.infra .login-story {display:flex; flex-direction:column; min-height:100vh; padding:40px 50px 32px; background:#0d3029; color:#fff; position:relative; overflow:hidden}
+.infra .login-story::after {content:""; position:absolute; width:550px; height:550px; border:1px solid #ffffff09; border-radius:50%; right:-300px; top:200px; box-shadow:0 0 0 65px #ffffff02,0 0 0 130px #ffffff02; pointer-events:none}
+.infra .login-brand {display:inline-flex; align-items:center; gap:12px; font-size:16px; font-weight:700; letter-spacing:.2px}
+.infra .login-brand img {background:#fff; padding:5px; border-radius:9px}
+.infra .login-brand small {display:block; font-size:8px; letter-spacing:2px; color:#9ebbae; margin-top:6px}
+.infra .login-story-content {margin:auto 0; padding:65px 0; position:relative; z-index:1}
+.infra .login-story .banner-label {color:#92cdb0}
+.infra .login-story h1 {font-size:clamp(38px,4.5vw,66px); line-height:1.12; letter-spacing:-2.5px; font-weight:500; margin:25px 0}
+.infra .login-story h1 em {font-style:normal; color:#8bd2ac}
+.infra .login-story-content>p {color:#b1c7bb; font-size:13px; line-height:1.9}
+.infra .login-story-footer {font-size:8px; letter-spacing:1.7px; color:#9fbfaf}
+.infra .login-story-art {margin-top:36px; max-width:330px}
+.infra .login-art-card {display:flex; align-items:center; gap:16px; padding:20px; background:#214b3d; border:1px solid #39654e; border-radius:10px; color:#d0ead9; transform:rotate(-3deg); font-size:12px}
+.infra .login-art-card>svg:last-child {margin-left:auto}
+.infra .login-art-card.secondary {margin:10px 0 0 30px; background:#173d32; transform:rotate(3deg); padding:15px; color:#9ec7ae; font-size:11px}
+.infra .login-form-panel {display:flex; flex-direction:column; padding:36px 42px 30px; min-width:0}
+.infra .login-form-top {display:flex; align-items:center; justify-content:flex-end; gap:7px; color:#5c6e61; font-size:10px}
+.infra .login-form-content {margin:auto; width:min(100%,350px); padding:60px 0}
+.infra .login-lock {display:grid; place-items:center; width:57px; height:57px; border:1px solid #d4e7db; background:#e9f3ed; border-radius:15px; color:#32885d; margin-bottom:33px}
+.infra .login-form-content .eyebrow {font-size:8px; letter-spacing:1.7px}
+.infra .login-form-content h2 {font-size:30px; font-weight:600; letter-spacing:-1.2px; margin:16px 0}
+.infra .login-form-content>p {font-size:12px; color:#5c6e61; line-height:1.9}
+.infra .login-github {display:flex; align-items:center; justify-content:center; gap:12px; background:#0d4033; color:#fff; min-height:50px; border-radius:8px; font-size:12px; font-weight:600; padding:12px 16px; margin-top:30px}
+.infra .login-github:hover {background:#175e48}
+.infra .login-github>svg:last-child {margin-left:auto}
+.infra .login-security {display:flex; align-items:center; justify-content:center; gap:7px; color:#5c6e61; font-size:9px; margin-top:17px}
+.infra .login-team {border-top:1px solid #dfe8e1; margin-top:35px; padding-top:24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:10px; color:#5c6e61}
+.infra .login-team a {display:flex; align-items:center; gap:6px; color:#2d6a49; font-weight:600}
+.infra .login-form-footer {display:flex; justify-content:space-between; gap:10px; font-size:8px; color:#5c6e61}
+@media(min-width:1600px) {
+.infra .overview-shell .project {padding:24px}
+.infra .overview-shell .projectActions a {font-size:11px}
+.infra .overview-shell .project p {font-size:12px}
+.infra .overview-shell .domain {font-size:11px}
+}
+@media(max-width:1279px) {
+.infra .overview-shell .projectGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.infra .overview-shell .projectActions a {font-size:11px}
+.infra .overview-shell .domain {font-size:11px}
+.infra .quick-tool {flex-wrap:wrap}
+.infra .quick-tool>svg {display:none}
+.infra .workspace-art {width:270px}
+}
+@media(max-width:1023px) {
+.infra .overview-content {padding:28px 24px 22px}
+.infra .overview-shell .topbar {padding:14px 24px; height:auto}
+.infra .overview-shell .headingRow h1 {font-size:29px}
+.infra .login-story {padding-inline:30px}
+.infra .login-form-panel {padding-inline:30px}
+}
+@media(max-width:700px) {
+.infra .workspace-login {grid-template-columns:1fr}
+.infra .login-story {min-height:auto; padding:25px}
+.infra .login-story-content {padding:38px 0 5px}
+.infra .login-story h1 {font-size:42px}
+.infra .login-story-content>p, .infra .login-story-art, .infra .login-story-footer {display:none}
+.infra .login-form-panel {min-height:480px; padding:22px 25px}
+.infra .login-form-top {display:none}
+.infra .login-form-content {padding:20px 0 40px}
+.infra .login-lock {display:none}
+.infra .login-form-content h2 {font-size:28px}
+.infra .login-form-footer {padding-top:15px}
+.infra .workspace-art {width:220px; opacity:.7; margin-right:-40px}
+.infra .orbit-two {width:220px}
+.infra .node-code {left:5px}
+.infra .node-layers {right:0}
+.infra .node-globe {left:20px}
+.infra .art-caption {display:none}
+}
+@media(max-width:640px) {
+.infra .overview-content {padding:24px 16px 18px}
+.infra .overview-shell .topbar {padding:12px 16px}
+.infra .secure-session, .infra .account-divider {display:none}
+.infra .overview-shell .account {gap:8px}
+.infra .overview-shell .headingRow {display:flex; align-items:flex-start}
+.infra .overview-shell .headingRow h1 {font-size:27px}
+.infra .overview-shell .headingRow p {line-height:1.7}
+.infra .dashboard-primary {margin-top:5px}
+.infra .workspace-banner {padding:25px 22px; margin-top:24px; min-height:230px}
+.infra .workspace-banner h2 {font-size:29px}
+.infra .workspace-art {display:none}
+.infra .overview-shell .stats {grid-template-columns:1fr; gap:10px; margin:18px 0 28px}
+.infra .overview-shell .stat {min-height:116px; padding:18px 20px}
+.infra .overview-shell .stat strong {margin:12px 0 6px}
+.infra .quick-tool-grid {grid-template-columns:1fr}
+.infra .quick-tool {flex-wrap:nowrap}
+.infra .quick-tool>svg {display:block}
+.infra .quick-tool p {font-size:11px}
+.infra .quick-tool strong {font-size:12px}
+.infra .project-search {width:100%}
+.infra .overview-shell .projectGrid {grid-template-columns:1fr}
+.infra .overview-shell .project {padding:22px}
+.infra .overview-shell .project p {font-size:12px}
+.infra .overview-shell .projectActions a {min-height:44px; font-size:12px}
+.infra .overview-shell .projectBadge {font-size:8px}
+.infra .project-result {font-size:10px; line-height:1.6}
+.infra .project-filters button {min-height:44px}
+.infra .overview-shell .sectionTitle {align-items:flex-start}
+.infra .text-action {font-size:9px}
+.infra .overview-shell .notice p {font-size:11px}
+.infra .workspace-footer {flex-wrap:wrap; font-size:8px}
+}
+.infra .login-github[aria-disabled="true"] {opacity:.55; cursor:not-allowed}
