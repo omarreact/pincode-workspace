@@ -67,6 +67,7 @@ import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
 import { Route as ApiDashSplatRouteImport } from './routes/api/dash/$'
 import { Route as ApiDriveCallbackRouteImport } from './routes/api/drive/callback'
 import { Route as ApiDriveConnectRouteImport } from './routes/api/drive/connect'
+import { Route as ApiExportMysqlRouteImport } from './routes/api/export/mysql'
 import { Route as ApiFilesCancelRouteImport } from './routes/api/files/cancel'
 import { Route as ApiFilesChunkRouteImport } from './routes/api/files/chunk'
 import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complete'
@@ -367,6 +368,11 @@ const ApiDriveConnectRoute = ApiDriveConnectRouteImport.update({
   path: '/api/drive/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiExportMysqlRoute = ApiExportMysqlRouteImport.update({
+  id: '/api/export/mysql',
+  path: '/api/export/mysql',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFilesCancelRoute = ApiFilesCancelRouteImport.update({
   id: '/api/files/cancel',
   path: '/api/files/cancel',
@@ -465,6 +471,7 @@ export interface FileRoutesByFullPath {
   '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
+  '/api/export/mysql': typeof ApiExportMysqlRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -533,6 +540,7 @@ export interface FileRoutesByTo {
   '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
+  '/api/export/mysql': typeof ApiExportMysqlRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -603,6 +611,7 @@ export interface FileRoutesById {
   '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
+  '/api/export/mysql': typeof ApiExportMysqlRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
   '/api/files/chunk': typeof ApiFilesChunkRoute
   '/api/files/complete': typeof ApiFilesCompleteRoute
@@ -673,6 +682,7 @@ export interface FileRouteTypes {
     | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
+    | '/api/export/mysql'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -741,6 +751,7 @@ export interface FileRouteTypes {
     | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
+    | '/api/export/mysql'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -810,6 +821,7 @@ export interface FileRouteTypes {
     | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
+    | '/api/export/mysql'
     | '/api/files/cancel'
     | '/api/files/chunk'
     | '/api/files/complete'
@@ -843,6 +855,7 @@ export interface RootRouteChildren {
   ApiDashSplatRoute: typeof ApiDashSplatRoute
   ApiDriveCallbackRoute: typeof ApiDriveCallbackRoute
   ApiDriveConnectRoute: typeof ApiDriveConnectRoute
+  ApiExportMysqlRoute: typeof ApiExportMysqlRoute
   ApiFilesCancelRoute: typeof ApiFilesCancelRoute
   ApiFilesChunkRoute: typeof ApiFilesChunkRoute
   ApiFilesCompleteRoute: typeof ApiFilesCompleteRoute
@@ -1262,6 +1275,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDriveConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/export/mysql': {
+      id: '/api/export/mysql'
+      path: '/api/export/mysql'
+      fullPath: '/api/export/mysql'
+      preLoaderRoute: typeof ApiExportMysqlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/files/cancel': {
       id: '/api/files/cancel'
       path: '/api/files/cancel'
@@ -1439,6 +1459,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDashSplatRoute: ApiDashSplatRoute,
   ApiDriveCallbackRoute: ApiDriveCallbackRoute,
   ApiDriveConnectRoute: ApiDriveConnectRoute,
+  ApiExportMysqlRoute: ApiExportMysqlRoute,
   ApiFilesCancelRoute: ApiFilesCancelRoute,
   ApiFilesChunkRoute: ApiFilesChunkRoute,
   ApiFilesCompleteRoute: ApiFilesCompleteRoute,

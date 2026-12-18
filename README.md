@@ -33,6 +33,7 @@ src/components  shell, shared UI, shadcn-style components
 src/server      server functions (fns.ts) and *.server.ts modules (database, auth checks)
 src/lib         auth, workspace helpers, notepad (editor, exports, Avro typing)
 src/vendor      third-party code kept in the repo (Avro Phonetic engine, MPL-1.1)
+deploy          cPanel side of the nightly SQL copy (PHP)
 migrations      numbered SQL files, applied automatically at build when DATABASE_URL is set
 scripts         build, migration and preview helpers
 server          Nitro middleware (security headers, branding)
@@ -68,6 +69,7 @@ Set these in Vercel; never commit them.
 | `RESEND_API_KEY`, `MAIL_FROM` | Optional. Resend API key and a verified sender address (for example `PINCODE IT <no-reply@pincodeit.com>`). With both set, new accounts get a verification email |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `MAIL_FROM` | Optional alternative to Resend: send mail through Cloudflare Email Service (the domain must be onboarded to Email Sending; the API token needs email-sending permission). Used when both Cloudflare variables are set |
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_ROUTING_API_TOKEN`, `OFFICIAL_MAIL_DOMAIN` | Optional. With `CLOUDFLARE_ACCOUNT_ID` also set, approving a member creates `firstname@<domain>` (default `pincodeit.com`) in Cloudflare Email Routing, forwarding to their personal inbox once they confirm Cloudflare's link. The token needs Email Routing Rules: Edit (zone) and Email Routing Addresses: Edit (account) |
+| `SQL_EXPORT_ENABLED` | Optional. Set to `true` to allow the nightly MySQL/MariaDB copy on the cPanel server (`/api/export/mysql`, Super Admin dashboard token only). Setup: `docs/CPANEL-SQL-COPY.md` |
 | `EMAIL_VERIFICATION_REQUIRED` | Optional. Set to `1` (with the mail settings above) to block password sign-in until the email is verified. Off by default so existing users are not locked out |
 
 ## Database changes
