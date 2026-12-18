@@ -12,3 +12,4 @@ node_modules/
 screenshots/
 .grok/preview.log
 .grok/preview.pid
+!.env.example

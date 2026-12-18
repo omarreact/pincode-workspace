@@ -2,14 +2,43 @@ import { db, loadMember, logActivity, requireActive, str, type Row } from "./kit
 import { openSecret, sealSecret } from "./secret-box.server";
 import { CUSTOM_KEY_RE, INTEGRATIONS } from "@/lib/workspace/integrations";
 import { can } from "@/lib/workspace/permissions";
+import { checkCloudflare, checkCloudinary, checkGithub, checkVercel, type KeyRead } from "@/lib/infra/connection-checks";
 
 export type KeyStatus = { provider: string; key: string; label: string; source: "env" | "saved" | "missing"; updatedAt: string | null; custom?: boolean };
 
 async function adminSql(userId: string, action: "read" | "update") {
   const sql = await db();
   const me = requireActive(await loadMember(sql, userId));
-  if (!can(me.role, action, "integration")) throw new Error("Only administrators can manage integrations.");
+  if (!can(me.role, action, "integration")) {
+    // Infrastructure owners (GitHub allow-list) manage the provider keys their pages use,
+    // whatever their workspace role. Imported lazily: api.server imports this module.
+    const { hasInfraAccess } = await import("./infra/api.server");
+    if (!(await hasInfraAccess(userId))) throw new Error("Only administrators can manage integrations.");
+  }
   return { sql, me };
+}
+
+/**
+ * A provider key for connection checks: the deployment variable, else the saved value.
+ * Unlike getSecret, a saved value that cannot be decrypted is reported, not returned as "".
+ */
+export async function readSecret(key: string): Promise<KeyRead> {
+  const fromEnv = process.env[key]?.trim();
+  if (fromEnv) return { value: fromEnv };
+  let stored = "";
+  try {
+    const sql = await db();
+    const rows = await sql<Row>`select value_enc from integrations where key_name = ${key} limit 1`;
+    stored = rows[0] ? str(rows[0], "value_enc") : "";
+  } catch {
+    return { value: "" };
+  }
+  if (!stored) return { value: "" };
+  try {
+    return { value: openSecret(stored) };
+  } catch {
+    return { value: "", unreadable: true };
+  }
 }
 
 /**
@@ -47,8 +76,14 @@ export async function hydrateSavedKeys(force = false): Promise<void> {
       const key = str(r, "key_name");
       seen.add(key);
       if (process.env[key] && !hydrated.has(key)) continue;
-      process.env[key] = openSecret(str(r, "value_enc"));
-      hydrated.add(key);
+      // One unreadable key (saved under an older BETTER_AUTH_SECRET) must not stop the rest
+      // from loading; the connection test reports it by name.
+      try {
+        process.env[key] = openSecret(str(r, "value_enc"));
+        hydrated.add(key);
+      } catch {
+        if (hydrated.has(key)) { delete process.env[key]; hydrated.delete(key); }
+      }
     }
     for (const key of [...hydrated]) {
       if (!seen.has(key)) {
@@ -125,21 +160,18 @@ export async function testIntegration(userId: string, input: { provider: string 
   const { sql, me } = await adminSql(userId, "read");
   let result: { ok: boolean; message: string };
   switch (input.provider) {
-    case "github": {
-      const token = await getSecret("GITHUB_TOKEN");
-      result = token ? await probe("https://api.github.com/user", { authorization: `Bearer ${token}`, "user-agent": "pincode-workspace", accept: "application/vnd.github+json" }) : { ok: false, message: "No access token saved." };
+    case "github":
+      result = await checkGithub(readSecret, fetch);
       break;
-    }
-    case "cloudflare": {
-      const token = await getSecret("CLOUDFLARE_API_TOKEN");
-      result = token ? await probe("https://api.cloudflare.com/client/v4/user/tokens/verify", { authorization: `Bearer ${token}` }) : { ok: false, message: "No API token saved." };
+    case "cloudflare":
+      result = await checkCloudflare(readSecret, fetch);
       break;
-    }
-    case "vercel": {
-      const token = await getSecret("VERCEL_TOKEN");
-      result = token ? await probe("https://api.vercel.com/v2/user", { authorization: `Bearer ${token}` }) : { ok: false, message: "No access token saved." };
+    case "vercel":
+      result = await checkVercel(readSecret, fetch);
       break;
-    }
+    case "cloudinary":
+      result = await checkCloudinary(readSecret, fetch);
+      break;
     case "resend": {
       const token = await getSecret("RESEND_API_KEY");
       result = token ? await probe("https://api.resend.com/domains", { authorization: `Bearer ${token}` }) : { ok: false, message: "No API key saved." };
@@ -151,6 +183,7 @@ export async function testIntegration(userId: string, input: { provider: string 
     default:
       result = { ok: false, message: "This provider cannot be tested here." };
   }
+  // Shared activity log; the outcome only, never the key or the provider's reply.
   await logActivity(sql, me.userId, "integration.test", "integration", input.provider, `Tested ${input.provider}: ${result.ok ? "ok" : "failed"}`);
   return result;
 }

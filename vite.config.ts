@@ -175,6 +175,9 @@ export default defineConfig(({ command, isPreview }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
+            // Firestore (used by the ported Agency OS / Google Business code) breaks when
+            // bundled (its OpenTelemetry import is mangled); ship it as real node_modules.
+            traceDeps: ["firebase-admin", "@google-cloud/firestore"],
           }),
         ]
       : []),
