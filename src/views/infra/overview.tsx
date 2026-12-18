@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, ChartNoAxesCombined, ImageIcon, Layers, Plus,
 import FeaturedProjects from "@/components/infra/dashboard/FeaturedProjects";
 import LiveMonitoring from "@/components/infra/dashboard/LiveMonitoring";
 import ManagedSites from "@/components/infra/control-plane/ManagedSites";
+import RepositoryExplorer from "@/components/infra/github/RepositoryExplorer";
 import { boot } from "@/server/fns";
 
 /** Infrastructure overview: the admin Control Center home page, inside the workspace shell. */
@@ -23,6 +24,7 @@ export function InfraOverviewPage() {
       <FeaturedProjects/>
       <section className="quick-tools" aria-labelledby="quick-tools-title"><div className="sectionTitle"><div><h2 id="quick-tools-title">A little less switching.</h2><p>Your everyday tools, right where you need them.</p></div></div><div className="quick-tool-grid">{tools.map(tool => <Link key={tool.href} to={tool.href as never} className="quick-tool"><span className={`tool-icon ${tool.color}`}><tool.icon size={21}/></span><div><strong>{tool.title}</strong><p>{tool.text}</p></div><ArrowUpRight size={17}/></Link>)}</div></section>
       <ManagedSites/>
+      <div className="overview-repositories"><RepositoryExplorer mode="embedded"/></div>
       <div className="notice"><ShieldCheck size={20}/><div><strong>Your workspace, protected.</strong><p>One secure entry point for your projects. Each connected application keeps its own permissions.</p></div><LockKeyhole size={18}/></div>
     </div>
   </div>;

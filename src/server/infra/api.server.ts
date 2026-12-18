@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { requireUserId } from "@/lib/auth/verify.server";
+import { applyEnvAliases } from "@/lib/infra/env-aliases";
 import { infraAllowed, parseAllowedGithubIds, sameOriginMutation } from "@/lib/infra/access";
 import { db, loadMember, logActivity, type Row } from "@/server/kit.server";
 import { hydrateSavedKeys } from "@/server/integrations.server";
@@ -69,6 +70,7 @@ export async function hasInfraAccess(userId: string): Promise<boolean> {
 export async function requireInfra(): Promise<InfraActor> {
   const userId = await requireUserId();
   await hydrateSavedKeys();
+  applyEnvAliases(process.env);
   const sql = await db();
   const member = await loadMember(sql, userId);
   if (!member) throw new ControlPlaneError(403, "forbidden", "Finish workspace setup before continuing.");

@@ -149,7 +149,10 @@ export const NAV: { label: string; items: NavItem[] }[] = [
   {
     // Owner and Super Admin only (the merged admin Control Center). The server checks again on every call.
     label: "Infrastructure",
-    items: [{ to: "/infra", label: "Overview", icon: Network, infra: true }],
+    items: [
+      { to: "/infra", label: "Overview", icon: Network, infra: true },
+      { to: "/infra/repositories", label: "GitHub Repositories", icon: Github, infra: true },
+    ],
   },
   {
     label: "Development",

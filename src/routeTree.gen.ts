@@ -75,11 +75,19 @@ import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complet
 import { Route as ApiFilesContentRouteImport } from './routes/api/files/content'
 import { Route as ApiFilesUploadRouteImport } from './routes/api/files/upload'
 import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhook'
+import { Route as ApiInfraFlagsRouteImport } from './routes/api/infra/flags'
 import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
+import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
 import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
+import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
+import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
+import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
 import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
+import { Route as ApiInfraGithubFilesIndexRouteImport } from './routes/api/infra/github/files/index'
+import { Route as ApiInfraGithubFilesWriteRouteImport } from './routes/api/infra/github/files/write'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -411,6 +419,11 @@ const ApiGithubWebhookRoute = ApiGithubWebhookRouteImport.update({
   path: '/api/github/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraFlagsRoute = ApiInfraFlagsRouteImport.update({
+  id: '/api/infra/flags',
+  path: '/api/infra/flags',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInfraMonitoringRoute = ApiInfraMonitoringRouteImport.update({
   id: '/api/infra/monitoring',
   path: '/api/infra/monitoring',
@@ -421,10 +434,39 @@ const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
   path: '/api/native/shell-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WsInfraRepositoriesIndexRoute =
+  WsInfraRepositoriesIndexRouteImport.update({
+    id: '/repositories/',
+    path: '/repositories/',
+    getParentRoute: () => WsInfraRoute,
+  } as any)
+const WsInfraRepositoriesRepoRoute = WsInfraRepositoriesRepoRouteImport.update({
+  id: '/repositories/$repo',
+  path: '/repositories/$repo',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const ApiInfraControlPlaneCatalogRoute =
   ApiInfraControlPlaneCatalogRouteImport.update({
     id: '/api/infra/control-plane/catalog',
     path: '/api/infra/control-plane/catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubCreateRepoRoute =
+  ApiInfraGithubCreateRepoRouteImport.update({
+    id: '/api/infra/github/create-repo',
+    path: '/api/infra/github/create-repo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubManageRepoRoute =
+  ApiInfraGithubManageRepoRouteImport.update({
+    id: '/api/infra/github/manage-repo',
+    path: '/api/infra/github/manage-repo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubRepositoriesRoute =
+  ApiInfraGithubRepositoriesRouteImport.update({
+    id: '/api/infra/github/repositories',
+    path: '/api/infra/github/repositories',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiNativePushRegisterDeviceTokenRoute =
@@ -438,6 +480,18 @@ const ApiNativePushUnregisterRoute = ApiNativePushUnregisterRouteImport.update({
   path: '/api/native/push/unregister',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraGithubFilesIndexRoute =
+  ApiInfraGithubFilesIndexRouteImport.update({
+    id: '/api/infra/github/files/',
+    path: '/api/infra/github/files/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubFilesWriteRoute =
+  ApiInfraGithubFilesWriteRouteImport.update({
+    id: '/api/infra/github/files/write',
+    path: '/api/infra/github/files/write',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -497,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin/': typeof WsAdminIndexRoute
@@ -507,9 +562,16 @@ export interface FileRoutesByFullPath {
   '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
+  '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -568,6 +630,7 @@ export interface FileRoutesByTo {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin': typeof WsAdminIndexRoute
@@ -578,9 +641,16 @@ export interface FileRoutesByTo {
   '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
+  '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/github/files': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -642,6 +712,7 @@ export interface FileRoutesById {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/_ws/admin/': typeof WsAdminIndexRoute
@@ -652,9 +723,16 @@ export interface FileRoutesById {
   '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
+  '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -716,6 +794,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin/'
@@ -726,9 +805,16 @@ export interface FileRouteTypes {
     | '/meet/'
     | '/projects/'
     | '/team/'
+    | '/infra/repositories/$repo'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/repositories/'
+    | '/api/infra/github/files/write'
+    | '/api/infra/github/files/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -787,6 +873,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin'
@@ -797,9 +884,16 @@ export interface FileRouteTypes {
     | '/meet'
     | '/projects'
     | '/team'
+    | '/infra/repositories/$repo'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/repositories'
+    | '/api/infra/github/files/write'
+    | '/api/infra/github/files'
   id:
     | '__root__'
     | '/'
@@ -860,6 +954,7 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/_ws/admin/'
@@ -870,9 +965,16 @@ export interface FileRouteTypes {
     | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
+    | '/_ws/infra/repositories/$repo'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/_ws/infra/repositories/'
+    | '/api/infra/github/files/write'
+    | '/api/infra/github/files/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -896,11 +998,17 @@ export interface RootRouteChildren {
   ApiFilesContentRoute: typeof ApiFilesContentRoute
   ApiFilesUploadRoute: typeof ApiFilesUploadRoute
   ApiGithubWebhookRoute: typeof ApiGithubWebhookRoute
+  ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
   ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
   ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
+  ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
+  ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
+  ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
+  ApiInfraGithubFilesWriteRoute: typeof ApiInfraGithubFilesWriteRoute
+  ApiInfraGithubFilesIndexRoute: typeof ApiInfraGithubFilesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1367,6 +1475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/flags': {
+      id: '/api/infra/flags'
+      path: '/api/infra/flags'
+      fullPath: '/api/infra/flags'
+      preLoaderRoute: typeof ApiInfraFlagsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/monitoring': {
       id: '/api/infra/monitoring'
       path: '/api/infra/monitoring'
@@ -1381,11 +1496,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNativeShellVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_ws/infra/repositories/': {
+      id: '/_ws/infra/repositories/'
+      path: '/repositories'
+      fullPath: '/infra/repositories/'
+      preLoaderRoute: typeof WsInfraRepositoriesIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/repositories/$repo': {
+      id: '/_ws/infra/repositories/$repo'
+      path: '/repositories/$repo'
+      fullPath: '/infra/repositories/$repo'
+      preLoaderRoute: typeof WsInfraRepositoriesRepoRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/api/infra/control-plane/catalog': {
       id: '/api/infra/control-plane/catalog'
       path: '/api/infra/control-plane/catalog'
       fullPath: '/api/infra/control-plane/catalog'
       preLoaderRoute: typeof ApiInfraControlPlaneCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/create-repo': {
+      id: '/api/infra/github/create-repo'
+      path: '/api/infra/github/create-repo'
+      fullPath: '/api/infra/github/create-repo'
+      preLoaderRoute: typeof ApiInfraGithubCreateRepoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/manage-repo': {
+      id: '/api/infra/github/manage-repo'
+      path: '/api/infra/github/manage-repo'
+      fullPath: '/api/infra/github/manage-repo'
+      preLoaderRoute: typeof ApiInfraGithubManageRepoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/repositories': {
+      id: '/api/infra/github/repositories'
+      path: '/api/infra/github/repositories'
+      fullPath: '/api/infra/github/repositories'
+      preLoaderRoute: typeof ApiInfraGithubRepositoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/native/push/register-device-token': {
@@ -1402,15 +1552,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNativePushUnregisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/github/files/': {
+      id: '/api/infra/github/files/'
+      path: '/api/infra/github/files'
+      fullPath: '/api/infra/github/files/'
+      preLoaderRoute: typeof ApiInfraGithubFilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/files/write': {
+      id: '/api/infra/github/files/write'
+      path: '/api/infra/github/files/write'
+      fullPath: '/api/infra/github/files/write'
+      preLoaderRoute: typeof ApiInfraGithubFilesWriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface WsInfraRouteChildren {
   WsInfraIndexRoute: typeof WsInfraIndexRoute
+  WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
+  WsInfraRepositoriesIndexRoute: typeof WsInfraRepositoriesIndexRoute
 }
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraIndexRoute: WsInfraIndexRoute,
+  WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
+  WsInfraRepositoriesIndexRoute: WsInfraRepositoriesIndexRoute,
 }
 
 const WsInfraRouteWithChildren =
@@ -1535,11 +1703,17 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesContentRoute: ApiFilesContentRoute,
   ApiFilesUploadRoute: ApiFilesUploadRoute,
   ApiGithubWebhookRoute: ApiGithubWebhookRoute,
+  ApiInfraFlagsRoute: ApiInfraFlagsRoute,
   ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
   ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
+  ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
+  ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
+  ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
+  ApiInfraGithubFilesWriteRoute: ApiInfraGithubFilesWriteRoute,
+  ApiInfraGithubFilesIndexRoute: ApiInfraGithubFilesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
