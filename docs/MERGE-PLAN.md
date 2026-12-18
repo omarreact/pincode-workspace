@@ -13,6 +13,7 @@ Only environment variable **names** appear in this document. No values were read
 - Q1: owner = active member whose linked GitHub id is in `GITHUB_ALLOWED_IDS`, plus every `super_admin`.
 - Q3: Agency OS ported **on Firestore** (no data migration). The Firebase staff/client portals stay on the old app.
 - Q4: the protected `server/middleware/security-headers.ts` was **not** edited, so browser uploads to Cloudinary stay on the old app.
+- AI Tools Hub: kept owner-only, as decided by the owner (in admin, staff roles could use it).
 - Q6: `scripts/migrate.mjs` skips on Vercel previews unless `MIGRATE_ON_PREVIEW=1`, so the PR preview cannot migrate production.
 
 **Done (one commit per group)**
@@ -27,7 +28,7 @@ Only environment variable **names** appear in this document. No values were read
 | Hosting & Deployments | `/infra/hosting` | |
 | cPanel Hosting | `/infra/hosting/cpanel` | shares the Integrations cPanel connection; audit and backup lock moved to Postgres (`0022_infra_locks.sql`) |
 | Cloudinary Media | `/infra/media` | listing only; uploads stay on old app (CSP) |
-| AI Tools Hub | `/infra/ai-tools` | now owner-only (see §12) |
+| AI Tools Hub | `/infra/ai-tools` | owner and Super Admins only (decided 2026-12-18; staff roles no longer have it) |
 | Google Business Profile | `/infra/google-business` | new OAuth callback path (manual step) |
 | PinFlix Analytics | `/infra/pinflix` | metrics + announcements only |
 | Agency OS + provisioning | `/infra/agency-os` | Firestore; invitation links point at the old app |
@@ -343,7 +344,6 @@ me the exact message each Test button shows today (Q5); that settles which cause
 - **CSP (protected file not edited):** Cloudinary uploads and video playback, Firebase chat and deliverable uploads
   do not work inside the workspace; the pages say so and link to the old app. Allowing them needs a change to
   `server/middleware/security-headers.ts` (Q4).
-- **AI Tools Hub is now owner-only.** In admin, staff roles could use it. Tell me if Team roles should have it.
 - **Agency OS** writes are audited in Firestore (as before), not in the Postgres activity feed. Non-infra users get
   401 (not 403) from Agency APIs. Agency invitation acceptance is not ported.
 - **Not tested against real providers:** no real credentials were used. The cPanel UAPI response handling accepts
