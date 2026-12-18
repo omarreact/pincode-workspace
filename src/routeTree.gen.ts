@@ -58,6 +58,7 @@ import { Route as WsInfraAiToolsRouteImport } from './routes/_ws/infra/ai-tools'
 import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
 import { Route as WsInfraGoogleBusinessRouteImport } from './routes/_ws/infra/google-business'
 import { Route as WsInfraMediaRouteImport } from './routes/_ws/infra/media'
+import { Route as WsInfraPinflixRouteImport } from './routes/_ws/infra/pinflix'
 import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
@@ -110,6 +111,8 @@ import { Route as ApiInfraGoogleBusinessStatusRouteImport } from './routes/api/i
 import { Route as ApiInfraHostingDnsRouteImport } from './routes/api/infra/hosting/dns'
 import { Route as ApiInfraMediaListRouteImport } from './routes/api/infra/media/list'
 import { Route as ApiInfraMediaSignRouteImport } from './routes/api/infra/media/sign'
+import { Route as ApiInfraPinflixAnnouncementsRouteImport } from './routes/api/infra/pinflix/announcements'
+import { Route as ApiInfraPinflixMetricsRouteImport } from './routes/api/infra/pinflix/metrics'
 import { Route as ApiInfraVercelAddDomainRouteImport } from './routes/api/infra/vercel/add-domain'
 import { Route as ApiInfraVercelCancelDeploymentRouteImport } from './routes/api/infra/vercel/cancel-deployment'
 import { Route as ApiInfraVercelCreateProjectRouteImport } from './routes/api/infra/vercel/create-project'
@@ -369,6 +372,11 @@ const WsInfraGoogleBusinessRoute = WsInfraGoogleBusinessRouteImport.update({
 const WsInfraMediaRoute = WsInfraMediaRouteImport.update({
   id: '/media',
   path: '/media',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraPinflixRoute = WsInfraPinflixRouteImport.update({
+  id: '/pinflix',
+  path: '/pinflix',
   getParentRoute: () => WsInfraRoute,
 } as any)
 const WsInfraVercelRoute = WsInfraVercelRouteImport.update({
@@ -645,6 +653,17 @@ const ApiInfraMediaSignRoute = ApiInfraMediaSignRouteImport.update({
   path: '/api/infra/media/sign',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraPinflixAnnouncementsRoute =
+  ApiInfraPinflixAnnouncementsRouteImport.update({
+    id: '/api/infra/pinflix/announcements',
+    path: '/api/infra/pinflix/announcements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraPinflixMetricsRoute = ApiInfraPinflixMetricsRouteImport.update({
+  id: '/api/infra/pinflix/metrics',
+  path: '/api/infra/pinflix/metrics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInfraVercelAddDomainRoute = ApiInfraVercelAddDomainRouteImport.update({
   id: '/api/infra/vercel/add-domain',
   path: '/api/infra/vercel/add-domain',
@@ -776,6 +795,7 @@ export interface FileRoutesByFullPath {
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/infra/media': typeof WsInfraMediaRoute
+  '/infra/pinflix': typeof WsInfraPinflixRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -830,6 +850,8 @@ export interface FileRoutesByFullPath {
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -892,6 +914,7 @@ export interface FileRoutesByTo {
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/infra/media': typeof WsInfraMediaRoute
+  '/infra/pinflix': typeof WsInfraPinflixRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -946,6 +969,8 @@ export interface FileRoutesByTo {
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -1011,6 +1036,7 @@ export interface FileRoutesById {
   '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/_ws/infra/google-business': typeof WsInfraGoogleBusinessRoute
   '/_ws/infra/media': typeof WsInfraMediaRoute
+  '/_ws/infra/pinflix': typeof WsInfraPinflixRoute
   '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
   '/_ws/meet/$code': typeof WsMeetCodeRoute
@@ -1065,6 +1091,8 @@ export interface FileRoutesById {
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/media/list': typeof ApiInfraMediaListRoute
   '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -1130,6 +1158,7 @@ export interface FileRouteTypes {
     | '/infra/control-plane'
     | '/infra/google-business'
     | '/infra/media'
+    | '/infra/pinflix'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -1184,6 +1213,8 @@ export interface FileRouteTypes {
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1246,6 +1277,7 @@ export interface FileRouteTypes {
     | '/infra/control-plane'
     | '/infra/google-business'
     | '/infra/media'
+    | '/infra/pinflix'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -1300,6 +1332,8 @@ export interface FileRouteTypes {
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1364,6 +1398,7 @@ export interface FileRouteTypes {
     | '/_ws/infra/control-plane'
     | '/_ws/infra/google-business'
     | '/_ws/infra/media'
+    | '/_ws/infra/pinflix'
     | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
     | '/_ws/meet/$code'
@@ -1418,6 +1453,8 @@ export interface FileRouteTypes {
     | '/api/infra/hosting/dns'
     | '/api/infra/media/list'
     | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1484,6 +1521,8 @@ export interface RootRouteChildren {
   ApiInfraHostingDnsRoute: typeof ApiInfraHostingDnsRoute
   ApiInfraMediaListRoute: typeof ApiInfraMediaListRoute
   ApiInfraMediaSignRoute: typeof ApiInfraMediaSignRoute
+  ApiInfraPinflixAnnouncementsRoute: typeof ApiInfraPinflixAnnouncementsRoute
+  ApiInfraPinflixMetricsRoute: typeof ApiInfraPinflixMetricsRoute
   ApiInfraVercelAddDomainRoute: typeof ApiInfraVercelAddDomainRoute
   ApiInfraVercelCancelDeploymentRoute: typeof ApiInfraVercelCancelDeploymentRoute
   ApiInfraVercelCreateProjectRoute: typeof ApiInfraVercelCreateProjectRoute
@@ -1844,6 +1883,13 @@ declare module '@tanstack/react-router' {
       path: '/media'
       fullPath: '/infra/media'
       preLoaderRoute: typeof WsInfraMediaRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/pinflix': {
+      id: '/_ws/infra/pinflix'
+      path: '/pinflix'
+      fullPath: '/infra/pinflix'
+      preLoaderRoute: typeof WsInfraPinflixRouteImport
       parentRoute: typeof WsInfraRoute
     }
     '/_ws/infra/vercel': {
@@ -2210,6 +2256,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraMediaSignRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/pinflix/announcements': {
+      id: '/api/infra/pinflix/announcements'
+      path: '/api/infra/pinflix/announcements'
+      fullPath: '/api/infra/pinflix/announcements'
+      preLoaderRoute: typeof ApiInfraPinflixAnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/pinflix/metrics': {
+      id: '/api/infra/pinflix/metrics'
+      path: '/api/infra/pinflix/metrics'
+      fullPath: '/api/infra/pinflix/metrics'
+      preLoaderRoute: typeof ApiInfraPinflixMetricsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/vercel/add-domain': {
       id: '/api/infra/vercel/add-domain'
       path: '/api/infra/vercel/add-domain'
@@ -2323,6 +2383,7 @@ interface WsInfraRouteChildren {
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
   WsInfraGoogleBusinessRoute: typeof WsInfraGoogleBusinessRoute
   WsInfraMediaRoute: typeof WsInfraMediaRoute
+  WsInfraPinflixRoute: typeof WsInfraPinflixRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
   WsInfraHostingCpanelRoute: typeof WsInfraHostingCpanelRoute
@@ -2336,6 +2397,7 @@ const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
   WsInfraGoogleBusinessRoute: WsInfraGoogleBusinessRoute,
   WsInfraMediaRoute: WsInfraMediaRoute,
+  WsInfraPinflixRoute: WsInfraPinflixRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
   WsInfraHostingCpanelRoute: WsInfraHostingCpanelRoute,
@@ -2492,6 +2554,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraHostingDnsRoute: ApiInfraHostingDnsRoute,
   ApiInfraMediaListRoute: ApiInfraMediaListRoute,
   ApiInfraMediaSignRoute: ApiInfraMediaSignRoute,
+  ApiInfraPinflixAnnouncementsRoute: ApiInfraPinflixAnnouncementsRoute,
+  ApiInfraPinflixMetricsRoute: ApiInfraPinflixMetricsRoute,
   ApiInfraVercelAddDomainRoute: ApiInfraVercelAddDomainRoute,
   ApiInfraVercelCancelDeploymentRoute: ApiInfraVercelCancelDeploymentRoute,
   ApiInfraVercelCreateProjectRoute: ApiInfraVercelCreateProjectRoute,

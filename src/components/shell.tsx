@@ -46,6 +46,7 @@ import {
   Palette,
   Network,
   Rocket,
+  BarChart3,
   Store,
   Sparkles,
   ImageIcon,
@@ -165,6 +166,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/infra/media", label: "Cloudinary Media", icon: ImageIcon, infra: true },
       { to: "/infra/ai-tools", label: "AI Tools Hub", icon: Sparkles, infra: true },
       { to: "/infra/google-business", label: "Google Business Profile", icon: Store, infra: true },
+      { to: "/infra/pinflix", label: "PinFlix Analytics", icon: BarChart3, infra: true },
     ],
   },
   {
