@@ -81,11 +81,20 @@ import { Route as ApiInfraFlagsRouteImport } from './routes/api/infra/flags'
 import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
 import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/hosting/index'
+import { Route as WsInfraHostingCpanelRouteImport } from './routes/_ws/infra/hosting/cpanel'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
 import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
 import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
 import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
 import { Route as ApiInfraControlPlaneLaunchRouteImport } from './routes/api/infra/control-plane/launch'
+import { Route as ApiInfraCpanelAdvancedRouteImport } from './routes/api/infra/cpanel/advanced'
+import { Route as ApiInfraCpanelAuditRouteImport } from './routes/api/infra/cpanel/audit'
+import { Route as ApiInfraCpanelBackupsRouteImport } from './routes/api/infra/cpanel/backups'
+import { Route as ApiInfraCpanelFileContentRouteImport } from './routes/api/infra/cpanel/file-content'
+import { Route as ApiInfraCpanelFilesRouteImport } from './routes/api/infra/cpanel/files'
+import { Route as ApiInfraCpanelInventoryRouteImport } from './routes/api/infra/cpanel/inventory'
+import { Route as ApiInfraCpanelOperationsRouteImport } from './routes/api/infra/cpanel/operations'
+import { Route as ApiInfraCpanelUploadRouteImport } from './routes/api/infra/cpanel/upload'
 import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
@@ -464,6 +473,11 @@ const WsInfraHostingIndexRoute = WsInfraHostingIndexRouteImport.update({
   path: '/hosting/',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraHostingCpanelRoute = WsInfraHostingCpanelRouteImport.update({
+  id: '/hosting/cpanel',
+  path: '/hosting/cpanel',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraRepositoriesIndexRoute =
   WsInfraRepositoriesIndexRouteImport.update({
     id: '/repositories/',
@@ -493,6 +507,48 @@ const ApiInfraControlPlaneLaunchRoute =
     path: '/api/infra/control-plane/launch',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInfraCpanelAdvancedRoute = ApiInfraCpanelAdvancedRouteImport.update({
+  id: '/api/infra/cpanel/advanced',
+  path: '/api/infra/cpanel/advanced',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelAuditRoute = ApiInfraCpanelAuditRouteImport.update({
+  id: '/api/infra/cpanel/audit',
+  path: '/api/infra/cpanel/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelBackupsRoute = ApiInfraCpanelBackupsRouteImport.update({
+  id: '/api/infra/cpanel/backups',
+  path: '/api/infra/cpanel/backups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelFileContentRoute =
+  ApiInfraCpanelFileContentRouteImport.update({
+    id: '/api/infra/cpanel/file-content',
+    path: '/api/infra/cpanel/file-content',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraCpanelFilesRoute = ApiInfraCpanelFilesRouteImport.update({
+  id: '/api/infra/cpanel/files',
+  path: '/api/infra/cpanel/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelInventoryRoute = ApiInfraCpanelInventoryRouteImport.update({
+  id: '/api/infra/cpanel/inventory',
+  path: '/api/infra/cpanel/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelOperationsRoute =
+  ApiInfraCpanelOperationsRouteImport.update({
+    id: '/api/infra/cpanel/operations',
+    path: '/api/infra/cpanel/operations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraCpanelUploadRoute = ApiInfraCpanelUploadRouteImport.update({
+  id: '/api/infra/cpanel/upload',
+  path: '/api/infra/cpanel/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInfraGithubCreateRepoRoute =
   ApiInfraGithubCreateRepoRouteImport.update({
     id: '/api/infra/github/create-repo',
@@ -661,10 +717,19 @@ export interface FileRoutesByFullPath {
   '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
+  '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -755,10 +820,19 @@ export interface FileRoutesByTo {
   '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
+  '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -852,10 +926,19 @@ export interface FileRoutesById {
   '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
+  '/_ws/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -949,10 +1032,19 @@ export interface FileRouteTypes {
     | '/meet/'
     | '/projects/'
     | '/team/'
+    | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -1043,10 +1135,19 @@ export interface FileRouteTypes {
     | '/meet'
     | '/projects'
     | '/team'
+    | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -1139,10 +1240,19 @@ export interface FileRouteTypes {
     | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
+    | '/_ws/infra/hosting/cpanel'
     | '/_ws/infra/repositories/$repo'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -1191,6 +1301,14 @@ export interface RootRouteChildren {
   ApiInfraControlPlaneCapabilitiesRoute: typeof ApiInfraControlPlaneCapabilitiesRoute
   ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
   ApiInfraControlPlaneLaunchRoute: typeof ApiInfraControlPlaneLaunchRoute
+  ApiInfraCpanelAdvancedRoute: typeof ApiInfraCpanelAdvancedRoute
+  ApiInfraCpanelAuditRoute: typeof ApiInfraCpanelAuditRoute
+  ApiInfraCpanelBackupsRoute: typeof ApiInfraCpanelBackupsRoute
+  ApiInfraCpanelFileContentRoute: typeof ApiInfraCpanelFileContentRoute
+  ApiInfraCpanelFilesRoute: typeof ApiInfraCpanelFilesRoute
+  ApiInfraCpanelInventoryRoute: typeof ApiInfraCpanelInventoryRoute
+  ApiInfraCpanelOperationsRoute: typeof ApiInfraCpanelOperationsRoute
+  ApiInfraCpanelUploadRoute: typeof ApiInfraCpanelUploadRoute
   ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
@@ -1716,6 +1834,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraHostingIndexRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/hosting/cpanel': {
+      id: '/_ws/infra/hosting/cpanel'
+      path: '/hosting/cpanel'
+      fullPath: '/infra/hosting/cpanel'
+      preLoaderRoute: typeof WsInfraHostingCpanelRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/repositories/': {
       id: '/_ws/infra/repositories/'
       path: '/repositories'
@@ -1749,6 +1874,62 @@ declare module '@tanstack/react-router' {
       path: '/api/infra/control-plane/launch'
       fullPath: '/api/infra/control-plane/launch'
       preLoaderRoute: typeof ApiInfraControlPlaneLaunchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/advanced': {
+      id: '/api/infra/cpanel/advanced'
+      path: '/api/infra/cpanel/advanced'
+      fullPath: '/api/infra/cpanel/advanced'
+      preLoaderRoute: typeof ApiInfraCpanelAdvancedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/audit': {
+      id: '/api/infra/cpanel/audit'
+      path: '/api/infra/cpanel/audit'
+      fullPath: '/api/infra/cpanel/audit'
+      preLoaderRoute: typeof ApiInfraCpanelAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/backups': {
+      id: '/api/infra/cpanel/backups'
+      path: '/api/infra/cpanel/backups'
+      fullPath: '/api/infra/cpanel/backups'
+      preLoaderRoute: typeof ApiInfraCpanelBackupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/file-content': {
+      id: '/api/infra/cpanel/file-content'
+      path: '/api/infra/cpanel/file-content'
+      fullPath: '/api/infra/cpanel/file-content'
+      preLoaderRoute: typeof ApiInfraCpanelFileContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/files': {
+      id: '/api/infra/cpanel/files'
+      path: '/api/infra/cpanel/files'
+      fullPath: '/api/infra/cpanel/files'
+      preLoaderRoute: typeof ApiInfraCpanelFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/inventory': {
+      id: '/api/infra/cpanel/inventory'
+      path: '/api/infra/cpanel/inventory'
+      fullPath: '/api/infra/cpanel/inventory'
+      preLoaderRoute: typeof ApiInfraCpanelInventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/operations': {
+      id: '/api/infra/cpanel/operations'
+      path: '/api/infra/cpanel/operations'
+      fullPath: '/api/infra/cpanel/operations'
+      preLoaderRoute: typeof ApiInfraCpanelOperationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/upload': {
+      id: '/api/infra/cpanel/upload'
+      path: '/api/infra/cpanel/upload'
+      fullPath: '/api/infra/cpanel/upload'
+      preLoaderRoute: typeof ApiInfraCpanelUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/infra/github/create-repo': {
@@ -1877,6 +2058,7 @@ interface WsInfraRouteChildren {
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
+  WsInfraHostingCpanelRoute: typeof WsInfraHostingCpanelRoute
   WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
   WsInfraHostingIndexRoute: typeof WsInfraHostingIndexRoute
   WsInfraRepositoriesIndexRoute: typeof WsInfraRepositoriesIndexRoute
@@ -1886,6 +2068,7 @@ const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
+  WsInfraHostingCpanelRoute: WsInfraHostingCpanelRoute,
   WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
   WsInfraHostingIndexRoute: WsInfraHostingIndexRoute,
   WsInfraRepositoriesIndexRoute: WsInfraRepositoriesIndexRoute,
@@ -2019,6 +2202,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraControlPlaneCapabilitiesRoute: ApiInfraControlPlaneCapabilitiesRoute,
   ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
   ApiInfraControlPlaneLaunchRoute: ApiInfraControlPlaneLaunchRoute,
+  ApiInfraCpanelAdvancedRoute: ApiInfraCpanelAdvancedRoute,
+  ApiInfraCpanelAuditRoute: ApiInfraCpanelAuditRoute,
+  ApiInfraCpanelBackupsRoute: ApiInfraCpanelBackupsRoute,
+  ApiInfraCpanelFileContentRoute: ApiInfraCpanelFileContentRoute,
+  ApiInfraCpanelFilesRoute: ApiInfraCpanelFilesRoute,
+  ApiInfraCpanelInventoryRoute: ApiInfraCpanelInventoryRoute,
+  ApiInfraCpanelOperationsRoute: ApiInfraCpanelOperationsRoute,
+  ApiInfraCpanelUploadRoute: ApiInfraCpanelUploadRoute,
   ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
