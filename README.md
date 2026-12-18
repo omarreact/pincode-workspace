@@ -77,6 +77,8 @@ Never edit a migration that has already been applied.
 
 ## Notes
 
+- Merging the admin Control Center (admin.pincodeit.com) into this workspace as an owner-only "Infrastructure" area is planned in `docs/MERGE-PLAN.md` (in progress; nothing ported yet).
+
 - `README-WINDOWS.md` describes the separate self-hosted office setup.
 - The Avro typing engine in `src/vendor/avro-phonetic` is third-party (MPL-1.1); see the licence file beside it.
 - Eight tests in `scripts/grok-pwa-plugin.test.mjs` and related files check the template's default app name and fail because this app is branded. They do not indicate a bug.
