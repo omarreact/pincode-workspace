@@ -12,7 +12,7 @@ Only environment variable **names** appear in this document. No values were read
 **Defaults used because §10 was unanswered**
 - Q1: owner = active member whose linked GitHub id is in `GITHUB_ALLOWED_IDS`, plus every `super_admin`.
 - Q3: Agency OS ported **on Firestore** (no data migration). The Firebase staff/client portals stay on the old app.
-- Q4: the protected `server/middleware/security-headers.ts` was **not** edited, so browser uploads to Cloudinary stay on the old app.
+- Q4 (answered by the owner): `server/middleware/security-headers.ts` now allows exactly `https://api.cloudinary.com` in `connect-src` (uploads) and `https://res.cloudinary.com` in `media-src` (video playback). No other CSP change; Firebase hosts are still not allowed.
 - AI Tools Hub: kept owner-only, as decided by the owner (in admin, staff roles could use it).
 - Q6: `scripts/migrate.mjs` skips on Vercel previews unless `MIGRATE_ON_PREVIEW=1`, so the PR preview cannot migrate production.
 
@@ -27,7 +27,7 @@ Only environment variable **names** appear in this document. No values were read
 | Control Plane | `/infra/control-plane` | launch ledger still in Upstash Redis |
 | Hosting & Deployments | `/infra/hosting` | |
 | cPanel Hosting | `/infra/hosting/cpanel` | shares the Integrations cPanel connection; audit and backup lock moved to Postgres (`0022_infra_locks.sql`) |
-| Cloudinary Media | `/infra/media` | listing only; uploads stay on old app (CSP) |
+| Cloudinary Media | `/infra/media` | listing and uploads (uploads only with `CLOUDINARY_UPLOADS_ENABLED=true`); each signed upload is logged |
 | AI Tools Hub | `/infra/ai-tools` | owner and Super Admins only (decided 2026-12-18; staff roles no longer have it) |
 | Google Business Profile | `/infra/google-business` | new OAuth callback path (manual step) |
 | PinFlix Analytics | `/infra/pinflix` | metrics + announcements only |
@@ -41,7 +41,7 @@ Only environment variable **names** appear in this document. No values were read
 was edited. `project_infra` is included in backups.
 
 **Stays on the old admin app for now:** Firebase staff/client portals and chat, Agency invitation acceptance,
-Cloudinary uploads and video playback, PinFlix public events/devices endpoints and the sync cron, GitHub/Vercel
+PinFlix public events/devices endpoints and the sync cron, GitHub/Vercel
 webhooks, public enquiry and assistant endpoints. Upstash Redis is still needed for the Control Plane launch
 ledger, the AI and Google Business rate limits, and PinFlix.
 
@@ -53,7 +53,7 @@ ledger, the AI and Google Business rate limits, and PinFlix.
 | lint (`npm run lint`) | pass: 0 errors, 25 warnings (12 before; the new ones are unused variables in ported admin code) |
 | tests, stage 1 `scripts/**` | 189/197; the **8 failures are the pre-existing template-branding tests** in `grok-pwa-plugin.test.mjs`. The `migration-plan` failure from main is fixed. Because `npm test` chains stages with `&&`, `npm test` stops here and exits 1 |
 | tests, stage 2 (`src/**/*.test.ts`) | 126/126 pass (run directly) |
-| tests, stage 3 (`tests/infra`) | 49 pass, 3 skipped (they test Next.js-only admin code: settings config, origin helper, Next CSP), 0 fail |
+| tests, stage 3 (`tests/infra`) | 51 pass, 3 skipped (they test Next.js-only admin code: settings config, origin helper, Next CSP; the workspace CSP has its own test, `tests/infra/csp.test.mjs`), 0 fail |
 | production build | pass (migrations skipped locally: no `DATABASE_URL`) |
 | browser QA on the production build | every Infrastructure page renders for a Super Admin; a non-infra developer gets 403 from APIs, no nav group and a "not available" page |
 | admin repo (PR #30) | typecheck, build and all 13 test suites pass; `npm run lint` still fails as on main (no ESLint config) |
@@ -341,9 +341,10 @@ me the exact message each Test button shows today (Q5); that settles which cause
 
 ## 12. Undone or uncertain
 
-- **CSP (protected file not edited):** Cloudinary uploads and video playback, Firebase chat and deliverable uploads
-  do not work inside the workspace; the pages say so and link to the old app. Allowing them needs a change to
-  `server/middleware/security-headers.ts` (Q4).
+- **CSP:** Cloudinary is now allowed (exact hosts). Firebase chat and Agency deliverable uploads still do not work
+  inside the workspace because the Firebase/Google Storage hosts are not in the CSP; the pages say so and link to
+  the old app. Cloudinary uploads were checked with dummy keys only: the browser reached Cloudinary and got its
+  "Invalid Signature" reply, so a real upload needs the real keys.
 - **Agency OS** writes are audited in Firestore (as before), not in the Postgres activity feed. Non-infra users get
   401 (not 403) from Agency APIs. Agency invitation acceptance is not ported.
 - **Not tested against real providers:** no real credentials were used. The cPanel UAPI response handling accepts

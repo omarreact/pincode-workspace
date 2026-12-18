@@ -2,10 +2,10 @@ import MediaLibrary from "@/components/infra/media/MediaLibrary";
 import { useInfraFlags } from "@/components/infra/use-flags";
 
 /**
- * Cloudinary Media Library, ported from the admin app's /media page. Listing works here.
- * Uploads go from the browser straight to api.cloudinary.com, which this workspace's
- * security policy (server/middleware/security-headers.ts, protected) does not allow yet,
- * so uploading stays on the old admin app for now.
+ * Cloudinary Media Library, ported from the admin app's /media page. Uploads go from the
+ * browser straight to api.cloudinary.com with a signature from /api/infra/media/sign; the
+ * security policy (server/middleware/security-headers.ts) allows exactly that host. Uploading
+ * is still off unless the server sets CLOUDINARY_UPLOADS_ENABLED=true.
  */
 export function InfraMediaPage() {
   const flags = useInfraFlags().data;
@@ -21,12 +21,7 @@ export function InfraMediaPage() {
           </p>
         </div>
       </div>
-      {configured && flags?.cloudinaryUploads &&
-        <p role="status" className="mt-6 rounded-xl border border-amber-400/30 bg-amber-900/20 p-4 text-sm text-amber-100">
-          Uploads are switched on, but this workspace&apos;s security policy does not yet let the browser send files to
-          Cloudinary. Upload from the old admin app (admin.pincodeit.com/media) until that is changed.
-        </p>}
-      {flags && <MediaLibrary configured={configured} canUpload={false}/>}
+      {flags && <MediaLibrary configured={configured} canUpload={configured && Boolean(flags?.cloudinaryUploads)}/>}
     </div>
   </main>;
 }

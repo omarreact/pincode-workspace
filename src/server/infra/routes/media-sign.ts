@@ -1,6 +1,7 @@
 import {NextResponse} from "@/server/infra/next-compat.server";
 import {z} from "zod";
 import {getOrigin,getUser} from "@/server/infra/auth.server";
+import {recordInfra} from "@/server/infra/api.server";
 import {ControlPlaneError} from "@/server/infra/control-plane/api";
 import {createUploadAuthorization} from "@/server/infra/media/cloudinary";
 
@@ -33,6 +34,9 @@ export async function POST(request:Request){
     console.info("[media] Issued signed Cloudinary upload",{
       actorId:actor.id,kind:parsed.data.kind
     });
+    // Shared activity feed: who started an upload and of what kind. No signature or key is logged.
+    await recordInfra(actor.id,"media.upload","cloudinary",
+      "Infrastructure: signed a Cloudinary "+parsed.data.kind+" upload");
     return response(signed);
   }catch(error){
     if(error instanceof ControlPlaneError)

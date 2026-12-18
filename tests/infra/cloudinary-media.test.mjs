@@ -55,7 +55,8 @@ test("media pages and API require admin session and server-only access",()=>{
   assert.match(listing,/read\(request/);
   // The page sits inside the /infra layout, which checks infra access; the old admin nav is replaced by the workspace shell.
   assert.match(read("src/views/infra/layout.tsx"),/myInfraAccess/);
-  assert.match(admin,/canUpload=\{false\}/);
+  // Same rule as admin: uploads only when Cloudinary is configured and CLOUDINARY_UPLOADS_ENABLED is on.
+  assert.match(admin,/canUpload=\{configured && Boolean\(flags\?\.cloudinaryUploads\)\}/);
   assert.match(media,/credentials:"same-origin"/);
   assert.match(nav,/to: "\/infra\/media"/);
   const secrets=read("lib/media/cloudinary.ts");
