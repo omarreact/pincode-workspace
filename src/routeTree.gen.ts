@@ -54,6 +54,7 @@ import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
+import { Route as WsInfraAgencyOsRouteImport } from './routes/_ws/infra/agency-os'
 import { Route as WsInfraAiToolsRouteImport } from './routes/_ws/infra/ai-tools'
 import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
 import { Route as WsInfraGoogleBusinessRouteImport } from './routes/_ws/infra/google-business'
@@ -88,6 +89,13 @@ import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/host
 import { Route as WsInfraHostingCpanelRouteImport } from './routes/_ws/infra/hosting/cpanel'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
 import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
+import { Route as ApiInfraAgencyAssignRouteImport } from './routes/api/infra/agency/assign'
+import { Route as ApiInfraAgencyAuditRouteImport } from './routes/api/infra/agency/audit'
+import { Route as ApiInfraAgencyClientsRouteImport } from './routes/api/infra/agency/clients'
+import { Route as ApiInfraAgencyDeliverablesRouteImport } from './routes/api/infra/agency/deliverables'
+import { Route as ApiInfraAgencyMyTenantsRouteImport } from './routes/api/infra/agency/my-tenants'
+import { Route as ApiInfraAgencyNotificationsRouteImport } from './routes/api/infra/agency/notifications'
+import { Route as ApiInfraAgencyUnassignRouteImport } from './routes/api/infra/agency/unassign'
 import { Route as ApiInfraAiAssistRouteImport } from './routes/api/infra/ai/assist'
 import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
 import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
@@ -124,10 +132,23 @@ import { Route as ApiInfraVercelProjectsRouteImport } from './routes/api/infra/v
 import { Route as ApiInfraVercelVerifyDomainRouteImport } from './routes/api/infra/vercel/verify-domain'
 import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
+import { Route as ApiInfraAgencyCrmLeadsRouteImport } from './routes/api/infra/agency/crm/leads'
+import { Route as ApiInfraAgencyInvitationsIndexRouteImport } from './routes/api/infra/agency/invitations/index'
+import { Route as ApiInfraAgencyProjectsIndexRouteImport } from './routes/api/infra/agency/projects/index'
+import { Route as ApiInfraAgencyProjectsBranchProtectionRouteImport } from './routes/api/infra/agency/projects/branch-protection'
+import { Route as ApiInfraAgencyProjectsEnvRouteImport } from './routes/api/infra/agency/projects/env'
+import { Route as ApiInfraAgencyProjectsFigmaRouteImport } from './routes/api/infra/agency/projects/figma'
+import { Route as ApiInfraAgencyProjectsManagementRouteImport } from './routes/api/infra/agency/projects/management'
+import { Route as ApiInfraAgencyProjectsMembersRouteImport } from './routes/api/infra/agency/projects/members'
+import { Route as ApiInfraAgencyProjectsPreviewDeployRouteImport } from './routes/api/infra/agency/projects/preview-deploy'
+import { Route as ApiInfraAgencyProjectsStageRouteImport } from './routes/api/infra/agency/projects/stage'
+import { Route as ApiInfraAgencyProjectsTasksRouteImport } from './routes/api/infra/agency/projects/tasks'
 import { Route as ApiInfraGithubFilesIndexRouteImport } from './routes/api/infra/github/files/index'
 import { Route as ApiInfraGithubFilesWriteRouteImport } from './routes/api/infra/github/files/write'
 import { Route as ApiInfraGoogleBusinessOauthCallbackRouteImport } from './routes/api/infra/google-business/oauth/callback'
 import { Route as ApiInfraGoogleBusinessOauthStartRouteImport } from './routes/api/infra/google-business/oauth/start'
+import { Route as ApiInfraProjectsProvisionIndexRouteImport } from './routes/api/infra/projects/provision/index'
+import { Route as ApiInfraProjectsProvisionStatusRouteImport } from './routes/api/infra/projects/provision/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -354,6 +375,11 @@ const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraAgencyOsRoute = WsInfraAgencyOsRouteImport.update({
+  id: '/agency-os',
+  path: '/agency-os',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraAiToolsRoute = WsInfraAiToolsRouteImport.update({
   id: '/ai-tools',
   path: '/ai-tools',
@@ -524,6 +550,43 @@ const WsInfraRepositoriesRepoRoute = WsInfraRepositoriesRepoRouteImport.update({
   id: '/repositories/$repo',
   path: '/repositories/$repo',
   getParentRoute: () => WsInfraRoute,
+} as any)
+const ApiInfraAgencyAssignRoute = ApiInfraAgencyAssignRouteImport.update({
+  id: '/api/infra/agency/assign',
+  path: '/api/infra/agency/assign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyAuditRoute = ApiInfraAgencyAuditRouteImport.update({
+  id: '/api/infra/agency/audit',
+  path: '/api/infra/agency/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyClientsRoute = ApiInfraAgencyClientsRouteImport.update({
+  id: '/api/infra/agency/clients',
+  path: '/api/infra/agency/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyDeliverablesRoute =
+  ApiInfraAgencyDeliverablesRouteImport.update({
+    id: '/api/infra/agency/deliverables',
+    path: '/api/infra/agency/deliverables',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyMyTenantsRoute = ApiInfraAgencyMyTenantsRouteImport.update({
+  id: '/api/infra/agency/my-tenants',
+  path: '/api/infra/agency/my-tenants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyNotificationsRoute =
+  ApiInfraAgencyNotificationsRouteImport.update({
+    id: '/api/infra/agency/notifications',
+    path: '/api/infra/agency/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyUnassignRoute = ApiInfraAgencyUnassignRouteImport.update({
+  id: '/api/infra/agency/unassign',
+  path: '/api/infra/agency/unassign',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInfraAiAssistRoute = ApiInfraAiAssistRouteImport.update({
   id: '/api/infra/ai/assist',
@@ -725,6 +788,71 @@ const ApiNativePushUnregisterRoute = ApiNativePushUnregisterRouteImport.update({
   path: '/api/native/push/unregister',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraAgencyCrmLeadsRoute = ApiInfraAgencyCrmLeadsRouteImport.update({
+  id: '/api/infra/agency/crm/leads',
+  path: '/api/infra/agency/crm/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyInvitationsIndexRoute =
+  ApiInfraAgencyInvitationsIndexRouteImport.update({
+    id: '/api/infra/agency/invitations/',
+    path: '/api/infra/agency/invitations/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsIndexRoute =
+  ApiInfraAgencyProjectsIndexRouteImport.update({
+    id: '/api/infra/agency/projects/',
+    path: '/api/infra/agency/projects/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsBranchProtectionRoute =
+  ApiInfraAgencyProjectsBranchProtectionRouteImport.update({
+    id: '/api/infra/agency/projects/branch-protection',
+    path: '/api/infra/agency/projects/branch-protection',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsEnvRoute =
+  ApiInfraAgencyProjectsEnvRouteImport.update({
+    id: '/api/infra/agency/projects/env',
+    path: '/api/infra/agency/projects/env',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsFigmaRoute =
+  ApiInfraAgencyProjectsFigmaRouteImport.update({
+    id: '/api/infra/agency/projects/figma',
+    path: '/api/infra/agency/projects/figma',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsManagementRoute =
+  ApiInfraAgencyProjectsManagementRouteImport.update({
+    id: '/api/infra/agency/projects/management',
+    path: '/api/infra/agency/projects/management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsMembersRoute =
+  ApiInfraAgencyProjectsMembersRouteImport.update({
+    id: '/api/infra/agency/projects/members',
+    path: '/api/infra/agency/projects/members',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsPreviewDeployRoute =
+  ApiInfraAgencyProjectsPreviewDeployRouteImport.update({
+    id: '/api/infra/agency/projects/preview-deploy',
+    path: '/api/infra/agency/projects/preview-deploy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsStageRoute =
+  ApiInfraAgencyProjectsStageRouteImport.update({
+    id: '/api/infra/agency/projects/stage',
+    path: '/api/infra/agency/projects/stage',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsTasksRoute =
+  ApiInfraAgencyProjectsTasksRouteImport.update({
+    id: '/api/infra/agency/projects/tasks',
+    path: '/api/infra/agency/projects/tasks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiInfraGithubFilesIndexRoute =
   ApiInfraGithubFilesIndexRouteImport.update({
     id: '/api/infra/github/files/',
@@ -747,6 +875,18 @@ const ApiInfraGoogleBusinessOauthStartRoute =
   ApiInfraGoogleBusinessOauthStartRouteImport.update({
     id: '/api/infra/google-business/oauth/start',
     path: '/api/infra/google-business/oauth/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraProjectsProvisionIndexRoute =
+  ApiInfraProjectsProvisionIndexRouteImport.update({
+    id: '/api/infra/projects/provision/',
+    path: '/api/infra/projects/provision/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraProjectsProvisionStatusRoute =
+  ApiInfraProjectsProvisionStatusRouteImport.update({
+    id: '/api/infra/projects/provision/status',
+    path: '/api/infra/projects/provision/status',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -791,6 +931,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/agency-os': typeof WsInfraAgencyOsRoute
   '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/google-business': typeof WsInfraGoogleBusinessRoute
@@ -827,6 +968,13 @@ export interface FileRoutesByFullPath {
   '/team/': typeof WsTeamIndexRoute
   '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
   '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
@@ -865,10 +1013,23 @@ export interface FileRoutesByFullPath {
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
   '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations/': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects/': typeof ApiInfraAgencyProjectsIndexRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision/': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -910,6 +1071,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/agency-os': typeof WsInfraAgencyOsRoute
   '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/google-business': typeof WsInfraGoogleBusinessRoute
@@ -946,6 +1108,13 @@ export interface FileRoutesByTo {
   '/team': typeof WsTeamIndexRoute
   '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
   '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
@@ -984,10 +1153,23 @@ export interface FileRoutesByTo {
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/infra/hosting': typeof WsInfraHostingIndexRoute
   '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
   '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects': typeof ApiInfraAgencyProjectsIndexRoute
   '/api/infra/github/files': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1032,6 +1214,7 @@ export interface FileRoutesById {
   '/_ws/admin/users': typeof WsAdminUsersRoute
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
+  '/_ws/infra/agency-os': typeof WsInfraAgencyOsRoute
   '/_ws/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/_ws/infra/google-business': typeof WsInfraGoogleBusinessRoute
@@ -1068,6 +1251,13 @@ export interface FileRoutesById {
   '/_ws/team/': typeof WsTeamIndexRoute
   '/_ws/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
   '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
@@ -1106,10 +1296,23 @@ export interface FileRoutesById {
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/_ws/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
   '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations/': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects/': typeof ApiInfraAgencyProjectsIndexRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision/': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1154,6 +1357,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/agency-os'
     | '/infra/ai-tools'
     | '/infra/control-plane'
     | '/infra/google-business'
@@ -1190,6 +1394,13 @@ export interface FileRouteTypes {
     | '/team/'
     | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
     | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
@@ -1228,10 +1439,23 @@ export interface FileRouteTypes {
     | '/api/native/push/unregister'
     | '/infra/hosting/'
     | '/infra/repositories/'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
     | '/api/infra/github/files/write'
     | '/api/infra/google-business/oauth/callback'
     | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations/'
+    | '/api/infra/agency/projects/'
     | '/api/infra/github/files/'
+    | '/api/infra/projects/provision/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1273,6 +1497,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/agency-os'
     | '/infra/ai-tools'
     | '/infra/control-plane'
     | '/infra/google-business'
@@ -1309,6 +1534,13 @@ export interface FileRouteTypes {
     | '/team'
     | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
     | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
@@ -1347,10 +1579,23 @@ export interface FileRouteTypes {
     | '/api/native/push/unregister'
     | '/infra/hosting'
     | '/infra/repositories'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
     | '/api/infra/github/files/write'
     | '/api/infra/google-business/oauth/callback'
     | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations'
+    | '/api/infra/agency/projects'
     | '/api/infra/github/files'
+    | '/api/infra/projects/provision'
   id:
     | '__root__'
     | '/'
@@ -1394,6 +1639,7 @@ export interface FileRouteTypes {
     | '/_ws/admin/users'
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
+    | '/_ws/infra/agency-os'
     | '/_ws/infra/ai-tools'
     | '/_ws/infra/control-plane'
     | '/_ws/infra/google-business'
@@ -1430,6 +1676,13 @@ export interface FileRouteTypes {
     | '/_ws/team/'
     | '/_ws/infra/hosting/cpanel'
     | '/_ws/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
     | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
@@ -1468,10 +1721,23 @@ export interface FileRouteTypes {
     | '/api/native/push/unregister'
     | '/_ws/infra/hosting/'
     | '/_ws/infra/repositories/'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
     | '/api/infra/github/files/write'
     | '/api/infra/google-business/oauth/callback'
     | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations/'
+    | '/api/infra/agency/projects/'
     | '/api/infra/github/files/'
+    | '/api/infra/projects/provision/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1498,6 +1764,13 @@ export interface RootRouteChildren {
   ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
   ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiInfraAgencyAssignRoute: typeof ApiInfraAgencyAssignRoute
+  ApiInfraAgencyAuditRoute: typeof ApiInfraAgencyAuditRoute
+  ApiInfraAgencyClientsRoute: typeof ApiInfraAgencyClientsRoute
+  ApiInfraAgencyDeliverablesRoute: typeof ApiInfraAgencyDeliverablesRoute
+  ApiInfraAgencyMyTenantsRoute: typeof ApiInfraAgencyMyTenantsRoute
+  ApiInfraAgencyNotificationsRoute: typeof ApiInfraAgencyNotificationsRoute
+  ApiInfraAgencyUnassignRoute: typeof ApiInfraAgencyUnassignRoute
   ApiInfraAiAssistRoute: typeof ApiInfraAiAssistRoute
   ApiInfraControlPlaneCapabilitiesRoute: typeof ApiInfraControlPlaneCapabilitiesRoute
   ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
@@ -1534,10 +1807,23 @@ export interface RootRouteChildren {
   ApiInfraVercelVerifyDomainRoute: typeof ApiInfraVercelVerifyDomainRoute
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
+  ApiInfraAgencyCrmLeadsRoute: typeof ApiInfraAgencyCrmLeadsRoute
+  ApiInfraAgencyProjectsBranchProtectionRoute: typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  ApiInfraAgencyProjectsEnvRoute: typeof ApiInfraAgencyProjectsEnvRoute
+  ApiInfraAgencyProjectsFigmaRoute: typeof ApiInfraAgencyProjectsFigmaRoute
+  ApiInfraAgencyProjectsManagementRoute: typeof ApiInfraAgencyProjectsManagementRoute
+  ApiInfraAgencyProjectsMembersRoute: typeof ApiInfraAgencyProjectsMembersRoute
+  ApiInfraAgencyProjectsPreviewDeployRoute: typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  ApiInfraAgencyProjectsStageRoute: typeof ApiInfraAgencyProjectsStageRoute
+  ApiInfraAgencyProjectsTasksRoute: typeof ApiInfraAgencyProjectsTasksRoute
   ApiInfraGithubFilesWriteRoute: typeof ApiInfraGithubFilesWriteRoute
   ApiInfraGoogleBusinessOauthCallbackRoute: typeof ApiInfraGoogleBusinessOauthCallbackRoute
   ApiInfraGoogleBusinessOauthStartRoute: typeof ApiInfraGoogleBusinessOauthStartRoute
+  ApiInfraProjectsProvisionStatusRoute: typeof ApiInfraProjectsProvisionStatusRoute
+  ApiInfraAgencyInvitationsIndexRoute: typeof ApiInfraAgencyInvitationsIndexRoute
+  ApiInfraAgencyProjectsIndexRoute: typeof ApiInfraAgencyProjectsIndexRoute
   ApiInfraGithubFilesIndexRoute: typeof ApiInfraGithubFilesIndexRoute
+  ApiInfraProjectsProvisionIndexRoute: typeof ApiInfraProjectsProvisionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1857,6 +2143,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraIndexRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/agency-os': {
+      id: '/_ws/infra/agency-os'
+      path: '/agency-os'
+      fullPath: '/infra/agency-os'
+      preLoaderRoute: typeof WsInfraAgencyOsRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/ai-tools': {
       id: '/_ws/infra/ai-tools'
       path: '/ai-tools'
@@ -2094,6 +2387,55 @@ declare module '@tanstack/react-router' {
       fullPath: '/infra/repositories/$repo'
       preLoaderRoute: typeof WsInfraRepositoriesRepoRouteImport
       parentRoute: typeof WsInfraRoute
+    }
+    '/api/infra/agency/assign': {
+      id: '/api/infra/agency/assign'
+      path: '/api/infra/agency/assign'
+      fullPath: '/api/infra/agency/assign'
+      preLoaderRoute: typeof ApiInfraAgencyAssignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/audit': {
+      id: '/api/infra/agency/audit'
+      path: '/api/infra/agency/audit'
+      fullPath: '/api/infra/agency/audit'
+      preLoaderRoute: typeof ApiInfraAgencyAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/clients': {
+      id: '/api/infra/agency/clients'
+      path: '/api/infra/agency/clients'
+      fullPath: '/api/infra/agency/clients'
+      preLoaderRoute: typeof ApiInfraAgencyClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/deliverables': {
+      id: '/api/infra/agency/deliverables'
+      path: '/api/infra/agency/deliverables'
+      fullPath: '/api/infra/agency/deliverables'
+      preLoaderRoute: typeof ApiInfraAgencyDeliverablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/my-tenants': {
+      id: '/api/infra/agency/my-tenants'
+      path: '/api/infra/agency/my-tenants'
+      fullPath: '/api/infra/agency/my-tenants'
+      preLoaderRoute: typeof ApiInfraAgencyMyTenantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/notifications': {
+      id: '/api/infra/agency/notifications'
+      path: '/api/infra/agency/notifications'
+      fullPath: '/api/infra/agency/notifications'
+      preLoaderRoute: typeof ApiInfraAgencyNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/unassign': {
+      id: '/api/infra/agency/unassign'
+      path: '/api/infra/agency/unassign'
+      fullPath: '/api/infra/agency/unassign'
+      preLoaderRoute: typeof ApiInfraAgencyUnassignRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/infra/ai/assist': {
       id: '/api/infra/ai/assist'
@@ -2347,6 +2689,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNativePushUnregisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/agency/crm/leads': {
+      id: '/api/infra/agency/crm/leads'
+      path: '/api/infra/agency/crm/leads'
+      fullPath: '/api/infra/agency/crm/leads'
+      preLoaderRoute: typeof ApiInfraAgencyCrmLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/invitations/': {
+      id: '/api/infra/agency/invitations/'
+      path: '/api/infra/agency/invitations'
+      fullPath: '/api/infra/agency/invitations/'
+      preLoaderRoute: typeof ApiInfraAgencyInvitationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/': {
+      id: '/api/infra/agency/projects/'
+      path: '/api/infra/agency/projects'
+      fullPath: '/api/infra/agency/projects/'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/branch-protection': {
+      id: '/api/infra/agency/projects/branch-protection'
+      path: '/api/infra/agency/projects/branch-protection'
+      fullPath: '/api/infra/agency/projects/branch-protection'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsBranchProtectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/env': {
+      id: '/api/infra/agency/projects/env'
+      path: '/api/infra/agency/projects/env'
+      fullPath: '/api/infra/agency/projects/env'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsEnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/figma': {
+      id: '/api/infra/agency/projects/figma'
+      path: '/api/infra/agency/projects/figma'
+      fullPath: '/api/infra/agency/projects/figma'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsFigmaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/management': {
+      id: '/api/infra/agency/projects/management'
+      path: '/api/infra/agency/projects/management'
+      fullPath: '/api/infra/agency/projects/management'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/members': {
+      id: '/api/infra/agency/projects/members'
+      path: '/api/infra/agency/projects/members'
+      fullPath: '/api/infra/agency/projects/members'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/preview-deploy': {
+      id: '/api/infra/agency/projects/preview-deploy'
+      path: '/api/infra/agency/projects/preview-deploy'
+      fullPath: '/api/infra/agency/projects/preview-deploy'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsPreviewDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/stage': {
+      id: '/api/infra/agency/projects/stage'
+      path: '/api/infra/agency/projects/stage'
+      fullPath: '/api/infra/agency/projects/stage'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsStageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/tasks': {
+      id: '/api/infra/agency/projects/tasks'
+      path: '/api/infra/agency/projects/tasks'
+      fullPath: '/api/infra/agency/projects/tasks'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/github/files/': {
       id: '/api/infra/github/files/'
       path: '/api/infra/github/files'
@@ -2375,10 +2794,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraGoogleBusinessOauthStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/projects/provision/': {
+      id: '/api/infra/projects/provision/'
+      path: '/api/infra/projects/provision'
+      fullPath: '/api/infra/projects/provision/'
+      preLoaderRoute: typeof ApiInfraProjectsProvisionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/projects/provision/status': {
+      id: '/api/infra/projects/provision/status'
+      path: '/api/infra/projects/provision/status'
+      fullPath: '/api/infra/projects/provision/status'
+      preLoaderRoute: typeof ApiInfraProjectsProvisionStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface WsInfraRouteChildren {
+  WsInfraAgencyOsRoute: typeof WsInfraAgencyOsRoute
   WsInfraAiToolsRoute: typeof WsInfraAiToolsRoute
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
   WsInfraGoogleBusinessRoute: typeof WsInfraGoogleBusinessRoute
@@ -2393,6 +2827,7 @@ interface WsInfraRouteChildren {
 }
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraAgencyOsRoute: WsInfraAgencyOsRoute,
   WsInfraAiToolsRoute: WsInfraAiToolsRoute,
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
   WsInfraGoogleBusinessRoute: WsInfraGoogleBusinessRoute,
@@ -2531,6 +2966,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraFlagsRoute: ApiInfraFlagsRoute,
   ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiInfraAgencyAssignRoute: ApiInfraAgencyAssignRoute,
+  ApiInfraAgencyAuditRoute: ApiInfraAgencyAuditRoute,
+  ApiInfraAgencyClientsRoute: ApiInfraAgencyClientsRoute,
+  ApiInfraAgencyDeliverablesRoute: ApiInfraAgencyDeliverablesRoute,
+  ApiInfraAgencyMyTenantsRoute: ApiInfraAgencyMyTenantsRoute,
+  ApiInfraAgencyNotificationsRoute: ApiInfraAgencyNotificationsRoute,
+  ApiInfraAgencyUnassignRoute: ApiInfraAgencyUnassignRoute,
   ApiInfraAiAssistRoute: ApiInfraAiAssistRoute,
   ApiInfraControlPlaneCapabilitiesRoute: ApiInfraControlPlaneCapabilitiesRoute,
   ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
@@ -2567,11 +3009,26 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraVercelVerifyDomainRoute: ApiInfraVercelVerifyDomainRoute,
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
+  ApiInfraAgencyCrmLeadsRoute: ApiInfraAgencyCrmLeadsRoute,
+  ApiInfraAgencyProjectsBranchProtectionRoute:
+    ApiInfraAgencyProjectsBranchProtectionRoute,
+  ApiInfraAgencyProjectsEnvRoute: ApiInfraAgencyProjectsEnvRoute,
+  ApiInfraAgencyProjectsFigmaRoute: ApiInfraAgencyProjectsFigmaRoute,
+  ApiInfraAgencyProjectsManagementRoute: ApiInfraAgencyProjectsManagementRoute,
+  ApiInfraAgencyProjectsMembersRoute: ApiInfraAgencyProjectsMembersRoute,
+  ApiInfraAgencyProjectsPreviewDeployRoute:
+    ApiInfraAgencyProjectsPreviewDeployRoute,
+  ApiInfraAgencyProjectsStageRoute: ApiInfraAgencyProjectsStageRoute,
+  ApiInfraAgencyProjectsTasksRoute: ApiInfraAgencyProjectsTasksRoute,
   ApiInfraGithubFilesWriteRoute: ApiInfraGithubFilesWriteRoute,
   ApiInfraGoogleBusinessOauthCallbackRoute:
     ApiInfraGoogleBusinessOauthCallbackRoute,
   ApiInfraGoogleBusinessOauthStartRoute: ApiInfraGoogleBusinessOauthStartRoute,
+  ApiInfraProjectsProvisionStatusRoute: ApiInfraProjectsProvisionStatusRoute,
+  ApiInfraAgencyInvitationsIndexRoute: ApiInfraAgencyInvitationsIndexRoute,
+  ApiInfraAgencyProjectsIndexRoute: ApiInfraAgencyProjectsIndexRoute,
   ApiInfraGithubFilesIndexRoute: ApiInfraGithubFilesIndexRoute,
+  ApiInfraProjectsProvisionIndexRoute: ApiInfraProjectsProvisionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -51,7 +51,7 @@ export function failure(error: unknown): Response {
   return json({ error: "Operation failed", code: "internal" }, { status: 500 });
 }
 
-async function githubIdsOf(userId: string): Promise<string[]> {
+export async function githubIdsOf(userId: string): Promise<string[]> {
   const sql = await db();
   const rows = await sql<Row>`select "accountId" as account_id from "account" where "userId" = ${userId} and "providerId" = 'github'`;
   return rows.map((r) => String(r.account_id));

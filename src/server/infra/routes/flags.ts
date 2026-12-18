@@ -14,6 +14,8 @@ export type InfraFlags = {
   cloudinaryConfigured: boolean;
   cloudinaryUploads: boolean;
   agencyOperations: boolean;
+  agencyConfigured: boolean;
+  agencyProvision: boolean;
 };
 
 export function flagsFrom(env: Record<string, string | undefined>): InfraFlags {
@@ -29,6 +31,12 @@ export function flagsFrom(env: Record<string, string | undefined>): InfraFlags {
     cloudinaryConfigured: has("CLOUDINARY_CLOUD_NAME") && has("CLOUDINARY_API_KEY") && has("CLOUDINARY_API_SECRET"),
     cloudinaryUploads: on("CLOUDINARY_UPLOADS_ENABLED"),
     agencyOperations: on("AGENCY_OPERATIONS_ENABLED"),
+    // Same rules as the admin app's lib/agency/config.ts (server credentials only; the
+    // Firebase browser SDK is not used in the workspace).
+    agencyConfigured: has("FIREBASE_PROJECT_ID") && has("FIREBASE_CLIENT_EMAIL") && has("FIREBASE_PRIVATE_KEY"),
+    agencyProvision: has("FIREBASE_PROJECT_ID") && has("FIREBASE_CLIENT_EMAIL") && has("FIREBASE_PRIVATE_KEY") &&
+      has("GITHUB_PAT") && has("VERCEL_TOKEN") && has("VERCEL_TEAM_ID") &&
+      on("AGENCY_PROVISION_ENABLED") && on("CONTROL_PLANE_WRITES_ENABLED"),
   };
 }
 
