@@ -684,3 +684,14 @@ export const infraConfigurationStatus = createServerFn({ method: "POST" })
     applyEnvAliases(process.env);
     return { allowed: true as const, groups: infraConfiguration(process.env) };
   });
+
+/** A project's GitHub/Vercel/domain/cPanel links and Vercel deploy status. Owners and Super Admins only. */
+export const projectInfraStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ projectId: string }>)
+  .handler(async ({ data }) => (await import("./infra/project-links.server")).getProjectInfra(data.projectId));
+
+export const saveProjectInfraLinks = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<Record<string, unknown>>)
+  .handler(async ({ data }) => (await import("./infra/project-links.server")).saveProjectInfra(data));
