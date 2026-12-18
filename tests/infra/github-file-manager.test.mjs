@@ -49,7 +49,8 @@ test("server routes require admin permission, guard branches and keep Vercel sec
   const service=file("lib/github/file-manager.ts");
   const manager=file("components/github/GitHubFileBrowser.tsx");
   const vercel=file("components/control-plane/VercelProjectConsole.tsx");
-  const nav=file("lib/navigation/items.ts");
+  // Navigation is now the workspace shell; the admin pages are under /infra.
+  const nav=file("src/components/shell.tsx");
   const env=file(".env.example");
   const api=file("app/api/vercel/manage-env/route.ts");
   assert.match(list,/read\(request/);
@@ -59,11 +60,11 @@ test("server routes require admin permission, guard branches and keep Vercel sec
   assert.match(service,/managedWriteBranch\(input.branch\)/);
   assert.match(service,/expectedSha/);
   assert.match(service,/result.data.commit.sha/);
-  assert.ok(file("app/repositories/[repo]/page.tsx").includes('href="/repositories"'));
-  assert.ok(vercel.includes("/api/vercel/projects"));
-  assert.ok(vercel.includes("/api/vercel/deployment-events"));
-  assert.ok(vercel.includes("/api/vercel/manage-env"));
+  assert.ok(file("src/views/infra/repositories.tsx").includes('to="/infra/repositories"'));
+  assert.ok(vercel.includes("/api/infra/vercel/projects"));
+  assert.ok(vercel.includes("/api/infra/vercel/deployment-events"));
+  assert.ok(vercel.includes("/api/infra/vercel/manage-env"));
   assert.ok(api.includes("return { envs:"));
   assert.ok(env.includes("GITHUB_FILE_WRITES_ENABLED=false"));
-  assert.ok(nav.includes('href: "/vercel"'));
+  assert.ok(nav.includes('to: "/infra/vercel"'));
 });

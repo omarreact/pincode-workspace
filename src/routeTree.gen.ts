@@ -54,6 +54,7 @@ import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
+import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
 import { Route as WsMeetIndexRouteImport } from './routes/_ws/meet/index'
@@ -84,6 +85,15 @@ import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/in
 import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
+import { Route as ApiInfraVercelAddDomainRouteImport } from './routes/api/infra/vercel/add-domain'
+import { Route as ApiInfraVercelCancelDeploymentRouteImport } from './routes/api/infra/vercel/cancel-deployment'
+import { Route as ApiInfraVercelCreateProjectRouteImport } from './routes/api/infra/vercel/create-project'
+import { Route as ApiInfraVercelDeployRouteImport } from './routes/api/infra/vercel/deploy'
+import { Route as ApiInfraVercelDeploymentEventsRouteImport } from './routes/api/infra/vercel/deployment-events'
+import { Route as ApiInfraVercelManageEnvRouteImport } from './routes/api/infra/vercel/manage-env'
+import { Route as ApiInfraVercelPauseProjectRouteImport } from './routes/api/infra/vercel/pause-project'
+import { Route as ApiInfraVercelProjectsRouteImport } from './routes/api/infra/vercel/projects'
+import { Route as ApiInfraVercelVerifyDomainRouteImport } from './routes/api/infra/vercel/verify-domain'
 import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
 import { Route as ApiInfraGithubFilesIndexRouteImport } from './routes/api/infra/github/files/index'
@@ -314,6 +324,11 @@ const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraVercelRoute = WsInfraVercelRouteImport.update({
+  id: '/vercel',
+  path: '/vercel',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsKnowledgeIndexRoute = WsKnowledgeIndexRouteImport.update({
   id: '/knowledge/',
   path: '/knowledge/',
@@ -469,6 +484,56 @@ const ApiInfraGithubRepositoriesRoute =
     path: '/api/infra/github/repositories',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInfraVercelAddDomainRoute = ApiInfraVercelAddDomainRouteImport.update({
+  id: '/api/infra/vercel/add-domain',
+  path: '/api/infra/vercel/add-domain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelCancelDeploymentRoute =
+  ApiInfraVercelCancelDeploymentRouteImport.update({
+    id: '/api/infra/vercel/cancel-deployment',
+    path: '/api/infra/vercel/cancel-deployment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelCreateProjectRoute =
+  ApiInfraVercelCreateProjectRouteImport.update({
+    id: '/api/infra/vercel/create-project',
+    path: '/api/infra/vercel/create-project',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelDeployRoute = ApiInfraVercelDeployRouteImport.update({
+  id: '/api/infra/vercel/deploy',
+  path: '/api/infra/vercel/deploy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelDeploymentEventsRoute =
+  ApiInfraVercelDeploymentEventsRouteImport.update({
+    id: '/api/infra/vercel/deployment-events',
+    path: '/api/infra/vercel/deployment-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelManageEnvRoute = ApiInfraVercelManageEnvRouteImport.update({
+  id: '/api/infra/vercel/manage-env',
+  path: '/api/infra/vercel/manage-env',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelPauseProjectRoute =
+  ApiInfraVercelPauseProjectRouteImport.update({
+    id: '/api/infra/vercel/pause-project',
+    path: '/api/infra/vercel/pause-project',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelProjectsRoute = ApiInfraVercelProjectsRouteImport.update({
+  id: '/api/infra/vercel/projects',
+  path: '/api/infra/vercel/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelVerifyDomainRoute =
+  ApiInfraVercelVerifyDomainRouteImport.update({
+    id: '/api/infra/vercel/verify-domain',
+    path: '/api/infra/vercel/verify-domain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiNativePushRegisterDeviceTokenRoute =
   ApiNativePushRegisterDeviceTokenRouteImport.update({
     id: '/api/native/push/register-device-token',
@@ -534,6 +599,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
@@ -567,6 +633,15 @@ export interface FileRoutesByFullPath {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
@@ -613,6 +688,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
@@ -646,6 +722,15 @@ export interface FileRoutesByTo {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
@@ -695,6 +780,7 @@ export interface FileRoutesById {
   '/_ws/admin/users': typeof WsAdminUsersRoute
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
+  '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
   '/_ws/meet/$code': typeof WsMeetCodeRoute
   '/_ws/projects/$id': typeof WsProjectsIdRoute
@@ -728,6 +814,15 @@ export interface FileRoutesById {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
   '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
@@ -777,6 +872,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
     | '/projects/$id'
@@ -810,6 +906,15 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
     | '/infra/repositories/'
@@ -856,6 +961,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
     | '/projects/$id'
@@ -889,6 +995,15 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
     | '/infra/repositories'
@@ -937,6 +1052,7 @@ export interface FileRouteTypes {
     | '/_ws/admin/users'
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
+    | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
     | '/_ws/meet/$code'
     | '/_ws/projects/$id'
@@ -970,6 +1086,15 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
     | '/_ws/infra/repositories/'
@@ -1005,6 +1130,15 @@ export interface RootRouteChildren {
   ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
+  ApiInfraVercelAddDomainRoute: typeof ApiInfraVercelAddDomainRoute
+  ApiInfraVercelCancelDeploymentRoute: typeof ApiInfraVercelCancelDeploymentRoute
+  ApiInfraVercelCreateProjectRoute: typeof ApiInfraVercelCreateProjectRoute
+  ApiInfraVercelDeployRoute: typeof ApiInfraVercelDeployRoute
+  ApiInfraVercelDeploymentEventsRoute: typeof ApiInfraVercelDeploymentEventsRoute
+  ApiInfraVercelManageEnvRoute: typeof ApiInfraVercelManageEnvRoute
+  ApiInfraVercelPauseProjectRoute: typeof ApiInfraVercelPauseProjectRoute
+  ApiInfraVercelProjectsRoute: typeof ApiInfraVercelProjectsRoute
+  ApiInfraVercelVerifyDomainRoute: typeof ApiInfraVercelVerifyDomainRoute
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
   ApiInfraGithubFilesWriteRoute: typeof ApiInfraGithubFilesWriteRoute
@@ -1328,6 +1462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraIndexRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/vercel': {
+      id: '/_ws/infra/vercel'
+      path: '/vercel'
+      fullPath: '/infra/vercel'
+      preLoaderRoute: typeof WsInfraVercelRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/knowledge/': {
       id: '/_ws/knowledge/'
       path: '/knowledge'
@@ -1538,6 +1679,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraGithubRepositoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/vercel/add-domain': {
+      id: '/api/infra/vercel/add-domain'
+      path: '/api/infra/vercel/add-domain'
+      fullPath: '/api/infra/vercel/add-domain'
+      preLoaderRoute: typeof ApiInfraVercelAddDomainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/cancel-deployment': {
+      id: '/api/infra/vercel/cancel-deployment'
+      path: '/api/infra/vercel/cancel-deployment'
+      fullPath: '/api/infra/vercel/cancel-deployment'
+      preLoaderRoute: typeof ApiInfraVercelCancelDeploymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/create-project': {
+      id: '/api/infra/vercel/create-project'
+      path: '/api/infra/vercel/create-project'
+      fullPath: '/api/infra/vercel/create-project'
+      preLoaderRoute: typeof ApiInfraVercelCreateProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/deploy': {
+      id: '/api/infra/vercel/deploy'
+      path: '/api/infra/vercel/deploy'
+      fullPath: '/api/infra/vercel/deploy'
+      preLoaderRoute: typeof ApiInfraVercelDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/deployment-events': {
+      id: '/api/infra/vercel/deployment-events'
+      path: '/api/infra/vercel/deployment-events'
+      fullPath: '/api/infra/vercel/deployment-events'
+      preLoaderRoute: typeof ApiInfraVercelDeploymentEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/manage-env': {
+      id: '/api/infra/vercel/manage-env'
+      path: '/api/infra/vercel/manage-env'
+      fullPath: '/api/infra/vercel/manage-env'
+      preLoaderRoute: typeof ApiInfraVercelManageEnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/pause-project': {
+      id: '/api/infra/vercel/pause-project'
+      path: '/api/infra/vercel/pause-project'
+      fullPath: '/api/infra/vercel/pause-project'
+      preLoaderRoute: typeof ApiInfraVercelPauseProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/projects': {
+      id: '/api/infra/vercel/projects'
+      path: '/api/infra/vercel/projects'
+      fullPath: '/api/infra/vercel/projects'
+      preLoaderRoute: typeof ApiInfraVercelProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/verify-domain': {
+      id: '/api/infra/vercel/verify-domain'
+      path: '/api/infra/vercel/verify-domain'
+      fullPath: '/api/infra/vercel/verify-domain'
+      preLoaderRoute: typeof ApiInfraVercelVerifyDomainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/native/push/register-device-token': {
       id: '/api/native/push/register-device-token'
       path: '/api/native/push/register-device-token'
@@ -1570,12 +1774,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface WsInfraRouteChildren {
+  WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
   WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
   WsInfraRepositoriesIndexRoute: typeof WsInfraRepositoriesIndexRoute
 }
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
   WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
   WsInfraRepositoriesIndexRoute: WsInfraRepositoriesIndexRoute,
@@ -1710,6 +1916,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
+  ApiInfraVercelAddDomainRoute: ApiInfraVercelAddDomainRoute,
+  ApiInfraVercelCancelDeploymentRoute: ApiInfraVercelCancelDeploymentRoute,
+  ApiInfraVercelCreateProjectRoute: ApiInfraVercelCreateProjectRoute,
+  ApiInfraVercelDeployRoute: ApiInfraVercelDeployRoute,
+  ApiInfraVercelDeploymentEventsRoute: ApiInfraVercelDeploymentEventsRoute,
+  ApiInfraVercelManageEnvRoute: ApiInfraVercelManageEnvRoute,
+  ApiInfraVercelPauseProjectRoute: ApiInfraVercelPauseProjectRoute,
+  ApiInfraVercelProjectsRoute: ApiInfraVercelProjectsRoute,
+  ApiInfraVercelVerifyDomainRoute: ApiInfraVercelVerifyDomainRoute,
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
   ApiInfraGithubFilesWriteRoute: ApiInfraGithubFilesWriteRoute,

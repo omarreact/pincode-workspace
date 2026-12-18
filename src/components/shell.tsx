@@ -151,6 +151,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
     label: "Infrastructure",
     items: [
       { to: "/infra", label: "Overview", icon: Network, infra: true },
+      { to: "/infra/vercel", label: "Vercel Manager", icon: Server, infra: true },
       { to: "/infra/repositories", label: "GitHub Repositories", icon: Github, infra: true },
     ],
   },
