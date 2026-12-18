@@ -46,6 +46,7 @@ import {
   Palette,
   Network,
   Rocket,
+  KeyRound,
   Briefcase,
   BarChart3,
   Store,
@@ -169,6 +170,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/infra/google-business", label: "Google Business Profile", icon: Store, infra: true },
       { to: "/infra/agency-os", label: "Agency OS", icon: Briefcase, infra: true },
       { to: "/infra/pinflix", label: "PinFlix Analytics", icon: BarChart3, infra: true },
+      { to: "/admin/integrations", label: "Integration Settings", icon: KeyRound, infra: true },
     ],
   },
   {

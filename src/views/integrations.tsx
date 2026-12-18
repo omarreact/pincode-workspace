@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Badge, Button, Card, Input, Page } from "@/components/ui";
 import { CUSTOM_KEY_RE, INTEGRATIONS } from "@/lib/workspace/integrations";
 import { errText, shortStamp } from "@/lib/workspace/format";
-import { clearIntegrationKey, integrationStatus, saveIntegrationKey, testIntegration } from "@/server/fns";
+import { clearIntegrationKey, infraConfigurationStatus, integrationStatus, saveIntegrationKey, testIntegration } from "@/server/fns";
 
 export function IntegrationsPage() {
   const client = useQueryClient();
@@ -112,6 +112,50 @@ export function IntegrationsPage() {
           );
         })}
       </div>
+      <InfraConfiguration />
     </Page>
+  );
+}
+
+/**
+ * Infrastructure settings presence (ported from the admin app's Integration Settings page).
+ * Only owners and Super Admins see it. Names and on/off state only; never a value.
+ */
+function InfraConfiguration() {
+  const config = useQuery({ queryKey: ["infra-configuration"], queryFn: () => infraConfigurationStatus() });
+  if (!config.data?.allowed) return null;
+  const groups = config.data.groups;
+  return (
+    <section className="space-y-3" aria-labelledby="infra-config-heading">
+      <div>
+        <h2 id="infra-config-heading" className="text-lg font-semibold">Infrastructure settings</h2>
+        <p className="text-sm text-muted">
+          {groups.filter((g) => g.configured).length} of {groups.length} groups supplied. Presence only: use Test above to check that a provider accepts a key.
+          Write switches are environment variables; turn them on only after checking the provider.
+        </p>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {groups.map((g) => (
+          <Card key={g.id} className="space-y-2 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-semibold">{g.name}</h3>
+              <Badge tone={g.configured ? "accent" : "neutral"}>{g.configured ? "Supplied" : "Setup needed"}</Badge>
+            </div>
+            <p className="text-xs text-muted">{g.guidance}</p>
+            <ul className="space-y-1">
+              {g.variables.map((v) => (
+                <li key={v.name} className="flex items-center gap-2 text-xs">
+                  <code className="min-w-0 flex-1 truncate">{v.name}</code>
+                  <span className={v.configured ? "text-accent-ink" : "text-muted"}>{v.configured ? "Supplied" : "Missing"}</span>
+                </li>
+              ))}
+            </ul>
+            {g.flags.map((f) => <p key={f.name} className="text-xs"><code>{f.name}</code>: <strong>{f.enabled ? "On" : "Off"}</strong></p>)}
+            {g.issues.map((i) => <p key={i} className="text-xs text-danger">{i}</p>)}
+            <a href={g.href} className="inline-block text-xs font-semibold text-accent-ink hover:underline">Open</a>
+          </Card>
+        ))}
+      </div>
+    </section>
   );
 }

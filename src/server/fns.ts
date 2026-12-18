@@ -670,3 +670,17 @@ export const revokeDashToken = createServerFn({ method: "POST" })
 export const myInfraAccess = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => ({ allowed: await (await import("./infra/api.server")).hasInfraAccess(context.userId) }));
+
+/** Infrastructure settings presence (names and on/off only) for the Integrations page. Infra users only. */
+export const infraConfigurationStatus = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { hasInfraAccess } = await import("./infra/api.server");
+    if (!(await hasInfraAccess(context.userId))) return { allowed: false as const, groups: [] };
+    const { hydrateSavedKeys } = await import("./integrations.server");
+    const { applyEnvAliases } = await import("@/lib/infra/env-aliases");
+    const { infraConfiguration } = await import("@/lib/infra/configuration");
+    await hydrateSavedKeys();
+    applyEnvAliases(process.env);
+    return { allowed: true as const, groups: infraConfiguration(process.env) };
+  });
