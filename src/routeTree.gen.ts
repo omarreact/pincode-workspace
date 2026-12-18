@@ -80,6 +80,7 @@ import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhoo
 import { Route as ApiInfraFlagsRouteImport } from './routes/api/infra/flags'
 import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/hosting/index'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
 import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
 import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
@@ -88,6 +89,7 @@ import { Route as ApiInfraControlPlaneLaunchRouteImport } from './routes/api/inf
 import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
+import { Route as ApiInfraHostingDnsRouteImport } from './routes/api/infra/hosting/dns'
 import { Route as ApiInfraVercelAddDomainRouteImport } from './routes/api/infra/vercel/add-domain'
 import { Route as ApiInfraVercelCancelDeploymentRouteImport } from './routes/api/infra/vercel/cancel-deployment'
 import { Route as ApiInfraVercelCreateProjectRouteImport } from './routes/api/infra/vercel/create-project'
@@ -457,6 +459,11 @@ const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
   path: '/api/native/shell-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WsInfraHostingIndexRoute = WsInfraHostingIndexRouteImport.update({
+  id: '/hosting/',
+  path: '/hosting/',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraRepositoriesIndexRoute =
   WsInfraRepositoriesIndexRouteImport.update({
     id: '/repositories/',
@@ -504,6 +511,11 @@ const ApiInfraGithubRepositoriesRoute =
     path: '/api/infra/github/repositories',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInfraHostingDnsRoute = ApiInfraHostingDnsRouteImport.update({
+  id: '/api/infra/hosting/dns',
+  path: '/api/infra/hosting/dns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInfraVercelAddDomainRoute = ApiInfraVercelAddDomainRouteImport.update({
   id: '/api/infra/vercel/add-domain',
   path: '/api/infra/vercel/add-domain',
@@ -656,6 +668,7 @@ export interface FileRoutesByFullPath {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -667,6 +680,7 @@ export interface FileRoutesByFullPath {
   '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
@@ -748,6 +762,7 @@ export interface FileRoutesByTo {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -759,6 +774,7 @@ export interface FileRoutesByTo {
   '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/hosting': typeof WsInfraHostingIndexRoute
   '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/github/files': typeof ApiInfraGithubFilesIndexRoute
@@ -843,6 +859,7 @@ export interface FileRoutesById {
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -854,6 +871,7 @@ export interface FileRoutesById {
   '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/_ws/infra/hosting/': typeof WsInfraHostingIndexRoute
   '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
   '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
   '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
@@ -938,6 +956,7 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/hosting/dns'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -949,6 +968,7 @@ export interface FileRouteTypes {
     | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/hosting/'
     | '/infra/repositories/'
     | '/api/infra/github/files/write'
     | '/api/infra/github/files/'
@@ -1030,6 +1050,7 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/hosting/dns'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1041,6 +1062,7 @@ export interface FileRouteTypes {
     | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/hosting'
     | '/infra/repositories'
     | '/api/infra/github/files/write'
     | '/api/infra/github/files'
@@ -1124,6 +1146,7 @@ export interface FileRouteTypes {
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
+    | '/api/infra/hosting/dns'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1135,6 +1158,7 @@ export interface FileRouteTypes {
     | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/_ws/infra/hosting/'
     | '/_ws/infra/repositories/'
     | '/api/infra/github/files/write'
     | '/api/infra/github/files/'
@@ -1170,6 +1194,7 @@ export interface RootRouteChildren {
   ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
+  ApiInfraHostingDnsRoute: typeof ApiInfraHostingDnsRoute
   ApiInfraVercelAddDomainRoute: typeof ApiInfraVercelAddDomainRoute
   ApiInfraVercelCancelDeploymentRoute: typeof ApiInfraVercelCancelDeploymentRoute
   ApiInfraVercelCreateProjectRoute: typeof ApiInfraVercelCreateProjectRoute
@@ -1684,6 +1709,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNativeShellVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_ws/infra/hosting/': {
+      id: '/_ws/infra/hosting/'
+      path: '/hosting'
+      fullPath: '/infra/hosting/'
+      preLoaderRoute: typeof WsInfraHostingIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/repositories/': {
       id: '/_ws/infra/repositories/'
       path: '/repositories'
@@ -1738,6 +1770,13 @@ declare module '@tanstack/react-router' {
       path: '/api/infra/github/repositories'
       fullPath: '/api/infra/github/repositories'
       preLoaderRoute: typeof ApiInfraGithubRepositoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/hosting/dns': {
+      id: '/api/infra/hosting/dns'
+      path: '/api/infra/hosting/dns'
+      fullPath: '/api/infra/hosting/dns'
+      preLoaderRoute: typeof ApiInfraHostingDnsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/infra/vercel/add-domain': {
@@ -1839,6 +1878,7 @@ interface WsInfraRouteChildren {
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
   WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
+  WsInfraHostingIndexRoute: typeof WsInfraHostingIndexRoute
   WsInfraRepositoriesIndexRoute: typeof WsInfraRepositoriesIndexRoute
 }
 
@@ -1847,6 +1887,7 @@ const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
   WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
+  WsInfraHostingIndexRoute: WsInfraHostingIndexRoute,
   WsInfraRepositoriesIndexRoute: WsInfraRepositoriesIndexRoute,
 }
 
@@ -1981,6 +2022,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
+  ApiInfraHostingDnsRoute: ApiInfraHostingDnsRoute,
   ApiInfraVercelAddDomainRoute: ApiInfraVercelAddDomainRoute,
   ApiInfraVercelCancelDeploymentRoute: ApiInfraVercelCancelDeploymentRoute,
   ApiInfraVercelCreateProjectRoute: ApiInfraVercelCreateProjectRoute,

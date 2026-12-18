@@ -46,6 +46,7 @@ import {
   Palette,
   Network,
   Rocket,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -153,6 +154,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
     items: [
       { to: "/infra", label: "Overview", icon: Network, infra: true },
       { to: "/infra/control-plane", label: "Control Plane", icon: Rocket, infra: true },
+      { to: "/infra/hosting", label: "Hosting & Deployments", icon: Globe, infra: true },
       { to: "/infra/vercel", label: "Vercel Manager", icon: Server, infra: true },
       { to: "/infra/repositories", label: "GitHub Repositories", icon: Github, infra: true },
     ],
