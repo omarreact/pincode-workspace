@@ -21,15 +21,3 @@ create table if not exists project_infra (
 
 create index if not exists project_infra_vercel_idx on project_infra (vercel_project_id);
 create unique index if not exists project_infra_registry_key_idx on project_infra (registry_key) where registry_key <> '';
-
--- Switches for the Infrastructure area. A single row, like workspace_settings.
--- The redirect from the old admin address stays off until the owner turns it on.
-create table if not exists infra_settings (
-  id integer primary key,
-  admin_redirect_enabled boolean not null default false,
-  updated_by text not null default '',
-  updated_at timestamptz not null default now(),
-  constraint infra_settings_singleton check (id = 1)
-);
-
-insert into infra_settings (id) values (1) on conflict (id) do nothing;
