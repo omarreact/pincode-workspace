@@ -1,7 +1,8 @@
 import { Client } from "ssh2";
 import { randomBytes } from "node:crypto";
 import { db, loadMember, logActivity, requireActive } from "./kit.server";
-import { getSecret } from "./integrations.server";
+import { readSecret } from "./integrations.server";
+import { sshPort, unreadableMessage, unwrapUapi } from "@/lib/infra/connection-checks";
 import { can } from "@/lib/workspace/permissions";
 
 /**
@@ -10,7 +11,7 @@ import { can } from "@/lib/workspace/permissions";
  * path remains as a fallback. Keys live only on Integrations, encrypted.
  */
 
-type Conn = { host: string; user: string; token?: string; sshKey?: string; passphrase?: string };
+type Conn = { host: string; user: string; token?: string; sshKey?: string; passphrase?: string; port: number };
 
 const HOST_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
 const LABEL_RE = /^[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?$/;
@@ -84,27 +85,38 @@ function cleanHost(raw: string): string {
   return h;
 }
 
+/**
+ * Reads the first non-empty key among names (team name first, then the admin app's name), and
+ * says so plainly when a saved value can no longer be decrypted instead of treating it as missing.
+ */
+async function key(...names: string[]): Promise<string> {
+  for (const name of names) {
+    const r = await readSecret(name);
+    if (r.value.trim()) return r.value.trim();
+    if (r.unreadable) throw new Error(unreadableMessage(name));
+  }
+  return "";
+}
+
 async function conn(): Promise<Conn> {
-  const [host, user, token, sshKey, passphrase] = await Promise.all([
-    getSecret("CPANEL_HOST"),
-    getSecret("CPANEL_USER"),
-    getSecret("CPANEL_API_TOKEN"),
-    getSecret("CPANEL_SSH_PRIVATE_KEY"),
-    getSecret("CPANEL_SSH_PASSPHRASE"),
-  ]);
+  const host = await key("CPANEL_HOST", "CPANEL_API_HOST");
+  const user = await key("CPANEL_USER", "CPANEL_API_USERNAME");
+  const token = await key("CPANEL_API_TOKEN");
+  const sshKey = await key("CPANEL_SSH_PRIVATE_KEY");
+  const passphrase = await key("CPANEL_SSH_PASSPHRASE");
+  const port = sshPort(await key("CPANEL_SSH_PORT"));
   if (!host || !user) throw new Error("Save the cPanel host and username on the Integrations page first.");
-  if (!/^[a-z0-9_]{1,32}$/i.test(user.trim())) throw new Error("The cPanel username saved on Integrations does not look valid.");
+  if (!/^[a-z0-9_]{1,32}$/i.test(user)) throw new Error("The cPanel username saved on Integrations does not look valid.");
   if (!token && !sshKey) throw new Error("Save either an SSH private key or an API token on the Integrations page.");
   return {
     host: cleanHost(host),
-    user: user.trim(),
-    token: token?.trim() || undefined,
-    sshKey: sshKey?.trim() || undefined,
-    passphrase: passphrase?.trim() || undefined,
+    user,
+    token: token || undefined,
+    sshKey: sshKey || undefined,
+    passphrase: passphrase || undefined,
+    port,
   };
 }
-
-type Envelope<T> = { status?: number; data?: T; errors?: string[] | null; messages?: string[] | null };
 
 /** Run a uapi command over SSH and return the parsed JSON envelope. */
 async function sshUapi(c: Conn, module: string, fn: string, params: Record<string, string> = {}): Promise<unknown> {
@@ -150,7 +162,7 @@ async function sshUapi(c: Conn, module: string, fn: string, params: Record<strin
       })
       .connect({
         host: c.host,
-        port: 22,
+        port: c.port,
         username: c.user,
         privateKey: c.sshKey!,
         passphrase: c.passphrase || undefined,
@@ -189,14 +201,15 @@ async function raw(c: Conn, path: string, init?: RequestInit): Promise<unknown> 
 }
 
 async function uapi<T>(c: Conn, module: string, fn: string, params: Record<string, string> = {}): Promise<T> {
-  if (c.sshKey) {
-    const body = (await sshUapi(c, module, fn, params)) as Envelope<T>;
-    if (body.status !== 1) throw new Error(body.errors?.[0] ?? `cPanel could not run ${module}::${fn}.`);
-    return body.data as T;
-  }
-  const body = (await raw(c, `/execute/${module}/${fn}`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(params).toString() })) as Envelope<T>;
-  if (body.status !== 1) throw new Error(body.errors?.[0] ?? `cPanel could not run ${module}::${fn}.`);
-  return body.data as T;
+  const what = `${module}::${fn}`;
+  if (c.sshKey) return unwrapUapi<T>(await sshUapi(c, module, fn, params), what);
+  // Reads (no parameters) use GET like the admin app's working requests; some hosts' bot checks
+  // challenge POSTs. Writes keep POST with a form body.
+  const read = Object.keys(params).length === 0;
+  const body = await raw(c, `/execute/${module}/${fn}`, read
+    ? { method: "GET", headers: { accept: "application/json" } }
+    : { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" }, body: new URLSearchParams(params).toString() });
+  return unwrapUapi<T>(body, what);
 }
 
 async function api2(c: Conn, module: string, fn: string, params: Record<string, string>): Promise<unknown[]> {
@@ -218,7 +231,7 @@ export async function testCpanel(userId: string): Promise<{ ok: boolean; message
   try {
     const c = await conn();
     await uapi(c, "Variables", "get_user_information");
-    const via = c.sshKey ? "SSH" : "HTTPS API";
+    const via = c.sshKey ? `SSH (port ${c.port})` : "HTTPS API";
     return { ok: true, message: `Connected via ${via}.` };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Could not connect." };
@@ -332,7 +345,7 @@ async function trySoftaculous(c: Conn, fqdn: string, _docroot: string): Promise<
       .on("error", () => { clearTimeout(timer); resolve(false); })
       .connect({
         host: c.host,
-        port: 22,
+        port: c.port,
         username: c.user,
         privateKey: c.sshKey!,
         passphrase: c.passphrase || undefined,
@@ -394,8 +407,11 @@ export async function installWordPress(userId: string, input: WpInput): Promise<
   const form = new FormData();
   form.set("dir", home);
   form.set("file-1", new Blob([new Uint8Array(zip)], { type: "application/zip" }), zipName);
-  const up = (await raw(c, "/execute/Fileman/upload_files", { method: "POST", body: form })) as Envelope<unknown>;
-  if (up.status !== 1) throw new Error(up.errors?.[0] ?? "Could not upload WordPress to the hosting account.");
+  try {
+    unwrapUapi(await raw(c, "/execute/Fileman/upload_files", { method: "POST", body: form }), "Fileman::upload_files");
+  } catch (e) {
+    throw new Error(e instanceof Error && !e.message.startsWith("cPanel could not run") ? e.message : "Could not upload WordPress to the hosting account.");
+  }
   await uapi(c, "Fileman", "mkdir", { path: home, name: stage.split("/").pop()! }).catch(() => undefined);
   await api2(c, "Fileman", "fileop", { op: "extract", sourcefiles: `${home}/${zipName}`, destfiles: stage, doubledecode: "0" });
   await api2(c, "Fileman", "fileop", { op: "rename", sourcefiles: `${stage}/wordpress`, destfiles: docroot });

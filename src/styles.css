@@ -1,5 +1,6 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "tailwindcss";
+@import "./infra.css";
 
 /* Tokens extracted from https://www.pincodeit.com/ (legacy-home.css + legacy-glass.css).
    Light values are the public site. Dark values are the site's own dark sections

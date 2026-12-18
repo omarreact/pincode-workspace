@@ -19,7 +19,7 @@ export const INTEGRATIONS: IntegrationProvider[] = [
     note: "Repository access. Sign-in keys are read when the server starts, so set those in Vercel.",
     testable: true,
     keys: [
-      { key: "GITHUB_TOKEN", label: "Access token", hint: "Personal access token with repo read access" },
+      { key: "GITHUB_TOKEN", label: "Access token", hint: "Personal access token. If only the admin app's GITHUB_PAT is set, it is used instead." },
       { key: "GITHUB_CLIENT_ID", label: "OAuth client ID" },
       { key: "GITHUB_CLIENT_SECRET", label: "OAuth client secret" },
     ],
@@ -57,7 +57,19 @@ export const INTEGRATIONS: IntegrationProvider[] = [
       { key: "CPANEL_USER", label: "cPanel username" },
       { key: "CPANEL_SSH_PRIVATE_KEY", label: "SSH private key", hint: "Paste the full private key (including BEGIN/END lines). Authorize the matching public key in cPanel → SSH Access." },
       { key: "CPANEL_SSH_PASSPHRASE", label: "SSH key passphrase (optional)", hint: "Only if the key is passphrase-protected" },
+      { key: "CPANEL_SSH_PORT", label: "SSH port (optional)", hint: "Only if your host uses a port other than 22" },
       { key: "CPANEL_API_TOKEN", label: "API token (HTTPS fallback)", hint: "Shown only once by cPanel. Blocked by Imunify360 on many hosts." },
+    ],
+  },
+  {
+    id: "cloudinary",
+    name: "Cloudinary",
+    note: "Images and videos for Infrastructure → Cloudinary Media.",
+    testable: true,
+    keys: [
+      { key: "CLOUDINARY_CLOUD_NAME", label: "Cloud name" },
+      { key: "CLOUDINARY_API_KEY", label: "API key" },
+      { key: "CLOUDINARY_API_SECRET", label: "API secret" },
     ],
   },
   {

@@ -22,6 +22,7 @@ import { Route as WsCalendarRouteImport } from './routes/_ws/calendar'
 import { Route as WsDashboardRouteImport } from './routes/_ws/dashboard'
 import { Route as WsGithubRouteImport } from './routes/_ws/github'
 import { Route as WsHelpRouteImport } from './routes/_ws/help'
+import { Route as WsInfraRouteImport } from './routes/_ws/infra'
 import { Route as WsMilestonesRouteImport } from './routes/_ws/milestones'
 import { Route as WsNearbyRouteImport } from './routes/_ws/nearby'
 import { Route as WsNotepadRouteImport } from './routes/_ws/notepad'
@@ -52,6 +53,14 @@ import { Route as WsChatIndexRouteImport } from './routes/_ws/chat/index'
 import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
+import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
+import { Route as WsInfraAgencyOsRouteImport } from './routes/_ws/infra/agency-os'
+import { Route as WsInfraAiToolsRouteImport } from './routes/_ws/infra/ai-tools'
+import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
+import { Route as WsInfraGoogleBusinessRouteImport } from './routes/_ws/infra/google-business'
+import { Route as WsInfraMediaRouteImport } from './routes/_ws/infra/media'
+import { Route as WsInfraPinflixRouteImport } from './routes/_ws/infra/pinflix'
+import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
 import { Route as WsMeetIndexRouteImport } from './routes/_ws/meet/index'
@@ -74,9 +83,73 @@ import { Route as ApiFilesCompleteRouteImport } from './routes/api/files/complet
 import { Route as ApiFilesContentRouteImport } from './routes/api/files/content'
 import { Route as ApiFilesUploadRouteImport } from './routes/api/files/upload'
 import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhook'
+import { Route as ApiInfraFlagsRouteImport } from './routes/api/infra/flags'
+import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/hosting/index'
+import { Route as WsInfraHostingCpanelRouteImport } from './routes/_ws/infra/hosting/cpanel'
+import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
+import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
+import { Route as ApiInfraAgencyAssignRouteImport } from './routes/api/infra/agency/assign'
+import { Route as ApiInfraAgencyAuditRouteImport } from './routes/api/infra/agency/audit'
+import { Route as ApiInfraAgencyClientsRouteImport } from './routes/api/infra/agency/clients'
+import { Route as ApiInfraAgencyDeliverablesRouteImport } from './routes/api/infra/agency/deliverables'
+import { Route as ApiInfraAgencyMyTenantsRouteImport } from './routes/api/infra/agency/my-tenants'
+import { Route as ApiInfraAgencyNotificationsRouteImport } from './routes/api/infra/agency/notifications'
+import { Route as ApiInfraAgencyUnassignRouteImport } from './routes/api/infra/agency/unassign'
+import { Route as ApiInfraAiAssistRouteImport } from './routes/api/infra/ai/assist'
+import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
+import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
+import { Route as ApiInfraControlPlaneLaunchRouteImport } from './routes/api/infra/control-plane/launch'
+import { Route as ApiInfraCpanelAdvancedRouteImport } from './routes/api/infra/cpanel/advanced'
+import { Route as ApiInfraCpanelAuditRouteImport } from './routes/api/infra/cpanel/audit'
+import { Route as ApiInfraCpanelBackupsRouteImport } from './routes/api/infra/cpanel/backups'
+import { Route as ApiInfraCpanelFileContentRouteImport } from './routes/api/infra/cpanel/file-content'
+import { Route as ApiInfraCpanelFilesRouteImport } from './routes/api/infra/cpanel/files'
+import { Route as ApiInfraCpanelInventoryRouteImport } from './routes/api/infra/cpanel/inventory'
+import { Route as ApiInfraCpanelOperationsRouteImport } from './routes/api/infra/cpanel/operations'
+import { Route as ApiInfraCpanelUploadRouteImport } from './routes/api/infra/cpanel/upload'
+import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
+import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
+import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
+import { Route as ApiInfraGoogleBusinessAiFormatRouteImport } from './routes/api/infra/google-business/ai-format'
+import { Route as ApiInfraGoogleBusinessLocationRouteImport } from './routes/api/infra/google-business/location'
+import { Route as ApiInfraGoogleBusinessPreviewRouteImport } from './routes/api/infra/google-business/preview'
+import { Route as ApiInfraGoogleBusinessPublishRouteImport } from './routes/api/infra/google-business/publish'
+import { Route as ApiInfraGoogleBusinessStatusRouteImport } from './routes/api/infra/google-business/status'
+import { Route as ApiInfraHostingDnsRouteImport } from './routes/api/infra/hosting/dns'
+import { Route as ApiInfraMediaListRouteImport } from './routes/api/infra/media/list'
+import { Route as ApiInfraMediaSignRouteImport } from './routes/api/infra/media/sign'
+import { Route as ApiInfraPinflixAnnouncementsRouteImport } from './routes/api/infra/pinflix/announcements'
+import { Route as ApiInfraPinflixMetricsRouteImport } from './routes/api/infra/pinflix/metrics'
+import { Route as ApiInfraVercelAddDomainRouteImport } from './routes/api/infra/vercel/add-domain'
+import { Route as ApiInfraVercelCancelDeploymentRouteImport } from './routes/api/infra/vercel/cancel-deployment'
+import { Route as ApiInfraVercelCreateProjectRouteImport } from './routes/api/infra/vercel/create-project'
+import { Route as ApiInfraVercelDeployRouteImport } from './routes/api/infra/vercel/deploy'
+import { Route as ApiInfraVercelDeploymentEventsRouteImport } from './routes/api/infra/vercel/deployment-events'
+import { Route as ApiInfraVercelManageEnvRouteImport } from './routes/api/infra/vercel/manage-env'
+import { Route as ApiInfraVercelPauseProjectRouteImport } from './routes/api/infra/vercel/pause-project'
+import { Route as ApiInfraVercelProjectsRouteImport } from './routes/api/infra/vercel/projects'
+import { Route as ApiInfraVercelVerifyDomainRouteImport } from './routes/api/infra/vercel/verify-domain'
 import { Route as ApiNativePushRegisterDeviceTokenRouteImport } from './routes/api/native/push/register-device-token'
 import { Route as ApiNativePushUnregisterRouteImport } from './routes/api/native/push/unregister'
+import { Route as ApiInfraAgencyCrmLeadsRouteImport } from './routes/api/infra/agency/crm/leads'
+import { Route as ApiInfraAgencyInvitationsIndexRouteImport } from './routes/api/infra/agency/invitations/index'
+import { Route as ApiInfraAgencyProjectsIndexRouteImport } from './routes/api/infra/agency/projects/index'
+import { Route as ApiInfraAgencyProjectsBranchProtectionRouteImport } from './routes/api/infra/agency/projects/branch-protection'
+import { Route as ApiInfraAgencyProjectsEnvRouteImport } from './routes/api/infra/agency/projects/env'
+import { Route as ApiInfraAgencyProjectsFigmaRouteImport } from './routes/api/infra/agency/projects/figma'
+import { Route as ApiInfraAgencyProjectsManagementRouteImport } from './routes/api/infra/agency/projects/management'
+import { Route as ApiInfraAgencyProjectsMembersRouteImport } from './routes/api/infra/agency/projects/members'
+import { Route as ApiInfraAgencyProjectsPreviewDeployRouteImport } from './routes/api/infra/agency/projects/preview-deploy'
+import { Route as ApiInfraAgencyProjectsStageRouteImport } from './routes/api/infra/agency/projects/stage'
+import { Route as ApiInfraAgencyProjectsTasksRouteImport } from './routes/api/infra/agency/projects/tasks'
+import { Route as ApiInfraGithubFilesIndexRouteImport } from './routes/api/infra/github/files/index'
+import { Route as ApiInfraGithubFilesWriteRouteImport } from './routes/api/infra/github/files/write'
+import { Route as ApiInfraGoogleBusinessOauthCallbackRouteImport } from './routes/api/infra/google-business/oauth/callback'
+import { Route as ApiInfraGoogleBusinessOauthStartRouteImport } from './routes/api/infra/google-business/oauth/start'
+import { Route as ApiInfraProjectsProvisionIndexRouteImport } from './routes/api/infra/projects/provision/index'
+import { Route as ApiInfraProjectsProvisionStatusRouteImport } from './routes/api/infra/projects/provision/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -141,6 +214,11 @@ const WsGithubRoute = WsGithubRouteImport.update({
 const WsHelpRoute = WsHelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => WsRoute,
+} as any)
+const WsInfraRoute = WsInfraRouteImport.update({
+  id: '/infra',
+  path: '/infra',
   getParentRoute: () => WsRoute,
 } as any)
 const WsMilestonesRoute = WsMilestonesRouteImport.update({
@@ -293,6 +371,46 @@ const WsFilesIdRoute = WsFilesIdRouteImport.update({
   path: '/files/$id',
   getParentRoute: () => WsRoute,
 } as any)
+const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraAgencyOsRoute = WsInfraAgencyOsRouteImport.update({
+  id: '/agency-os',
+  path: '/agency-os',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraAiToolsRoute = WsInfraAiToolsRouteImport.update({
+  id: '/ai-tools',
+  path: '/ai-tools',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraControlPlaneRoute = WsInfraControlPlaneRouteImport.update({
+  id: '/control-plane',
+  path: '/control-plane',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraGoogleBusinessRoute = WsInfraGoogleBusinessRouteImport.update({
+  id: '/google-business',
+  path: '/google-business',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraMediaRoute = WsInfraMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraPinflixRoute = WsInfraPinflixRouteImport.update({
+  id: '/pinflix',
+  path: '/pinflix',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraVercelRoute = WsInfraVercelRouteImport.update({
+  id: '/vercel',
+  path: '/vercel',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsKnowledgeIndexRoute = WsKnowledgeIndexRouteImport.update({
   id: '/knowledge/',
   path: '/knowledge/',
@@ -403,11 +521,268 @@ const ApiGithubWebhookRoute = ApiGithubWebhookRouteImport.update({
   path: '/api/github/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraFlagsRoute = ApiInfraFlagsRouteImport.update({
+  id: '/api/infra/flags',
+  path: '/api/infra/flags',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraMonitoringRoute = ApiInfraMonitoringRouteImport.update({
+  id: '/api/infra/monitoring',
+  path: '/api/infra/monitoring',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
   id: '/api/native/shell-version',
   path: '/api/native/shell-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WsInfraHostingIndexRoute = WsInfraHostingIndexRouteImport.update({
+  id: '/hosting/',
+  path: '/hosting/',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraHostingCpanelRoute = WsInfraHostingCpanelRouteImport.update({
+  id: '/hosting/cpanel',
+  path: '/hosting/cpanel',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const WsInfraRepositoriesIndexRoute =
+  WsInfraRepositoriesIndexRouteImport.update({
+    id: '/repositories/',
+    path: '/repositories/',
+    getParentRoute: () => WsInfraRoute,
+  } as any)
+const WsInfraRepositoriesRepoRoute = WsInfraRepositoriesRepoRouteImport.update({
+  id: '/repositories/$repo',
+  path: '/repositories/$repo',
+  getParentRoute: () => WsInfraRoute,
+} as any)
+const ApiInfraAgencyAssignRoute = ApiInfraAgencyAssignRouteImport.update({
+  id: '/api/infra/agency/assign',
+  path: '/api/infra/agency/assign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyAuditRoute = ApiInfraAgencyAuditRouteImport.update({
+  id: '/api/infra/agency/audit',
+  path: '/api/infra/agency/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyClientsRoute = ApiInfraAgencyClientsRouteImport.update({
+  id: '/api/infra/agency/clients',
+  path: '/api/infra/agency/clients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyDeliverablesRoute =
+  ApiInfraAgencyDeliverablesRouteImport.update({
+    id: '/api/infra/agency/deliverables',
+    path: '/api/infra/agency/deliverables',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyMyTenantsRoute = ApiInfraAgencyMyTenantsRouteImport.update({
+  id: '/api/infra/agency/my-tenants',
+  path: '/api/infra/agency/my-tenants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyNotificationsRoute =
+  ApiInfraAgencyNotificationsRouteImport.update({
+    id: '/api/infra/agency/notifications',
+    path: '/api/infra/agency/notifications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyUnassignRoute = ApiInfraAgencyUnassignRouteImport.update({
+  id: '/api/infra/agency/unassign',
+  path: '/api/infra/agency/unassign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAiAssistRoute = ApiInfraAiAssistRouteImport.update({
+  id: '/api/infra/ai/assist',
+  path: '/api/infra/ai/assist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraControlPlaneCapabilitiesRoute =
+  ApiInfraControlPlaneCapabilitiesRouteImport.update({
+    id: '/api/infra/control-plane/capabilities',
+    path: '/api/infra/control-plane/capabilities',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraControlPlaneCatalogRoute =
+  ApiInfraControlPlaneCatalogRouteImport.update({
+    id: '/api/infra/control-plane/catalog',
+    path: '/api/infra/control-plane/catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraControlPlaneLaunchRoute =
+  ApiInfraControlPlaneLaunchRouteImport.update({
+    id: '/api/infra/control-plane/launch',
+    path: '/api/infra/control-plane/launch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraCpanelAdvancedRoute = ApiInfraCpanelAdvancedRouteImport.update({
+  id: '/api/infra/cpanel/advanced',
+  path: '/api/infra/cpanel/advanced',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelAuditRoute = ApiInfraCpanelAuditRouteImport.update({
+  id: '/api/infra/cpanel/audit',
+  path: '/api/infra/cpanel/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelBackupsRoute = ApiInfraCpanelBackupsRouteImport.update({
+  id: '/api/infra/cpanel/backups',
+  path: '/api/infra/cpanel/backups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelFileContentRoute =
+  ApiInfraCpanelFileContentRouteImport.update({
+    id: '/api/infra/cpanel/file-content',
+    path: '/api/infra/cpanel/file-content',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraCpanelFilesRoute = ApiInfraCpanelFilesRouteImport.update({
+  id: '/api/infra/cpanel/files',
+  path: '/api/infra/cpanel/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelInventoryRoute = ApiInfraCpanelInventoryRouteImport.update({
+  id: '/api/infra/cpanel/inventory',
+  path: '/api/infra/cpanel/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraCpanelOperationsRoute =
+  ApiInfraCpanelOperationsRouteImport.update({
+    id: '/api/infra/cpanel/operations',
+    path: '/api/infra/cpanel/operations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraCpanelUploadRoute = ApiInfraCpanelUploadRouteImport.update({
+  id: '/api/infra/cpanel/upload',
+  path: '/api/infra/cpanel/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraGithubCreateRepoRoute =
+  ApiInfraGithubCreateRepoRouteImport.update({
+    id: '/api/infra/github/create-repo',
+    path: '/api/infra/github/create-repo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubManageRepoRoute =
+  ApiInfraGithubManageRepoRouteImport.update({
+    id: '/api/infra/github/manage-repo',
+    path: '/api/infra/github/manage-repo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubRepositoriesRoute =
+  ApiInfraGithubRepositoriesRouteImport.update({
+    id: '/api/infra/github/repositories',
+    path: '/api/infra/github/repositories',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessAiFormatRoute =
+  ApiInfraGoogleBusinessAiFormatRouteImport.update({
+    id: '/api/infra/google-business/ai-format',
+    path: '/api/infra/google-business/ai-format',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessLocationRoute =
+  ApiInfraGoogleBusinessLocationRouteImport.update({
+    id: '/api/infra/google-business/location',
+    path: '/api/infra/google-business/location',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessPreviewRoute =
+  ApiInfraGoogleBusinessPreviewRouteImport.update({
+    id: '/api/infra/google-business/preview',
+    path: '/api/infra/google-business/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessPublishRoute =
+  ApiInfraGoogleBusinessPublishRouteImport.update({
+    id: '/api/infra/google-business/publish',
+    path: '/api/infra/google-business/publish',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessStatusRoute =
+  ApiInfraGoogleBusinessStatusRouteImport.update({
+    id: '/api/infra/google-business/status',
+    path: '/api/infra/google-business/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraHostingDnsRoute = ApiInfraHostingDnsRouteImport.update({
+  id: '/api/infra/hosting/dns',
+  path: '/api/infra/hosting/dns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraMediaListRoute = ApiInfraMediaListRouteImport.update({
+  id: '/api/infra/media/list',
+  path: '/api/infra/media/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraMediaSignRoute = ApiInfraMediaSignRouteImport.update({
+  id: '/api/infra/media/sign',
+  path: '/api/infra/media/sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraPinflixAnnouncementsRoute =
+  ApiInfraPinflixAnnouncementsRouteImport.update({
+    id: '/api/infra/pinflix/announcements',
+    path: '/api/infra/pinflix/announcements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraPinflixMetricsRoute = ApiInfraPinflixMetricsRouteImport.update({
+  id: '/api/infra/pinflix/metrics',
+  path: '/api/infra/pinflix/metrics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelAddDomainRoute = ApiInfraVercelAddDomainRouteImport.update({
+  id: '/api/infra/vercel/add-domain',
+  path: '/api/infra/vercel/add-domain',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelCancelDeploymentRoute =
+  ApiInfraVercelCancelDeploymentRouteImport.update({
+    id: '/api/infra/vercel/cancel-deployment',
+    path: '/api/infra/vercel/cancel-deployment',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelCreateProjectRoute =
+  ApiInfraVercelCreateProjectRouteImport.update({
+    id: '/api/infra/vercel/create-project',
+    path: '/api/infra/vercel/create-project',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelDeployRoute = ApiInfraVercelDeployRouteImport.update({
+  id: '/api/infra/vercel/deploy',
+  path: '/api/infra/vercel/deploy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelDeploymentEventsRoute =
+  ApiInfraVercelDeploymentEventsRouteImport.update({
+    id: '/api/infra/vercel/deployment-events',
+    path: '/api/infra/vercel/deployment-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelManageEnvRoute = ApiInfraVercelManageEnvRouteImport.update({
+  id: '/api/infra/vercel/manage-env',
+  path: '/api/infra/vercel/manage-env',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelPauseProjectRoute =
+  ApiInfraVercelPauseProjectRouteImport.update({
+    id: '/api/infra/vercel/pause-project',
+    path: '/api/infra/vercel/pause-project',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraVercelProjectsRoute = ApiInfraVercelProjectsRouteImport.update({
+  id: '/api/infra/vercel/projects',
+  path: '/api/infra/vercel/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraVercelVerifyDomainRoute =
+  ApiInfraVercelVerifyDomainRouteImport.update({
+    id: '/api/infra/vercel/verify-domain',
+    path: '/api/infra/vercel/verify-domain',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiNativePushRegisterDeviceTokenRoute =
   ApiNativePushRegisterDeviceTokenRouteImport.update({
     id: '/api/native/push/register-device-token',
@@ -419,6 +794,107 @@ const ApiNativePushUnregisterRoute = ApiNativePushUnregisterRouteImport.update({
   path: '/api/native/push/unregister',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraAgencyCrmLeadsRoute = ApiInfraAgencyCrmLeadsRouteImport.update({
+  id: '/api/infra/agency/crm/leads',
+  path: '/api/infra/agency/crm/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraAgencyInvitationsIndexRoute =
+  ApiInfraAgencyInvitationsIndexRouteImport.update({
+    id: '/api/infra/agency/invitations/',
+    path: '/api/infra/agency/invitations/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsIndexRoute =
+  ApiInfraAgencyProjectsIndexRouteImport.update({
+    id: '/api/infra/agency/projects/',
+    path: '/api/infra/agency/projects/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsBranchProtectionRoute =
+  ApiInfraAgencyProjectsBranchProtectionRouteImport.update({
+    id: '/api/infra/agency/projects/branch-protection',
+    path: '/api/infra/agency/projects/branch-protection',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsEnvRoute =
+  ApiInfraAgencyProjectsEnvRouteImport.update({
+    id: '/api/infra/agency/projects/env',
+    path: '/api/infra/agency/projects/env',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsFigmaRoute =
+  ApiInfraAgencyProjectsFigmaRouteImport.update({
+    id: '/api/infra/agency/projects/figma',
+    path: '/api/infra/agency/projects/figma',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsManagementRoute =
+  ApiInfraAgencyProjectsManagementRouteImport.update({
+    id: '/api/infra/agency/projects/management',
+    path: '/api/infra/agency/projects/management',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsMembersRoute =
+  ApiInfraAgencyProjectsMembersRouteImport.update({
+    id: '/api/infra/agency/projects/members',
+    path: '/api/infra/agency/projects/members',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsPreviewDeployRoute =
+  ApiInfraAgencyProjectsPreviewDeployRouteImport.update({
+    id: '/api/infra/agency/projects/preview-deploy',
+    path: '/api/infra/agency/projects/preview-deploy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsStageRoute =
+  ApiInfraAgencyProjectsStageRouteImport.update({
+    id: '/api/infra/agency/projects/stage',
+    path: '/api/infra/agency/projects/stage',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraAgencyProjectsTasksRoute =
+  ApiInfraAgencyProjectsTasksRouteImport.update({
+    id: '/api/infra/agency/projects/tasks',
+    path: '/api/infra/agency/projects/tasks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubFilesIndexRoute =
+  ApiInfraGithubFilesIndexRouteImport.update({
+    id: '/api/infra/github/files/',
+    path: '/api/infra/github/files/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGithubFilesWriteRoute =
+  ApiInfraGithubFilesWriteRouteImport.update({
+    id: '/api/infra/github/files/write',
+    path: '/api/infra/github/files/write',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessOauthCallbackRoute =
+  ApiInfraGoogleBusinessOauthCallbackRouteImport.update({
+    id: '/api/infra/google-business/oauth/callback',
+    path: '/api/infra/google-business/oauth/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraGoogleBusinessOauthStartRoute =
+  ApiInfraGoogleBusinessOauthStartRouteImport.update({
+    id: '/api/infra/google-business/oauth/start',
+    path: '/api/infra/google-business/oauth/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraProjectsProvisionIndexRoute =
+  ApiInfraProjectsProvisionIndexRouteImport.update({
+    id: '/api/infra/projects/provision/',
+    path: '/api/infra/projects/provision/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraProjectsProvisionStatusRoute =
+  ApiInfraProjectsProvisionStatusRouteImport.update({
+    id: '/api/infra/projects/provision/status',
+    path: '/api/infra/projects/provision/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -433,6 +909,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof WsDashboardRoute
   '/github': typeof WsGithubRoute
   '/help': typeof WsHelpRoute
+  '/infra': typeof WsInfraRouteWithChildren
   '/milestones': typeof WsMilestonesRoute
   '/nearby': typeof WsNearbyRoute
   '/notepad': typeof WsNotepadRoute
@@ -460,6 +937,13 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/agency-os': typeof WsInfraAgencyOsRoute
+  '/infra/ai-tools': typeof WsInfraAiToolsRoute
+  '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/google-business': typeof WsInfraGoogleBusinessRoute
+  '/infra/media': typeof WsInfraMediaRoute
+  '/infra/pinflix': typeof WsInfraPinflixRoute
+  '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
@@ -478,16 +962,81 @@ export interface FileRoutesByFullPath {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin/': typeof WsAdminIndexRoute
   '/chat/': typeof WsChatIndexRoute
   '/files/': typeof WsFilesIndexRoute
+  '/infra/': typeof WsInfraIndexRoute
   '/knowledge/': typeof WsKnowledgeIndexRoute
   '/meet/': typeof WsMeetIndexRoute
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
+  '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
+  '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/hosting/': typeof WsInfraHostingIndexRoute
+  '/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations/': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects/': typeof ApiInfraAgencyProjectsIndexRoute
+  '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision/': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -529,6 +1078,13 @@ export interface FileRoutesByTo {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/agency-os': typeof WsInfraAgencyOsRoute
+  '/infra/ai-tools': typeof WsInfraAiToolsRoute
+  '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/google-business': typeof WsInfraGoogleBusinessRoute
+  '/infra/media': typeof WsInfraMediaRoute
+  '/infra/pinflix': typeof WsInfraPinflixRoute
+  '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
   '/projects/$id': typeof WsProjectsIdRoute
@@ -547,16 +1103,81 @@ export interface FileRoutesByTo {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/admin': typeof WsAdminIndexRoute
   '/chat': typeof WsChatIndexRoute
   '/files': typeof WsFilesIndexRoute
+  '/infra': typeof WsInfraIndexRoute
   '/knowledge': typeof WsKnowledgeIndexRoute
   '/meet': typeof WsMeetIndexRoute
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
+  '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
+  '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/infra/hosting': typeof WsInfraHostingIndexRoute
+  '/infra/repositories': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects': typeof ApiInfraAgencyProjectsIndexRoute
+  '/api/infra/github/files': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -573,6 +1194,7 @@ export interface FileRoutesById {
   '/_ws/dashboard': typeof WsDashboardRoute
   '/_ws/github': typeof WsGithubRoute
   '/_ws/help': typeof WsHelpRoute
+  '/_ws/infra': typeof WsInfraRouteWithChildren
   '/_ws/milestones': typeof WsMilestonesRoute
   '/_ws/nearby': typeof WsNearbyRoute
   '/_ws/notepad': typeof WsNotepadRoute
@@ -600,6 +1222,13 @@ export interface FileRoutesById {
   '/_ws/admin/users': typeof WsAdminUsersRoute
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
+  '/_ws/infra/agency-os': typeof WsInfraAgencyOsRoute
+  '/_ws/infra/ai-tools': typeof WsInfraAiToolsRoute
+  '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/_ws/infra/google-business': typeof WsInfraGoogleBusinessRoute
+  '/_ws/infra/media': typeof WsInfraMediaRoute
+  '/_ws/infra/pinflix': typeof WsInfraPinflixRoute
+  '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
   '/_ws/meet/$code': typeof WsMeetCodeRoute
   '/_ws/projects/$id': typeof WsProjectsIdRoute
@@ -618,16 +1247,81 @@ export interface FileRoutesById {
   '/api/files/content': typeof ApiFilesContentRoute
   '/api/files/upload': typeof ApiFilesUploadRoute
   '/api/github/webhook': typeof ApiGithubWebhookRoute
+  '/api/infra/flags': typeof ApiInfraFlagsRoute
+  '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
   '/_ws/admin/': typeof WsAdminIndexRoute
   '/_ws/chat/': typeof WsChatIndexRoute
   '/_ws/files/': typeof WsFilesIndexRoute
+  '/_ws/infra/': typeof WsInfraIndexRoute
   '/_ws/knowledge/': typeof WsKnowledgeIndexRoute
   '/_ws/meet/': typeof WsMeetIndexRoute
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
+  '/_ws/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
+  '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/agency/assign': typeof ApiInfraAgencyAssignRoute
+  '/api/infra/agency/audit': typeof ApiInfraAgencyAuditRoute
+  '/api/infra/agency/clients': typeof ApiInfraAgencyClientsRoute
+  '/api/infra/agency/deliverables': typeof ApiInfraAgencyDeliverablesRoute
+  '/api/infra/agency/my-tenants': typeof ApiInfraAgencyMyTenantsRoute
+  '/api/infra/agency/notifications': typeof ApiInfraAgencyNotificationsRoute
+  '/api/infra/agency/unassign': typeof ApiInfraAgencyUnassignRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
+  '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
+  '/api/infra/cpanel/advanced': typeof ApiInfraCpanelAdvancedRoute
+  '/api/infra/cpanel/audit': typeof ApiInfraCpanelAuditRoute
+  '/api/infra/cpanel/backups': typeof ApiInfraCpanelBackupsRoute
+  '/api/infra/cpanel/file-content': typeof ApiInfraCpanelFileContentRoute
+  '/api/infra/cpanel/files': typeof ApiInfraCpanelFilesRoute
+  '/api/infra/cpanel/inventory': typeof ApiInfraCpanelInventoryRoute
+  '/api/infra/cpanel/operations': typeof ApiInfraCpanelOperationsRoute
+  '/api/infra/cpanel/upload': typeof ApiInfraCpanelUploadRoute
+  '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
+  '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
+  '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
+  '/api/infra/google-business/ai-format': typeof ApiInfraGoogleBusinessAiFormatRoute
+  '/api/infra/google-business/location': typeof ApiInfraGoogleBusinessLocationRoute
+  '/api/infra/google-business/preview': typeof ApiInfraGoogleBusinessPreviewRoute
+  '/api/infra/google-business/publish': typeof ApiInfraGoogleBusinessPublishRoute
+  '/api/infra/google-business/status': typeof ApiInfraGoogleBusinessStatusRoute
+  '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
+  '/api/infra/pinflix/announcements': typeof ApiInfraPinflixAnnouncementsRoute
+  '/api/infra/pinflix/metrics': typeof ApiInfraPinflixMetricsRoute
+  '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
+  '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
+  '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
+  '/api/infra/vercel/deploy': typeof ApiInfraVercelDeployRoute
+  '/api/infra/vercel/deployment-events': typeof ApiInfraVercelDeploymentEventsRoute
+  '/api/infra/vercel/manage-env': typeof ApiInfraVercelManageEnvRoute
+  '/api/infra/vercel/pause-project': typeof ApiInfraVercelPauseProjectRoute
+  '/api/infra/vercel/projects': typeof ApiInfraVercelProjectsRoute
+  '/api/infra/vercel/verify-domain': typeof ApiInfraVercelVerifyDomainRoute
   '/api/native/push/register-device-token': typeof ApiNativePushRegisterDeviceTokenRoute
   '/api/native/push/unregister': typeof ApiNativePushUnregisterRoute
+  '/_ws/infra/hosting/': typeof WsInfraHostingIndexRoute
+  '/_ws/infra/repositories/': typeof WsInfraRepositoriesIndexRoute
+  '/api/infra/agency/crm/leads': typeof ApiInfraAgencyCrmLeadsRoute
+  '/api/infra/agency/projects/branch-protection': typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  '/api/infra/agency/projects/env': typeof ApiInfraAgencyProjectsEnvRoute
+  '/api/infra/agency/projects/figma': typeof ApiInfraAgencyProjectsFigmaRoute
+  '/api/infra/agency/projects/management': typeof ApiInfraAgencyProjectsManagementRoute
+  '/api/infra/agency/projects/members': typeof ApiInfraAgencyProjectsMembersRoute
+  '/api/infra/agency/projects/preview-deploy': typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  '/api/infra/agency/projects/stage': typeof ApiInfraAgencyProjectsStageRoute
+  '/api/infra/agency/projects/tasks': typeof ApiInfraAgencyProjectsTasksRoute
+  '/api/infra/github/files/write': typeof ApiInfraGithubFilesWriteRoute
+  '/api/infra/google-business/oauth/callback': typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  '/api/infra/google-business/oauth/start': typeof ApiInfraGoogleBusinessOauthStartRoute
+  '/api/infra/projects/provision/status': typeof ApiInfraProjectsProvisionStatusRoute
+  '/api/infra/agency/invitations/': typeof ApiInfraAgencyInvitationsIndexRoute
+  '/api/infra/agency/projects/': typeof ApiInfraAgencyProjectsIndexRoute
+  '/api/infra/github/files/': typeof ApiInfraGithubFilesIndexRoute
+  '/api/infra/projects/provision/': typeof ApiInfraProjectsProvisionIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -644,6 +1338,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/github'
     | '/help'
+    | '/infra'
     | '/milestones'
     | '/nearby'
     | '/notepad'
@@ -671,6 +1366,13 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/agency-os'
+    | '/infra/ai-tools'
+    | '/infra/control-plane'
+    | '/infra/google-business'
+    | '/infra/media'
+    | '/infra/pinflix'
+    | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
     | '/projects/$id'
@@ -689,16 +1391,81 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin/'
     | '/chat/'
     | '/files/'
+    | '/infra/'
     | '/knowledge/'
     | '/meet/'
     | '/projects/'
     | '/team/'
+    | '/infra/hosting/cpanel'
+    | '/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
+    | '/api/infra/ai/assist'
+    | '/api/infra/control-plane/capabilities'
+    | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
+    | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/hosting/'
+    | '/infra/repositories/'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
+    | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations/'
+    | '/api/infra/agency/projects/'
+    | '/api/infra/github/files/'
+    | '/api/infra/projects/provision/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -740,6 +1507,13 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/agency-os'
+    | '/infra/ai-tools'
+    | '/infra/control-plane'
+    | '/infra/google-business'
+    | '/infra/media'
+    | '/infra/pinflix'
+    | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
     | '/projects/$id'
@@ -758,16 +1532,81 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/admin'
     | '/chat'
     | '/files'
+    | '/infra'
     | '/knowledge'
     | '/meet'
     | '/projects'
     | '/team'
+    | '/infra/hosting/cpanel'
+    | '/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
+    | '/api/infra/ai/assist'
+    | '/api/infra/control-plane/capabilities'
+    | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
+    | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/infra/hosting'
+    | '/infra/repositories'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
+    | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations'
+    | '/api/infra/agency/projects'
+    | '/api/infra/github/files'
+    | '/api/infra/projects/provision'
   id:
     | '__root__'
     | '/'
@@ -783,6 +1622,7 @@ export interface FileRouteTypes {
     | '/_ws/dashboard'
     | '/_ws/github'
     | '/_ws/help'
+    | '/_ws/infra'
     | '/_ws/milestones'
     | '/_ws/nearby'
     | '/_ws/notepad'
@@ -810,6 +1650,13 @@ export interface FileRouteTypes {
     | '/_ws/admin/users'
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
+    | '/_ws/infra/agency-os'
+    | '/_ws/infra/ai-tools'
+    | '/_ws/infra/control-plane'
+    | '/_ws/infra/google-business'
+    | '/_ws/infra/media'
+    | '/_ws/infra/pinflix'
+    | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
     | '/_ws/meet/$code'
     | '/_ws/projects/$id'
@@ -828,16 +1675,81 @@ export interface FileRouteTypes {
     | '/api/files/content'
     | '/api/files/upload'
     | '/api/github/webhook'
+    | '/api/infra/flags'
+    | '/api/infra/monitoring'
     | '/api/native/shell-version'
     | '/_ws/admin/'
     | '/_ws/chat/'
     | '/_ws/files/'
+    | '/_ws/infra/'
     | '/_ws/knowledge/'
     | '/_ws/meet/'
     | '/_ws/projects/'
     | '/_ws/team/'
+    | '/_ws/infra/hosting/cpanel'
+    | '/_ws/infra/repositories/$repo'
+    | '/api/infra/agency/assign'
+    | '/api/infra/agency/audit'
+    | '/api/infra/agency/clients'
+    | '/api/infra/agency/deliverables'
+    | '/api/infra/agency/my-tenants'
+    | '/api/infra/agency/notifications'
+    | '/api/infra/agency/unassign'
+    | '/api/infra/ai/assist'
+    | '/api/infra/control-plane/capabilities'
+    | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
+    | '/api/infra/cpanel/advanced'
+    | '/api/infra/cpanel/audit'
+    | '/api/infra/cpanel/backups'
+    | '/api/infra/cpanel/file-content'
+    | '/api/infra/cpanel/files'
+    | '/api/infra/cpanel/inventory'
+    | '/api/infra/cpanel/operations'
+    | '/api/infra/cpanel/upload'
+    | '/api/infra/github/create-repo'
+    | '/api/infra/github/manage-repo'
+    | '/api/infra/github/repositories'
+    | '/api/infra/google-business/ai-format'
+    | '/api/infra/google-business/location'
+    | '/api/infra/google-business/preview'
+    | '/api/infra/google-business/publish'
+    | '/api/infra/google-business/status'
+    | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
+    | '/api/infra/pinflix/announcements'
+    | '/api/infra/pinflix/metrics'
+    | '/api/infra/vercel/add-domain'
+    | '/api/infra/vercel/cancel-deployment'
+    | '/api/infra/vercel/create-project'
+    | '/api/infra/vercel/deploy'
+    | '/api/infra/vercel/deployment-events'
+    | '/api/infra/vercel/manage-env'
+    | '/api/infra/vercel/pause-project'
+    | '/api/infra/vercel/projects'
+    | '/api/infra/vercel/verify-domain'
     | '/api/native/push/register-device-token'
     | '/api/native/push/unregister'
+    | '/_ws/infra/hosting/'
+    | '/_ws/infra/repositories/'
+    | '/api/infra/agency/crm/leads'
+    | '/api/infra/agency/projects/branch-protection'
+    | '/api/infra/agency/projects/env'
+    | '/api/infra/agency/projects/figma'
+    | '/api/infra/agency/projects/management'
+    | '/api/infra/agency/projects/members'
+    | '/api/infra/agency/projects/preview-deploy'
+    | '/api/infra/agency/projects/stage'
+    | '/api/infra/agency/projects/tasks'
+    | '/api/infra/github/files/write'
+    | '/api/infra/google-business/oauth/callback'
+    | '/api/infra/google-business/oauth/start'
+    | '/api/infra/projects/provision/status'
+    | '/api/infra/agency/invitations/'
+    | '/api/infra/agency/projects/'
+    | '/api/infra/github/files/'
+    | '/api/infra/projects/provision/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -862,9 +1774,69 @@ export interface RootRouteChildren {
   ApiFilesContentRoute: typeof ApiFilesContentRoute
   ApiFilesUploadRoute: typeof ApiFilesUploadRoute
   ApiGithubWebhookRoute: typeof ApiGithubWebhookRoute
+  ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
+  ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiInfraAgencyAssignRoute: typeof ApiInfraAgencyAssignRoute
+  ApiInfraAgencyAuditRoute: typeof ApiInfraAgencyAuditRoute
+  ApiInfraAgencyClientsRoute: typeof ApiInfraAgencyClientsRoute
+  ApiInfraAgencyDeliverablesRoute: typeof ApiInfraAgencyDeliverablesRoute
+  ApiInfraAgencyMyTenantsRoute: typeof ApiInfraAgencyMyTenantsRoute
+  ApiInfraAgencyNotificationsRoute: typeof ApiInfraAgencyNotificationsRoute
+  ApiInfraAgencyUnassignRoute: typeof ApiInfraAgencyUnassignRoute
+  ApiInfraAiAssistRoute: typeof ApiInfraAiAssistRoute
+  ApiInfraControlPlaneCapabilitiesRoute: typeof ApiInfraControlPlaneCapabilitiesRoute
+  ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
+  ApiInfraControlPlaneLaunchRoute: typeof ApiInfraControlPlaneLaunchRoute
+  ApiInfraCpanelAdvancedRoute: typeof ApiInfraCpanelAdvancedRoute
+  ApiInfraCpanelAuditRoute: typeof ApiInfraCpanelAuditRoute
+  ApiInfraCpanelBackupsRoute: typeof ApiInfraCpanelBackupsRoute
+  ApiInfraCpanelFileContentRoute: typeof ApiInfraCpanelFileContentRoute
+  ApiInfraCpanelFilesRoute: typeof ApiInfraCpanelFilesRoute
+  ApiInfraCpanelInventoryRoute: typeof ApiInfraCpanelInventoryRoute
+  ApiInfraCpanelOperationsRoute: typeof ApiInfraCpanelOperationsRoute
+  ApiInfraCpanelUploadRoute: typeof ApiInfraCpanelUploadRoute
+  ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
+  ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
+  ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
+  ApiInfraGoogleBusinessAiFormatRoute: typeof ApiInfraGoogleBusinessAiFormatRoute
+  ApiInfraGoogleBusinessLocationRoute: typeof ApiInfraGoogleBusinessLocationRoute
+  ApiInfraGoogleBusinessPreviewRoute: typeof ApiInfraGoogleBusinessPreviewRoute
+  ApiInfraGoogleBusinessPublishRoute: typeof ApiInfraGoogleBusinessPublishRoute
+  ApiInfraGoogleBusinessStatusRoute: typeof ApiInfraGoogleBusinessStatusRoute
+  ApiInfraHostingDnsRoute: typeof ApiInfraHostingDnsRoute
+  ApiInfraMediaListRoute: typeof ApiInfraMediaListRoute
+  ApiInfraMediaSignRoute: typeof ApiInfraMediaSignRoute
+  ApiInfraPinflixAnnouncementsRoute: typeof ApiInfraPinflixAnnouncementsRoute
+  ApiInfraPinflixMetricsRoute: typeof ApiInfraPinflixMetricsRoute
+  ApiInfraVercelAddDomainRoute: typeof ApiInfraVercelAddDomainRoute
+  ApiInfraVercelCancelDeploymentRoute: typeof ApiInfraVercelCancelDeploymentRoute
+  ApiInfraVercelCreateProjectRoute: typeof ApiInfraVercelCreateProjectRoute
+  ApiInfraVercelDeployRoute: typeof ApiInfraVercelDeployRoute
+  ApiInfraVercelDeploymentEventsRoute: typeof ApiInfraVercelDeploymentEventsRoute
+  ApiInfraVercelManageEnvRoute: typeof ApiInfraVercelManageEnvRoute
+  ApiInfraVercelPauseProjectRoute: typeof ApiInfraVercelPauseProjectRoute
+  ApiInfraVercelProjectsRoute: typeof ApiInfraVercelProjectsRoute
+  ApiInfraVercelVerifyDomainRoute: typeof ApiInfraVercelVerifyDomainRoute
   ApiNativePushRegisterDeviceTokenRoute: typeof ApiNativePushRegisterDeviceTokenRoute
   ApiNativePushUnregisterRoute: typeof ApiNativePushUnregisterRoute
+  ApiInfraAgencyCrmLeadsRoute: typeof ApiInfraAgencyCrmLeadsRoute
+  ApiInfraAgencyProjectsBranchProtectionRoute: typeof ApiInfraAgencyProjectsBranchProtectionRoute
+  ApiInfraAgencyProjectsEnvRoute: typeof ApiInfraAgencyProjectsEnvRoute
+  ApiInfraAgencyProjectsFigmaRoute: typeof ApiInfraAgencyProjectsFigmaRoute
+  ApiInfraAgencyProjectsManagementRoute: typeof ApiInfraAgencyProjectsManagementRoute
+  ApiInfraAgencyProjectsMembersRoute: typeof ApiInfraAgencyProjectsMembersRoute
+  ApiInfraAgencyProjectsPreviewDeployRoute: typeof ApiInfraAgencyProjectsPreviewDeployRoute
+  ApiInfraAgencyProjectsStageRoute: typeof ApiInfraAgencyProjectsStageRoute
+  ApiInfraAgencyProjectsTasksRoute: typeof ApiInfraAgencyProjectsTasksRoute
+  ApiInfraGithubFilesWriteRoute: typeof ApiInfraGithubFilesWriteRoute
+  ApiInfraGoogleBusinessOauthCallbackRoute: typeof ApiInfraGoogleBusinessOauthCallbackRoute
+  ApiInfraGoogleBusinessOauthStartRoute: typeof ApiInfraGoogleBusinessOauthStartRoute
+  ApiInfraProjectsProvisionStatusRoute: typeof ApiInfraProjectsProvisionStatusRoute
+  ApiInfraAgencyInvitationsIndexRoute: typeof ApiInfraAgencyInvitationsIndexRoute
+  ApiInfraAgencyProjectsIndexRoute: typeof ApiInfraAgencyProjectsIndexRoute
+  ApiInfraGithubFilesIndexRoute: typeof ApiInfraGithubFilesIndexRoute
+  ApiInfraProjectsProvisionIndexRoute: typeof ApiInfraProjectsProvisionIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -958,6 +1930,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof WsHelpRouteImport
+      parentRoute: typeof WsRoute
+    }
+    '/_ws/infra': {
+      id: '/_ws/infra'
+      path: '/infra'
+      fullPath: '/infra'
+      preLoaderRoute: typeof WsInfraRouteImport
       parentRoute: typeof WsRoute
     }
     '/_ws/milestones': {
@@ -1170,6 +2149,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsFilesIdRouteImport
       parentRoute: typeof WsRoute
     }
+    '/_ws/infra/': {
+      id: '/_ws/infra/'
+      path: '/'
+      fullPath: '/infra/'
+      preLoaderRoute: typeof WsInfraIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/agency-os': {
+      id: '/_ws/infra/agency-os'
+      path: '/agency-os'
+      fullPath: '/infra/agency-os'
+      preLoaderRoute: typeof WsInfraAgencyOsRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/ai-tools': {
+      id: '/_ws/infra/ai-tools'
+      path: '/ai-tools'
+      fullPath: '/infra/ai-tools'
+      preLoaderRoute: typeof WsInfraAiToolsRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/control-plane': {
+      id: '/_ws/infra/control-plane'
+      path: '/control-plane'
+      fullPath: '/infra/control-plane'
+      preLoaderRoute: typeof WsInfraControlPlaneRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/google-business': {
+      id: '/_ws/infra/google-business'
+      path: '/google-business'
+      fullPath: '/infra/google-business'
+      preLoaderRoute: typeof WsInfraGoogleBusinessRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/media': {
+      id: '/_ws/infra/media'
+      path: '/media'
+      fullPath: '/infra/media'
+      preLoaderRoute: typeof WsInfraMediaRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/pinflix': {
+      id: '/_ws/infra/pinflix'
+      path: '/pinflix'
+      fullPath: '/infra/pinflix'
+      preLoaderRoute: typeof WsInfraPinflixRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/vercel': {
+      id: '/_ws/infra/vercel'
+      path: '/vercel'
+      fullPath: '/infra/vercel'
+      preLoaderRoute: typeof WsInfraVercelRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/knowledge/': {
       id: '/_ws/knowledge/'
       path: '/knowledge'
@@ -1324,11 +2359,340 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGithubWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/flags': {
+      id: '/api/infra/flags'
+      path: '/api/infra/flags'
+      fullPath: '/api/infra/flags'
+      preLoaderRoute: typeof ApiInfraFlagsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/monitoring': {
+      id: '/api/infra/monitoring'
+      path: '/api/infra/monitoring'
+      fullPath: '/api/infra/monitoring'
+      preLoaderRoute: typeof ApiInfraMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/native/shell-version': {
       id: '/api/native/shell-version'
       path: '/api/native/shell-version'
       fullPath: '/api/native/shell-version'
       preLoaderRoute: typeof ApiNativeShellVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_ws/infra/hosting/': {
+      id: '/_ws/infra/hosting/'
+      path: '/hosting'
+      fullPath: '/infra/hosting/'
+      preLoaderRoute: typeof WsInfraHostingIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/hosting/cpanel': {
+      id: '/_ws/infra/hosting/cpanel'
+      path: '/hosting/cpanel'
+      fullPath: '/infra/hosting/cpanel'
+      preLoaderRoute: typeof WsInfraHostingCpanelRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/repositories/': {
+      id: '/_ws/infra/repositories/'
+      path: '/repositories'
+      fullPath: '/infra/repositories/'
+      preLoaderRoute: typeof WsInfraRepositoriesIndexRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/_ws/infra/repositories/$repo': {
+      id: '/_ws/infra/repositories/$repo'
+      path: '/repositories/$repo'
+      fullPath: '/infra/repositories/$repo'
+      preLoaderRoute: typeof WsInfraRepositoriesRepoRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
+    '/api/infra/agency/assign': {
+      id: '/api/infra/agency/assign'
+      path: '/api/infra/agency/assign'
+      fullPath: '/api/infra/agency/assign'
+      preLoaderRoute: typeof ApiInfraAgencyAssignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/audit': {
+      id: '/api/infra/agency/audit'
+      path: '/api/infra/agency/audit'
+      fullPath: '/api/infra/agency/audit'
+      preLoaderRoute: typeof ApiInfraAgencyAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/clients': {
+      id: '/api/infra/agency/clients'
+      path: '/api/infra/agency/clients'
+      fullPath: '/api/infra/agency/clients'
+      preLoaderRoute: typeof ApiInfraAgencyClientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/deliverables': {
+      id: '/api/infra/agency/deliverables'
+      path: '/api/infra/agency/deliverables'
+      fullPath: '/api/infra/agency/deliverables'
+      preLoaderRoute: typeof ApiInfraAgencyDeliverablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/my-tenants': {
+      id: '/api/infra/agency/my-tenants'
+      path: '/api/infra/agency/my-tenants'
+      fullPath: '/api/infra/agency/my-tenants'
+      preLoaderRoute: typeof ApiInfraAgencyMyTenantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/notifications': {
+      id: '/api/infra/agency/notifications'
+      path: '/api/infra/agency/notifications'
+      fullPath: '/api/infra/agency/notifications'
+      preLoaderRoute: typeof ApiInfraAgencyNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/unassign': {
+      id: '/api/infra/agency/unassign'
+      path: '/api/infra/agency/unassign'
+      fullPath: '/api/infra/agency/unassign'
+      preLoaderRoute: typeof ApiInfraAgencyUnassignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/ai/assist': {
+      id: '/api/infra/ai/assist'
+      path: '/api/infra/ai/assist'
+      fullPath: '/api/infra/ai/assist'
+      preLoaderRoute: typeof ApiInfraAiAssistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/control-plane/capabilities': {
+      id: '/api/infra/control-plane/capabilities'
+      path: '/api/infra/control-plane/capabilities'
+      fullPath: '/api/infra/control-plane/capabilities'
+      preLoaderRoute: typeof ApiInfraControlPlaneCapabilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/control-plane/catalog': {
+      id: '/api/infra/control-plane/catalog'
+      path: '/api/infra/control-plane/catalog'
+      fullPath: '/api/infra/control-plane/catalog'
+      preLoaderRoute: typeof ApiInfraControlPlaneCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/control-plane/launch': {
+      id: '/api/infra/control-plane/launch'
+      path: '/api/infra/control-plane/launch'
+      fullPath: '/api/infra/control-plane/launch'
+      preLoaderRoute: typeof ApiInfraControlPlaneLaunchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/advanced': {
+      id: '/api/infra/cpanel/advanced'
+      path: '/api/infra/cpanel/advanced'
+      fullPath: '/api/infra/cpanel/advanced'
+      preLoaderRoute: typeof ApiInfraCpanelAdvancedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/audit': {
+      id: '/api/infra/cpanel/audit'
+      path: '/api/infra/cpanel/audit'
+      fullPath: '/api/infra/cpanel/audit'
+      preLoaderRoute: typeof ApiInfraCpanelAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/backups': {
+      id: '/api/infra/cpanel/backups'
+      path: '/api/infra/cpanel/backups'
+      fullPath: '/api/infra/cpanel/backups'
+      preLoaderRoute: typeof ApiInfraCpanelBackupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/file-content': {
+      id: '/api/infra/cpanel/file-content'
+      path: '/api/infra/cpanel/file-content'
+      fullPath: '/api/infra/cpanel/file-content'
+      preLoaderRoute: typeof ApiInfraCpanelFileContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/files': {
+      id: '/api/infra/cpanel/files'
+      path: '/api/infra/cpanel/files'
+      fullPath: '/api/infra/cpanel/files'
+      preLoaderRoute: typeof ApiInfraCpanelFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/inventory': {
+      id: '/api/infra/cpanel/inventory'
+      path: '/api/infra/cpanel/inventory'
+      fullPath: '/api/infra/cpanel/inventory'
+      preLoaderRoute: typeof ApiInfraCpanelInventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/operations': {
+      id: '/api/infra/cpanel/operations'
+      path: '/api/infra/cpanel/operations'
+      fullPath: '/api/infra/cpanel/operations'
+      preLoaderRoute: typeof ApiInfraCpanelOperationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/cpanel/upload': {
+      id: '/api/infra/cpanel/upload'
+      path: '/api/infra/cpanel/upload'
+      fullPath: '/api/infra/cpanel/upload'
+      preLoaderRoute: typeof ApiInfraCpanelUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/create-repo': {
+      id: '/api/infra/github/create-repo'
+      path: '/api/infra/github/create-repo'
+      fullPath: '/api/infra/github/create-repo'
+      preLoaderRoute: typeof ApiInfraGithubCreateRepoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/manage-repo': {
+      id: '/api/infra/github/manage-repo'
+      path: '/api/infra/github/manage-repo'
+      fullPath: '/api/infra/github/manage-repo'
+      preLoaderRoute: typeof ApiInfraGithubManageRepoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/repositories': {
+      id: '/api/infra/github/repositories'
+      path: '/api/infra/github/repositories'
+      fullPath: '/api/infra/github/repositories'
+      preLoaderRoute: typeof ApiInfraGithubRepositoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/ai-format': {
+      id: '/api/infra/google-business/ai-format'
+      path: '/api/infra/google-business/ai-format'
+      fullPath: '/api/infra/google-business/ai-format'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessAiFormatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/location': {
+      id: '/api/infra/google-business/location'
+      path: '/api/infra/google-business/location'
+      fullPath: '/api/infra/google-business/location'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessLocationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/preview': {
+      id: '/api/infra/google-business/preview'
+      path: '/api/infra/google-business/preview'
+      fullPath: '/api/infra/google-business/preview'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/publish': {
+      id: '/api/infra/google-business/publish'
+      path: '/api/infra/google-business/publish'
+      fullPath: '/api/infra/google-business/publish'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessPublishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/status': {
+      id: '/api/infra/google-business/status'
+      path: '/api/infra/google-business/status'
+      fullPath: '/api/infra/google-business/status'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/hosting/dns': {
+      id: '/api/infra/hosting/dns'
+      path: '/api/infra/hosting/dns'
+      fullPath: '/api/infra/hosting/dns'
+      preLoaderRoute: typeof ApiInfraHostingDnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/media/list': {
+      id: '/api/infra/media/list'
+      path: '/api/infra/media/list'
+      fullPath: '/api/infra/media/list'
+      preLoaderRoute: typeof ApiInfraMediaListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/media/sign': {
+      id: '/api/infra/media/sign'
+      path: '/api/infra/media/sign'
+      fullPath: '/api/infra/media/sign'
+      preLoaderRoute: typeof ApiInfraMediaSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/pinflix/announcements': {
+      id: '/api/infra/pinflix/announcements'
+      path: '/api/infra/pinflix/announcements'
+      fullPath: '/api/infra/pinflix/announcements'
+      preLoaderRoute: typeof ApiInfraPinflixAnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/pinflix/metrics': {
+      id: '/api/infra/pinflix/metrics'
+      path: '/api/infra/pinflix/metrics'
+      fullPath: '/api/infra/pinflix/metrics'
+      preLoaderRoute: typeof ApiInfraPinflixMetricsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/add-domain': {
+      id: '/api/infra/vercel/add-domain'
+      path: '/api/infra/vercel/add-domain'
+      fullPath: '/api/infra/vercel/add-domain'
+      preLoaderRoute: typeof ApiInfraVercelAddDomainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/cancel-deployment': {
+      id: '/api/infra/vercel/cancel-deployment'
+      path: '/api/infra/vercel/cancel-deployment'
+      fullPath: '/api/infra/vercel/cancel-deployment'
+      preLoaderRoute: typeof ApiInfraVercelCancelDeploymentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/create-project': {
+      id: '/api/infra/vercel/create-project'
+      path: '/api/infra/vercel/create-project'
+      fullPath: '/api/infra/vercel/create-project'
+      preLoaderRoute: typeof ApiInfraVercelCreateProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/deploy': {
+      id: '/api/infra/vercel/deploy'
+      path: '/api/infra/vercel/deploy'
+      fullPath: '/api/infra/vercel/deploy'
+      preLoaderRoute: typeof ApiInfraVercelDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/deployment-events': {
+      id: '/api/infra/vercel/deployment-events'
+      path: '/api/infra/vercel/deployment-events'
+      fullPath: '/api/infra/vercel/deployment-events'
+      preLoaderRoute: typeof ApiInfraVercelDeploymentEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/manage-env': {
+      id: '/api/infra/vercel/manage-env'
+      path: '/api/infra/vercel/manage-env'
+      fullPath: '/api/infra/vercel/manage-env'
+      preLoaderRoute: typeof ApiInfraVercelManageEnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/pause-project': {
+      id: '/api/infra/vercel/pause-project'
+      path: '/api/infra/vercel/pause-project'
+      fullPath: '/api/infra/vercel/pause-project'
+      preLoaderRoute: typeof ApiInfraVercelPauseProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/projects': {
+      id: '/api/infra/vercel/projects'
+      path: '/api/infra/vercel/projects'
+      fullPath: '/api/infra/vercel/projects'
+      preLoaderRoute: typeof ApiInfraVercelProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/vercel/verify-domain': {
+      id: '/api/infra/vercel/verify-domain'
+      path: '/api/infra/vercel/verify-domain'
+      fullPath: '/api/infra/vercel/verify-domain'
+      preLoaderRoute: typeof ApiInfraVercelVerifyDomainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/native/push/register-device-token': {
@@ -1345,8 +2709,160 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiNativePushUnregisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/agency/crm/leads': {
+      id: '/api/infra/agency/crm/leads'
+      path: '/api/infra/agency/crm/leads'
+      fullPath: '/api/infra/agency/crm/leads'
+      preLoaderRoute: typeof ApiInfraAgencyCrmLeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/invitations/': {
+      id: '/api/infra/agency/invitations/'
+      path: '/api/infra/agency/invitations'
+      fullPath: '/api/infra/agency/invitations/'
+      preLoaderRoute: typeof ApiInfraAgencyInvitationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/': {
+      id: '/api/infra/agency/projects/'
+      path: '/api/infra/agency/projects'
+      fullPath: '/api/infra/agency/projects/'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/branch-protection': {
+      id: '/api/infra/agency/projects/branch-protection'
+      path: '/api/infra/agency/projects/branch-protection'
+      fullPath: '/api/infra/agency/projects/branch-protection'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsBranchProtectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/env': {
+      id: '/api/infra/agency/projects/env'
+      path: '/api/infra/agency/projects/env'
+      fullPath: '/api/infra/agency/projects/env'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsEnvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/figma': {
+      id: '/api/infra/agency/projects/figma'
+      path: '/api/infra/agency/projects/figma'
+      fullPath: '/api/infra/agency/projects/figma'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsFigmaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/management': {
+      id: '/api/infra/agency/projects/management'
+      path: '/api/infra/agency/projects/management'
+      fullPath: '/api/infra/agency/projects/management'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/members': {
+      id: '/api/infra/agency/projects/members'
+      path: '/api/infra/agency/projects/members'
+      fullPath: '/api/infra/agency/projects/members'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/preview-deploy': {
+      id: '/api/infra/agency/projects/preview-deploy'
+      path: '/api/infra/agency/projects/preview-deploy'
+      fullPath: '/api/infra/agency/projects/preview-deploy'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsPreviewDeployRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/stage': {
+      id: '/api/infra/agency/projects/stage'
+      path: '/api/infra/agency/projects/stage'
+      fullPath: '/api/infra/agency/projects/stage'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsStageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/agency/projects/tasks': {
+      id: '/api/infra/agency/projects/tasks'
+      path: '/api/infra/agency/projects/tasks'
+      fullPath: '/api/infra/agency/projects/tasks'
+      preLoaderRoute: typeof ApiInfraAgencyProjectsTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/files/': {
+      id: '/api/infra/github/files/'
+      path: '/api/infra/github/files'
+      fullPath: '/api/infra/github/files/'
+      preLoaderRoute: typeof ApiInfraGithubFilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/github/files/write': {
+      id: '/api/infra/github/files/write'
+      path: '/api/infra/github/files/write'
+      fullPath: '/api/infra/github/files/write'
+      preLoaderRoute: typeof ApiInfraGithubFilesWriteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/oauth/callback': {
+      id: '/api/infra/google-business/oauth/callback'
+      path: '/api/infra/google-business/oauth/callback'
+      fullPath: '/api/infra/google-business/oauth/callback'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessOauthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/google-business/oauth/start': {
+      id: '/api/infra/google-business/oauth/start'
+      path: '/api/infra/google-business/oauth/start'
+      fullPath: '/api/infra/google-business/oauth/start'
+      preLoaderRoute: typeof ApiInfraGoogleBusinessOauthStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/projects/provision/': {
+      id: '/api/infra/projects/provision/'
+      path: '/api/infra/projects/provision'
+      fullPath: '/api/infra/projects/provision/'
+      preLoaderRoute: typeof ApiInfraProjectsProvisionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/projects/provision/status': {
+      id: '/api/infra/projects/provision/status'
+      path: '/api/infra/projects/provision/status'
+      fullPath: '/api/infra/projects/provision/status'
+      preLoaderRoute: typeof ApiInfraProjectsProvisionStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface WsInfraRouteChildren {
+  WsInfraAgencyOsRoute: typeof WsInfraAgencyOsRoute
+  WsInfraAiToolsRoute: typeof WsInfraAiToolsRoute
+  WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
+  WsInfraGoogleBusinessRoute: typeof WsInfraGoogleBusinessRoute
+  WsInfraMediaRoute: typeof WsInfraMediaRoute
+  WsInfraPinflixRoute: typeof WsInfraPinflixRoute
+  WsInfraVercelRoute: typeof WsInfraVercelRoute
+  WsInfraIndexRoute: typeof WsInfraIndexRoute
+  WsInfraHostingCpanelRoute: typeof WsInfraHostingCpanelRoute
+  WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
+  WsInfraHostingIndexRoute: typeof WsInfraHostingIndexRoute
+  WsInfraRepositoriesIndexRoute: typeof WsInfraRepositoriesIndexRoute
+}
+
+const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraAgencyOsRoute: WsInfraAgencyOsRoute,
+  WsInfraAiToolsRoute: WsInfraAiToolsRoute,
+  WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
+  WsInfraGoogleBusinessRoute: WsInfraGoogleBusinessRoute,
+  WsInfraMediaRoute: WsInfraMediaRoute,
+  WsInfraPinflixRoute: WsInfraPinflixRoute,
+  WsInfraVercelRoute: WsInfraVercelRoute,
+  WsInfraIndexRoute: WsInfraIndexRoute,
+  WsInfraHostingCpanelRoute: WsInfraHostingCpanelRoute,
+  WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
+  WsInfraHostingIndexRoute: WsInfraHostingIndexRoute,
+  WsInfraRepositoriesIndexRoute: WsInfraRepositoriesIndexRoute,
+}
+
+const WsInfraRouteWithChildren =
+  WsInfraRoute._addFileChildren(WsInfraRouteChildren)
 
 interface WsRouteChildren {
   WsActivityRoute: typeof WsActivityRoute
@@ -1355,6 +2871,7 @@ interface WsRouteChildren {
   WsDashboardRoute: typeof WsDashboardRoute
   WsGithubRoute: typeof WsGithubRoute
   WsHelpRoute: typeof WsHelpRoute
+  WsInfraRoute: typeof WsInfraRouteWithChildren
   WsMilestonesRoute: typeof WsMilestonesRoute
   WsNearbyRoute: typeof WsNearbyRoute
   WsNotepadRoute: typeof WsNotepadRoute
@@ -1402,6 +2919,7 @@ const WsRouteChildren: WsRouteChildren = {
   WsDashboardRoute: WsDashboardRoute,
   WsGithubRoute: WsGithubRoute,
   WsHelpRoute: WsHelpRoute,
+  WsInfraRoute: WsInfraRouteWithChildren,
   WsMilestonesRoute: WsMilestonesRoute,
   WsNearbyRoute: WsNearbyRoute,
   WsNotepadRoute: WsNotepadRoute,
@@ -1466,9 +2984,72 @@ const rootRouteChildren: RootRouteChildren = {
   ApiFilesContentRoute: ApiFilesContentRoute,
   ApiFilesUploadRoute: ApiFilesUploadRoute,
   ApiGithubWebhookRoute: ApiGithubWebhookRoute,
+  ApiInfraFlagsRoute: ApiInfraFlagsRoute,
+  ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiInfraAgencyAssignRoute: ApiInfraAgencyAssignRoute,
+  ApiInfraAgencyAuditRoute: ApiInfraAgencyAuditRoute,
+  ApiInfraAgencyClientsRoute: ApiInfraAgencyClientsRoute,
+  ApiInfraAgencyDeliverablesRoute: ApiInfraAgencyDeliverablesRoute,
+  ApiInfraAgencyMyTenantsRoute: ApiInfraAgencyMyTenantsRoute,
+  ApiInfraAgencyNotificationsRoute: ApiInfraAgencyNotificationsRoute,
+  ApiInfraAgencyUnassignRoute: ApiInfraAgencyUnassignRoute,
+  ApiInfraAiAssistRoute: ApiInfraAiAssistRoute,
+  ApiInfraControlPlaneCapabilitiesRoute: ApiInfraControlPlaneCapabilitiesRoute,
+  ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
+  ApiInfraControlPlaneLaunchRoute: ApiInfraControlPlaneLaunchRoute,
+  ApiInfraCpanelAdvancedRoute: ApiInfraCpanelAdvancedRoute,
+  ApiInfraCpanelAuditRoute: ApiInfraCpanelAuditRoute,
+  ApiInfraCpanelBackupsRoute: ApiInfraCpanelBackupsRoute,
+  ApiInfraCpanelFileContentRoute: ApiInfraCpanelFileContentRoute,
+  ApiInfraCpanelFilesRoute: ApiInfraCpanelFilesRoute,
+  ApiInfraCpanelInventoryRoute: ApiInfraCpanelInventoryRoute,
+  ApiInfraCpanelOperationsRoute: ApiInfraCpanelOperationsRoute,
+  ApiInfraCpanelUploadRoute: ApiInfraCpanelUploadRoute,
+  ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
+  ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
+  ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
+  ApiInfraGoogleBusinessAiFormatRoute: ApiInfraGoogleBusinessAiFormatRoute,
+  ApiInfraGoogleBusinessLocationRoute: ApiInfraGoogleBusinessLocationRoute,
+  ApiInfraGoogleBusinessPreviewRoute: ApiInfraGoogleBusinessPreviewRoute,
+  ApiInfraGoogleBusinessPublishRoute: ApiInfraGoogleBusinessPublishRoute,
+  ApiInfraGoogleBusinessStatusRoute: ApiInfraGoogleBusinessStatusRoute,
+  ApiInfraHostingDnsRoute: ApiInfraHostingDnsRoute,
+  ApiInfraMediaListRoute: ApiInfraMediaListRoute,
+  ApiInfraMediaSignRoute: ApiInfraMediaSignRoute,
+  ApiInfraPinflixAnnouncementsRoute: ApiInfraPinflixAnnouncementsRoute,
+  ApiInfraPinflixMetricsRoute: ApiInfraPinflixMetricsRoute,
+  ApiInfraVercelAddDomainRoute: ApiInfraVercelAddDomainRoute,
+  ApiInfraVercelCancelDeploymentRoute: ApiInfraVercelCancelDeploymentRoute,
+  ApiInfraVercelCreateProjectRoute: ApiInfraVercelCreateProjectRoute,
+  ApiInfraVercelDeployRoute: ApiInfraVercelDeployRoute,
+  ApiInfraVercelDeploymentEventsRoute: ApiInfraVercelDeploymentEventsRoute,
+  ApiInfraVercelManageEnvRoute: ApiInfraVercelManageEnvRoute,
+  ApiInfraVercelPauseProjectRoute: ApiInfraVercelPauseProjectRoute,
+  ApiInfraVercelProjectsRoute: ApiInfraVercelProjectsRoute,
+  ApiInfraVercelVerifyDomainRoute: ApiInfraVercelVerifyDomainRoute,
   ApiNativePushRegisterDeviceTokenRoute: ApiNativePushRegisterDeviceTokenRoute,
   ApiNativePushUnregisterRoute: ApiNativePushUnregisterRoute,
+  ApiInfraAgencyCrmLeadsRoute: ApiInfraAgencyCrmLeadsRoute,
+  ApiInfraAgencyProjectsBranchProtectionRoute:
+    ApiInfraAgencyProjectsBranchProtectionRoute,
+  ApiInfraAgencyProjectsEnvRoute: ApiInfraAgencyProjectsEnvRoute,
+  ApiInfraAgencyProjectsFigmaRoute: ApiInfraAgencyProjectsFigmaRoute,
+  ApiInfraAgencyProjectsManagementRoute: ApiInfraAgencyProjectsManagementRoute,
+  ApiInfraAgencyProjectsMembersRoute: ApiInfraAgencyProjectsMembersRoute,
+  ApiInfraAgencyProjectsPreviewDeployRoute:
+    ApiInfraAgencyProjectsPreviewDeployRoute,
+  ApiInfraAgencyProjectsStageRoute: ApiInfraAgencyProjectsStageRoute,
+  ApiInfraAgencyProjectsTasksRoute: ApiInfraAgencyProjectsTasksRoute,
+  ApiInfraGithubFilesWriteRoute: ApiInfraGithubFilesWriteRoute,
+  ApiInfraGoogleBusinessOauthCallbackRoute:
+    ApiInfraGoogleBusinessOauthCallbackRoute,
+  ApiInfraGoogleBusinessOauthStartRoute: ApiInfraGoogleBusinessOauthStartRoute,
+  ApiInfraProjectsProvisionStatusRoute: ApiInfraProjectsProvisionStatusRoute,
+  ApiInfraAgencyInvitationsIndexRoute: ApiInfraAgencyInvitationsIndexRoute,
+  ApiInfraAgencyProjectsIndexRoute: ApiInfraAgencyProjectsIndexRoute,
+  ApiInfraGithubFilesIndexRoute: ApiInfraGithubFilesIndexRoute,
+  ApiInfraProjectsProvisionIndexRoute: ApiInfraProjectsProvisionIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -26,6 +26,13 @@ if (!databaseUrl) {
   process.exit(0);
 }
 
+// Vercel preview builds may share the production database. Applying a branch's new migrations
+// there would change production before the branch is merged, so previews skip unless asked.
+if (process.env.VERCEL_ENV === "preview" && process.env.MIGRATE_ON_PREVIEW !== "1") {
+  console.log("[migrate] preview build — skipping (set MIGRATE_ON_PREVIEW=1 to apply on previews).");
+  process.exit(0);
+}
+
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "migrations");
 
 async function main() {

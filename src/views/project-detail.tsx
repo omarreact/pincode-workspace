@@ -11,6 +11,7 @@ import { errText, labelOf, PRIORITIES, PRIORITY_LABEL, PROJECT_STATUSES, PROJECT
 import { boot, deleteProject, deleteProjectLink, listMembers, loadDocs, loadProject, loadTasks, saveProjectLink, setProjectMembers, updateProject } from "@/server/fns";
 import { Copy, Download, ExternalLink, FileText, Github, Globe, Link2, Map as MapIcon, Package, Plus, Trash2 } from "lucide-react";
 import { TaskDrawer } from "./work";
+import { ProjectInfraCard } from "@/components/infra/ProjectInfraCard";
 
 const TABS = ["overview", "tasks", "board", "files", "discussions", "documentation", "timeline", "members", "activity"] as const;
 
@@ -123,6 +124,7 @@ export function ProjectDetail({ id, tab, taskId, onTab }: { id: string; tab: str
             canEdit={canManageProjects(role)}
             onChanged={() => client.invalidateQueries({ queryKey: ["project", id] })}
           />
+          <ProjectInfraCard projectId={id} />
         </div>
       ) : null}
       {tab === "tasks" || tab === "board" ? (

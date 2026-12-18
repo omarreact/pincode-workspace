@@ -6,6 +6,9 @@
  * inline hydration scripts without a nonce; everything else is locked down:
  * no framing (clickjacking), no plugins, no foreign form posts, no <base> abuse.
  * `https://grok.com` is allowed for the platform's branding script.
+ * Cloudinary (Infrastructure → Media, owner-only): the browser uploads straight to
+ * `https://api.cloudinary.com` with a short-lived signature from `/api/infra/media/sign`,
+ * and plays uploaded videos from `https://res.cloudinary.com`. Exact hosts only, no wildcards.
  */
 const CSP = [
   "default-src 'self'",
@@ -13,8 +16,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
-  "media-src 'self' blob:",
-  "connect-src 'self' https://grok.com https://www.googleapis.com",
+  "media-src 'self' blob: https://res.cloudinary.com",
+  "connect-src 'self' https://grok.com https://www.googleapis.com https://api.cloudinary.com",
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

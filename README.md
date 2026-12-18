@@ -13,8 +13,9 @@ Live at **https://team.pincodeit.com**. A short user guide is built into the app
 | Communication | Team chat with channels, project channels, direct messages and announcements; notifications; activity feed |
 | Files | File manager, sharing, starred, recent, trash, storage and backups; **Nearby Share** (peer-to-peer transfer between devices on the same network) |
 | Knowledge | Documentation, technical notes, SOPs, decisions, meeting notes; **Notepad** (Word-style editor, Bangla phonetic typing, six free Bangla fonts, export to PDF, Word, TXT, Markdown and HTML) |
-| Development | GitHub integration with webhooks and repository activity |
-| Administration | Settings, user management, storage, backups, security audit, server health, integrations |
+| Development | GitHub integration with webhooks and repository activity; each project can link its GitHub repo, Vercel project, domain and cPanel account and shows the latest deploy status |
+| Infrastructure (owners and Super Admins only) | The former admin Control Center at `/infra`: overview, Control Plane, Hosting & Deployments, cPanel Hosting, Vercel Manager, GitHub Repositories, Cloudinary Media, AI Tools Hub, Google Business Profile, Agency OS, PinFlix Analytics. Every write is recorded in the activity feed |
+| Administration | Settings, user management, storage, backups, security audit, server health, integrations (connection tests for GitHub, Vercel, Cloudflare, cPanel, Cloudinary, Resend) |
 | Navigation | Dashboard launchpad, inline search (Ctrl+K), floating Nearby and Chat buttons |
 
 ## Stack
@@ -39,8 +40,12 @@ scripts         build, migration and preview helpers
 server          Nitro middleware (security headers, branding)
 ```
 
+Infrastructure code lives in `src/views/infra`, `src/server/infra` (route handlers in `src/server/infra/routes`,
+loaded by the thin files in `src/routes/api/infra`) and `src/lib/infra`.
+
 Rules the code follows: every server function checks the signed-in user, and every query about personal data
-(profile, notes) uses the verified session user id, never an id sent by the browser.
+(profile, notes) uses the verified session user id, never an id sent by the browser. Every Infrastructure route
+calls `requireInfra()` (owner or Super Admin); `tests/infra/route-guards.test.mjs` fails if one does not.
 
 ## Running it
 
@@ -50,7 +55,8 @@ npm run dev          # http://localhost:8080 (uses a local PGLite database)
 npm run build        # production build; also regenerates the route tree
 npm run typecheck
 npm run lint
-npm test
+npm test             # stops after the first stage while the 8 branding tests below fail; the later stages are
+                     # node --experimental-strip-types --test <files in package.json> and 'tests/infra/*.test.mjs'
 ```
 
 ## Settings (environment variables)
@@ -69,6 +75,8 @@ Set these in Vercel; never commit them.
 | `RESEND_API_KEY`, `MAIL_FROM` | Optional. Resend API key and a verified sender address (for example `PINCODE IT <no-reply@pincodeit.com>`). With both set, new accounts get a verification email |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `MAIL_FROM` | Optional alternative to Resend: send mail through Cloudflare Email Service (the domain must be onboarded to Email Sending; the API token needs email-sending permission). Used when both Cloudflare variables are set |
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_ROUTING_API_TOKEN`, `OFFICIAL_MAIL_DOMAIN` | Optional. With `CLOUDFLARE_ACCOUNT_ID` also set, approving a member creates `firstname@<domain>` (default `pincodeit.com`) in Cloudflare Email Routing, forwarding to their personal inbox once they confirm Cloudflare's link. The token needs Email Routing Rules: Edit (zone) and Email Routing Addresses: Edit (account) |
+| Infrastructure | Owner rule `GITHUB_ALLOWED_IDS` (comma-separated GitHub numeric ids), provider keys (GitHub, Vercel, Cloudflare, cPanel, Cloudinary, Firebase, Upstash, Gemini, Google Business, PinFlix) and write switches. Full list in `.env.example` and `docs/MERGE-PLAN.md` §11. Provider keys can also be saved on Admin → Integrations; env vars win |
+| `MIGRATE_ON_PREVIEW` | Optional. Vercel preview builds skip migrations unless this is `1`, so a preview cannot change the production database |
 | `SQL_EXPORT_ENABLED` | Optional. Set to `true` to allow the nightly MySQL/MariaDB copy on the cPanel server (`/api/export/mysql`, Super Admin dashboard token only). Setup: `docs/CPANEL-SQL-COPY.md` |
 | `EMAIL_VERIFICATION_REQUIRED` | Optional. Set to `1` (with the mail settings above) to block password sign-in until the email is verified. Off by default so existing users are not locked out |
 
@@ -78,6 +86,8 @@ Add a new numbered file in `migrations/` and list it in `scripts/migration-plan.
 Never edit a migration that has already been applied.
 
 ## Notes
+
+- The admin Control Center (admin.pincodeit.com) has been ported into the owner-only Infrastructure area. What was done, what stays on the old app, manual steps and open points are in `docs/MERGE-PLAN.md`. The old app keeps running; its redirect to `/infra` is off until `ADMIN_REDIRECT_ENABLED=true` is set there.
 
 - `README-WINDOWS.md` describes the separate self-hosted office setup.
 - The Avro typing engine in `src/vendor/avro-phonetic` is third-party (MPL-1.1); see the licence file beside it.
