@@ -1,10 +1,61 @@
-# Merge plan: Admin Control Center + Team Workspace
-
-Status: **Phase 1 (investigation) complete. Waiting for owner approval before Phase 2.**
-No application code has been changed. Investigated 2026-12-18 at
+Status: **Phase 2 implemented on branch `claude/merge-admin-infrastructure` (draft PR #6). Not merged, not deployed.**
+Plan B (port admin into this codebase) was approved. Phase 1 was investigated 2026-12-18 at
 `omarreact/pincode-workspace@0e7110a` (team) and `omarreact/Admin_Pincode_Projects@a832f15` (admin).
+Questions Q1–Q6 (§10) were not answered; the defaults used are listed in §0.
 
 Only environment variable **names** appear in this document. No values were read or recorded.
+
+---
+
+## 0. Phase 2 progress (what was built)
+
+**Defaults used because §10 was unanswered**
+- Q1: owner = active member whose linked GitHub id is in `GITHUB_ALLOWED_IDS`, plus every `super_admin`.
+- Q3: Agency OS ported **on Firestore** (no data migration). The Firebase staff/client portals stay on the old app.
+- Q4: the protected `server/middleware/security-headers.ts` was **not** edited, so browser uploads to Cloudinary stay on the old app.
+- Q6: `scripts/migrate.mjs` skips on Vercel previews unless `MIGRATE_ON_PREVIEW=1`, so the PR preview cannot migrate production.
+
+**Done (one commit per group)**
+
+| Area | Where | Notes |
+| --- | --- | --- |
+| Core guard and nav | `src/server/infra/api.server.ts`, `src/components/shell.tsx` | `requireInfra()`; "Infrastructure" nav group only for owners/Super Admins; every API call checked again on the server |
+| Overview | `/infra` | Managed websites from Postgres (no Redis), live monitoring computed from Vercel |
+| GitHub Repositories + file manager | `/infra/repositories` | file writes behind `GITHUB_FILE_WRITES_ENABLED` |
+| Vercel Manager | `/infra/vercel` | |
+| Control Plane | `/infra/control-plane` | launch ledger still in Upstash Redis |
+| Hosting & Deployments | `/infra/hosting` | |
+| cPanel Hosting | `/infra/hosting/cpanel` | shares the Integrations cPanel connection; audit and backup lock moved to Postgres (`0022_infra_locks.sql`) |
+| Cloudinary Media | `/infra/media` | listing only; uploads stay on old app (CSP) |
+| AI Tools Hub | `/infra/ai-tools` | now owner-only (see §12) |
+| Google Business Profile | `/infra/google-business` | new OAuth callback path (manual step) |
+| PinFlix Analytics | `/infra/pinflix` | metrics + announcements only |
+| Agency OS + provisioning | `/infra/agency-os` | Firestore; invitation links point at the old app |
+| Integrations | `/admin/integrations` | GitHub, Vercel, Cloudflare, cPanel, Cloudinary tests fixed (§8), plus an infrastructure settings overview |
+| Project links + deploy status | project page, Overview tab | GitHub repo, Vercel project, domain, cPanel account; latest Vercel deployment |
+| Activity log | shared `activity` table | every Infrastructure write logs `infra.*` with identity fields only, never values |
+| Admin redirect | admin repo PR #30 | `ADMIN_REDIRECT_ENABLED` (default off) + `WORKSPACE_ORIGIN`; `/api`, login and portals never redirect |
+
+**Database:** `0021_infrastructure.sql` (`project_infra`) and `0022_infra_locks.sql`, both new. No applied migration
+was edited. `project_infra` is included in backups.
+
+**Stays on the old admin app for now:** Firebase staff/client portals and chat, Agency invitation acceptance,
+Cloudinary uploads and video playback, PinFlix public events/devices endpoints and the sync cron, GitHub/Vercel
+webhooks, public enquiry and assistant endpoints. Upstash Redis is still needed for the Control Plane launch
+ledger, the AI and Google Business rate limits, and PinFlix.
+
+**Phase 2 check results (final)**
+
+| Check | Result |
+| --- | --- |
+| typecheck (`tsc --noEmit`) | pass |
+| lint (`npm run lint`) | pass: 0 errors, 25 warnings (12 before; the new ones are unused variables in ported admin code) |
+| tests, stage 1 `scripts/**` | 189/197; the **8 failures are the pre-existing template-branding tests** in `grok-pwa-plugin.test.mjs`. The `migration-plan` failure from main is fixed. Because `npm test` chains stages with `&&`, `npm test` stops here and exits 1 |
+| tests, stage 2 (`src/**/*.test.ts`) | 126/126 pass (run directly) |
+| tests, stage 3 (`tests/infra`) | 49 pass, 3 skipped (they test Next.js-only admin code: settings config, origin helper, Next CSP), 0 fail |
+| production build | pass (migrations skipped locally: no `DATABASE_URL`) |
+| browser QA on the production build | every Infrastructure page renders for a Super Admin; a non-infra developer gets 403 from APIs, no nav group and a "not available" page |
+| admin repo (PR #30) | typecheck, build and all 13 test suites pass; `npm run lint` still fails as on main (no ESLint config) |
 
 ---
 
@@ -156,7 +207,7 @@ agency role; `public` = no user session.
 
 ## 5. Team inventory: auth, roles, projects, activity
 
-- **Sign-in:** Better Auth (`src/lib/auth/server.ts`), routes `/api/auth/$`. Email/password, GitHub, Google (opt-in), generic OAuth; two-factor; Turnstile; DB rate limit; first admin via `SETUP_TOKEN`; new accounts wait for admin approval (`members.status`). `requireUserId()` / `authMiddleware` on server functions; `scripts/check-auth-invariant.mjs` enforces it.
+- **Sign-in:** Better Auth (`src/lib/auth/server.ts`), routes `/api/auth/$`. Email/password, GitHub, Google (opt-in), generic OAuth; two-factor; Turnstile; DB rate limit; first admin via `SETUP_TOKEN`; new accounts wait for admin approval (`members.status`). `requireUserId()` / `authMiddleware` on server functions. (Correction: `scripts/check-auth-invariant.mjs` does **not** check routes; it compares the `VITE_AUTH_ENABLED` value of the dev server and the build. Route guards are enforced by `tests/infra/route-guards.test.mjs`, added in Phase 2.)
 - **Roles:** `members.role` ∈ `super_admin`, `admin`, `project_manager`, `developer`, `designer`, `viewer`; one permission matrix in `src/lib/workspace/permissions.ts` (`can(role, action, resource)`), used by server and UI. Hosting already has an extra grant table (`hosting_access`, view/manage, Super Admin always manage).
 - **Projects:** `projects` table (`0002`) with `code`, `name`, `status`, `owner_id`, `github_repo`, …; `project_members`; `project_links` (`0016`, live site / GitHub / downloads). No Vercel, domain or cPanel fields yet.
 - **Activity log:** `activity` (user, action, entity, entity_id, detail, project_id) via `logActivity()` in `src/server/kit.server.ts`; `audit_logs` for security events; `task_activity`, `file_activity`; `github_events` from `/api/github/webhook`.
@@ -167,7 +218,7 @@ agency role; `public` = no user session.
 1. Infrastructure guard `requireInfra(userId)`: active member **and** (`role = super_admin` **or** the member's linked GitHub account id is in `GITHUB_ALLOWED_IDS`). The second rule is the "owner" rule, so the GitHub account you use on admin today gets in even before any role change.
 2. You sign in to team with GitHub (already supported). Better Auth stores your numeric GitHub id in `account.accountId`; that is the same id admin allow-lists.
 3. Nothing is removed from admin. Its GitHub OAuth app and cookies keep working until you switch the redirect on and confirm.
-4. Every ported server route calls `requireInfra()` (or the team member check for Team-level data) before doing anything; `check-auth-invariant` is extended to cover `src/routes/api/infra/**`.
+4. Every ported server route calls `requireInfra()` (directly or through `read`/`mutate`/`getUser`/Agency `authorize`) before doing anything; `tests/infra/route-guards.test.mjs` fails if a route under `src/server/infra/routes` has no guard.
 
 ---
 
@@ -176,7 +227,7 @@ agency role; `public` = no user session.
 All Infrastructure pages live under `/infra/*`, API under `/api/infra/*`. Navigation shows the
 Infrastructure section only when `requireInfra` passes; the server checks it again on every call.
 
-0. Core: `requireInfra`, `.infra` layout and nav, migration `0021_infrastructure.sql` (`project_infra` links: Vercel project id, domain, cPanel account/docroot; `infra_settings` incl. redirect switch). Also fix the stale list in `scripts/migration-plan.test.mjs` (pre-existing failure, §8).
+0. Core: `requireInfra`, `.infra` layout and nav, migration `0021_infrastructure.sql` (`project_infra` links: Vercel project id, domain, cPanel account/docroot). *Done differently:* the planned `infra_settings` table was dropped; the redirect switch is the admin app's own `ADMIN_REDIRECT_ENABLED` env var. Also fix the stale list in `scripts/migration-plan.test.mjs` (pre-existing failure, §8).
 1. Overview + Featured Projects + Managed websites (registry from Postgres, §7).
 2. GitHub Repositories + file manager.
 3. Vercel Manager.
@@ -265,23 +316,39 @@ me the exact message each Test button shows today (Q5); that settles which cause
 - **Q5 Evidence:** the exact messages the team Integrations "Test" buttons show for cPanel, Vercel and Cloudflare, and whether `UPSTASH_REDIS_REST_URL`/`_TOKEN` are set on the admin Vercel project (names only).
 - **Q6 Preview deploys and migrations:** pushing a branch makes Vercel build a preview, and `npm run build` runs migrations if the preview has `DATABASE_URL`. If previews share the production Neon database, my new migration `0021` would be applied to production from the PR preview. Is `DATABASE_URL` set for Preview, and is it a separate Neon branch? If unsure, I will make the migrator skip on `VERCEL_ENV=preview` unless `MIGRATE_ON_PREVIEW=1`.
 
-## 11. Manual steps you will need (Phase 2 onward)
+## 11. Manual steps (to do by hand)
 
-Set in the **pincode-workspace** Vercel project (Production), never in code:
-`GITHUB_ALLOWED_IDS`, `GITHUB_OWNER`, `VERCEL_TEAM_ID`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
-`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`,
-`GBP_ACCOUNT_ID`, `GBP_LOCATION_ID`, `GBP_TOKEN_ENCRYPTION_KEY`, `GEMINI_API_KEY`, `PINFLIX_ANALYTICS_PEPPER`,
-`CRON_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `FIREBASE_STORAGE_BUCKET`,
-`VERCEL_WEBHOOK_SECRET`, `GITHUB_WEBHOOK_SECRET`, and the feature gates you want on (`CONTROL_PLANE_WRITES_ENABLED`,
-`CPANEL_WRITES_ENABLED`, `GITHUB_FILE_WRITES_ENABLED`, `CLOUDINARY_UPLOADS_ENABLED`, `GBP_WRITES_ENABLED`, …) —
-copy the same values the admin project uses. Provider keys can instead be pasted on Integrations.
-Later (when you confirm the redirect): add Google OAuth redirect URI `https://team.pincodeit.com/api/infra/google-business/oauth/callback`,
-repoint the GitHub/Vercel webhooks, the PinFlix app and the website enquiry form, then switch the redirect on.
-No DNS change is needed for the redirect itself (admin.pincodeit.com stays on its own project).
+1. **Pincode-workspace Vercel project (Production)**: add env vars by name, copying values from the admin
+   project, never into code: `GITHUB_ALLOWED_IDS`, `GITHUB_OWNER`, `GITHUB_PAT` (or `GITHUB_TOKEN`), `VERCEL_TOKEN`,
+   `VERCEL_TEAM_ID`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CPANEL_API_HOST`/`CPANEL_HOST`,
+   `CPANEL_API_USERNAME`/`CPANEL_USER`, `CPANEL_API_TOKEN`, optional `CPANEL_SSH_PORT`, `CLOUDINARY_CLOUD_NAME`,
+   `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`,
+   `FIREBASE_PRIVATE_KEY`, `FIREBASE_STORAGE_BUCKET`, `GEMINI_API_KEY`, `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`,
+   `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID`, `GBP_TOKEN_ENCRYPTION_KEY`, `PINFLIX_ANALYTICS_PEPPER`, `LEGACY_ADMIN_ORIGIN`
+   (defaults to `https://admin.pincodeit.com`), and the write switches you want on: `CONTROL_PLANE_WRITES_ENABLED`,
+   `CPANEL_WRITES_ENABLED`, `GITHUB_FILE_WRITES_ENABLED`, `GBP_WRITES_ENABLED`. Provider keys can instead be saved
+   on **Admin → Integrations** (env vars win). See `.env.example`.
+2. **Preview database:** leave `MIGRATE_ON_PREVIEW` unset unless Preview has its own Neon branch.
+3. **Owner sign-in:** each owner signs in to team.pincodeit.com once with **GitHub** (same email as their workspace
+   account; Better Auth links it automatically), so their GitHub id is matched against `GITHUB_ALLOWED_IDS`.
+   Super Admins get in without this. There is no "link GitHub" button on the profile page yet.
+4. **Google Business:** add the OAuth redirect URI `https://team.pincodeit.com/api/infra/google-business/oauth/callback`
+   to the Google OAuth client, then reconnect on `/infra/google-business`.
+5. **After merging and checking `/infra`:** in the admin Vercel project set `WORKSPACE_ORIGIN=https://team.pincodeit.com`
+   and then `ADMIN_REDIRECT_ENABLED=true` (merge admin PR #30 first). Set it back to `false` to undo.
+6. **DNS:** no change. admin.pincodeit.com stays on its own project.
 
-## 12. Undone or uncertain (Phase 1)
+## 12. Undone or uncertain
 
-- Admin's Vercel project is not visible through the connector (different team), so its env names and logs were not checked.
-- Live connection-test failures were diagnosed from code only (§8).
-- Whether Firestore holds live Agency OS data is unknown (Q3).
-- Effort estimates assume Q3 = "port on Firestore"; migrating Agency OS to Postgres would add ≈3–4 sessions.
+- **CSP (protected file not edited):** Cloudinary uploads and video playback, Firebase chat and deliverable uploads
+  do not work inside the workspace; the pages say so and link to the old app. Allowing them needs a change to
+  `server/middleware/security-headers.ts` (Q4).
+- **AI Tools Hub is now owner-only.** In admin, staff roles could use it. Tell me if Team roles should have it.
+- **Agency OS** writes are audited in Firestore (as before), not in the Postgres activity feed. Non-infra users get
+  401 (not 403) from Agency APIs. Agency invitation acceptance is not ported.
+- **Not tested against real providers:** no real credentials were used. The cPanel UAPI response handling accepts
+  both known shapes but was not checked against your server. Vercel was reached with a dummy token only.
+- **Upstash Redis** is still required for the launch ledger, AI/Google Business rate limits and PinFlix.
+- **Local dev server:** `npm run dev` failed to load the `ssh2`/`cpu-features` native module here; the production
+  build and preview work. Not checked whether this also happens on main.
+- Admin's Vercel project was not visible to the connector, so its env var names were not confirmed.
