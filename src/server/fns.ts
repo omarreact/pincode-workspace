@@ -665,3 +665,8 @@ export const revokeDashToken = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ id: string }>)
   .handler(async ({ context, data }) => (await import("./dash-token.server")).revokeDashToken(context.userId, data.id));
+
+/** Whether the signed-in member may see the Infrastructure area (owner or Super Admin). */
+export const myInfraAccess = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => ({ allowed: await (await import("./infra/api.server")).hasInfraAccess(context.userId) }));
