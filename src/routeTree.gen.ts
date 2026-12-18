@@ -55,6 +55,7 @@ import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
 import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
+import { Route as WsInfraMediaRouteImport } from './routes/_ws/infra/media'
 import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
@@ -99,6 +100,8 @@ import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
 import { Route as ApiInfraHostingDnsRouteImport } from './routes/api/infra/hosting/dns'
+import { Route as ApiInfraMediaListRouteImport } from './routes/api/infra/media/list'
+import { Route as ApiInfraMediaSignRouteImport } from './routes/api/infra/media/sign'
 import { Route as ApiInfraVercelAddDomainRouteImport } from './routes/api/infra/vercel/add-domain'
 import { Route as ApiInfraVercelCancelDeploymentRouteImport } from './routes/api/infra/vercel/cancel-deployment'
 import { Route as ApiInfraVercelCreateProjectRouteImport } from './routes/api/infra/vercel/create-project'
@@ -343,6 +346,11 @@ const WsInfraControlPlaneRoute = WsInfraControlPlaneRouteImport.update({
   path: '/control-plane',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraMediaRoute = WsInfraMediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraVercelRoute = WsInfraVercelRouteImport.update({
   id: '/vercel',
   path: '/vercel',
@@ -572,6 +580,16 @@ const ApiInfraHostingDnsRoute = ApiInfraHostingDnsRouteImport.update({
   path: '/api/infra/hosting/dns',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInfraMediaListRoute = ApiInfraMediaListRouteImport.update({
+  id: '/api/infra/media/list',
+  path: '/api/infra/media/list',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInfraMediaSignRoute = ApiInfraMediaSignRouteImport.update({
+  id: '/api/infra/media/sign',
+  path: '/api/infra/media/sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInfraVercelAddDomainRoute = ApiInfraVercelAddDomainRouteImport.update({
   id: '/api/infra/vercel/add-domain',
   path: '/api/infra/vercel/add-domain',
@@ -688,6 +706,7 @@ export interface FileRoutesByFullPath {
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -734,6 +753,8 @@ export interface FileRoutesByFullPath {
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -791,6 +812,7 @@ export interface FileRoutesByTo {
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -837,6 +859,8 @@ export interface FileRoutesByTo {
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -897,6 +921,7 @@ export interface FileRoutesById {
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
   '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
+  '/_ws/infra/media': typeof WsInfraMediaRoute
   '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
   '/_ws/meet/$code': typeof WsMeetCodeRoute
@@ -943,6 +968,8 @@ export interface FileRoutesById {
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
   '/api/infra/hosting/dns': typeof ApiInfraHostingDnsRoute
+  '/api/infra/media/list': typeof ApiInfraMediaListRoute
+  '/api/infra/media/sign': typeof ApiInfraMediaSignRoute
   '/api/infra/vercel/add-domain': typeof ApiInfraVercelAddDomainRoute
   '/api/infra/vercel/cancel-deployment': typeof ApiInfraVercelCancelDeploymentRoute
   '/api/infra/vercel/create-project': typeof ApiInfraVercelCreateProjectRoute
@@ -1003,6 +1030,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/files/$id'
     | '/infra/control-plane'
+    | '/infra/media'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -1049,6 +1077,8 @@ export interface FileRouteTypes {
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
     | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1106,6 +1136,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/files/$id'
     | '/infra/control-plane'
+    | '/infra/media'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -1152,6 +1183,8 @@ export interface FileRouteTypes {
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
     | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1211,6 +1244,7 @@ export interface FileRouteTypes {
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
     | '/_ws/infra/control-plane'
+    | '/_ws/infra/media'
     | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
     | '/_ws/meet/$code'
@@ -1257,6 +1291,8 @@ export interface FileRouteTypes {
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
     | '/api/infra/hosting/dns'
+    | '/api/infra/media/list'
+    | '/api/infra/media/sign'
     | '/api/infra/vercel/add-domain'
     | '/api/infra/vercel/cancel-deployment'
     | '/api/infra/vercel/create-project'
@@ -1313,6 +1349,8 @@ export interface RootRouteChildren {
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
   ApiInfraHostingDnsRoute: typeof ApiInfraHostingDnsRoute
+  ApiInfraMediaListRoute: typeof ApiInfraMediaListRoute
+  ApiInfraMediaSignRoute: typeof ApiInfraMediaSignRoute
   ApiInfraVercelAddDomainRoute: typeof ApiInfraVercelAddDomainRoute
   ApiInfraVercelCancelDeploymentRoute: typeof ApiInfraVercelCancelDeploymentRoute
   ApiInfraVercelCreateProjectRoute: typeof ApiInfraVercelCreateProjectRoute
@@ -1652,6 +1690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraControlPlaneRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/media': {
+      id: '/_ws/infra/media'
+      path: '/media'
+      fullPath: '/infra/media'
+      preLoaderRoute: typeof WsInfraMediaRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/vercel': {
       id: '/_ws/infra/vercel'
       path: '/vercel'
@@ -1960,6 +2005,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInfraHostingDnsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/infra/media/list': {
+      id: '/api/infra/media/list'
+      path: '/api/infra/media/list'
+      fullPath: '/api/infra/media/list'
+      preLoaderRoute: typeof ApiInfraMediaListRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/media/sign': {
+      id: '/api/infra/media/sign'
+      path: '/api/infra/media/sign'
+      fullPath: '/api/infra/media/sign'
+      preLoaderRoute: typeof ApiInfraMediaSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/vercel/add-domain': {
       id: '/api/infra/vercel/add-domain'
       path: '/api/infra/vercel/add-domain'
@@ -2056,6 +2115,7 @@ declare module '@tanstack/react-router' {
 
 interface WsInfraRouteChildren {
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
+  WsInfraMediaRoute: typeof WsInfraMediaRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
   WsInfraHostingCpanelRoute: typeof WsInfraHostingCpanelRoute
@@ -2066,6 +2126,7 @@ interface WsInfraRouteChildren {
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
+  WsInfraMediaRoute: WsInfraMediaRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
   WsInfraHostingCpanelRoute: WsInfraHostingCpanelRoute,
@@ -2214,6 +2275,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
   ApiInfraHostingDnsRoute: ApiInfraHostingDnsRoute,
+  ApiInfraMediaListRoute: ApiInfraMediaListRoute,
+  ApiInfraMediaSignRoute: ApiInfraMediaSignRoute,
   ApiInfraVercelAddDomainRoute: ApiInfraVercelAddDomainRoute,
   ApiInfraVercelCancelDeploymentRoute: ApiInfraVercelCancelDeploymentRoute,
   ApiInfraVercelCreateProjectRoute: ApiInfraVercelCreateProjectRoute,

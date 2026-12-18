@@ -46,6 +46,7 @@ import {
   Palette,
   Network,
   Rocket,
+  ImageIcon,
   HardDrive,
   Globe,
   type LucideIcon,
@@ -159,6 +160,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/infra/hosting/cpanel", label: "cPanel Hosting", icon: HardDrive, infra: true },
       { to: "/infra/vercel", label: "Vercel Manager", icon: Server, infra: true },
       { to: "/infra/repositories", label: "GitHub Repositories", icon: Github, infra: true },
+      { to: "/infra/media", label: "Cloudinary Media", icon: ImageIcon, infra: true },
     ],
   },
   {

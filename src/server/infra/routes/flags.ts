@@ -11,6 +11,7 @@ export type InfraFlags = {
   controlPlaneWrites: boolean;
   controlPlaneLaunch: boolean;
   vercelConfigured: boolean;
+  cloudinaryConfigured: boolean;
   cloudinaryUploads: boolean;
   agencyOperations: boolean;
 };
@@ -25,6 +26,7 @@ export function flagsFrom(env: Record<string, string | undefined>): InfraFlags {
     controlPlaneWrites: on("CONTROL_PLANE_WRITES_ENABLED"),
     controlPlaneLaunch: on("CONTROL_PLANE_LAUNCH_ENABLED"),
     vercelConfigured: has("VERCEL_TOKEN") && has("VERCEL_TEAM_ID"),
+    cloudinaryConfigured: has("CLOUDINARY_CLOUD_NAME") && has("CLOUDINARY_API_KEY") && has("CLOUDINARY_API_SECRET"),
     cloudinaryUploads: on("CLOUDINARY_UPLOADS_ENABLED"),
     agencyOperations: on("AGENCY_OPERATIONS_ENABLED"),
   };
