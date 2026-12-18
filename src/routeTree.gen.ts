@@ -54,6 +54,7 @@ import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
+import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
 import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
 import { Route as WsKnowledgeIndexRouteImport } from './routes/_ws/knowledge/index'
 import { Route as WsKnowledgeIdRouteImport } from './routes/_ws/knowledge/$id'
@@ -81,7 +82,9 @@ import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monit
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
 import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
+import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
 import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
+import { Route as ApiInfraControlPlaneLaunchRouteImport } from './routes/api/infra/control-plane/launch'
 import { Route as ApiInfraGithubCreateRepoRouteImport } from './routes/api/infra/github/create-repo'
 import { Route as ApiInfraGithubManageRepoRouteImport } from './routes/api/infra/github/manage-repo'
 import { Route as ApiInfraGithubRepositoriesRouteImport } from './routes/api/infra/github/repositories'
@@ -324,6 +327,11 @@ const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraControlPlaneRoute = WsInfraControlPlaneRouteImport.update({
+  id: '/control-plane',
+  path: '/control-plane',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraVercelRoute = WsInfraVercelRouteImport.update({
   id: '/vercel',
   path: '/vercel',
@@ -460,10 +468,22 @@ const WsInfraRepositoriesRepoRoute = WsInfraRepositoriesRepoRouteImport.update({
   path: '/repositories/$repo',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const ApiInfraControlPlaneCapabilitiesRoute =
+  ApiInfraControlPlaneCapabilitiesRouteImport.update({
+    id: '/api/infra/control-plane/capabilities',
+    path: '/api/infra/control-plane/capabilities',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiInfraControlPlaneCatalogRoute =
   ApiInfraControlPlaneCatalogRouteImport.update({
     id: '/api/infra/control-plane/catalog',
     path: '/api/infra/control-plane/catalog',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiInfraControlPlaneLaunchRoute =
+  ApiInfraControlPlaneLaunchRouteImport.update({
+    id: '/api/infra/control-plane/launch',
+    path: '/api/infra/control-plane/launch',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiInfraGithubCreateRepoRoute =
@@ -599,6 +619,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -629,7 +650,9 @@ export interface FileRoutesByFullPath {
   '/projects/': typeof WsProjectsIndexRoute
   '/team/': typeof WsTeamIndexRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -688,6 +711,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/vercel': typeof WsInfraVercelRoute
   '/knowledge/$id': typeof WsKnowledgeIdRoute
   '/meet/$code': typeof WsMeetCodeRoute
@@ -718,7 +742,9 @@ export interface FileRoutesByTo {
   '/projects': typeof WsProjectsIndexRoute
   '/team': typeof WsTeamIndexRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -780,6 +806,7 @@ export interface FileRoutesById {
   '/_ws/admin/users': typeof WsAdminUsersRoute
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
+  '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/_ws/infra/vercel': typeof WsInfraVercelRoute
   '/_ws/knowledge/$id': typeof WsKnowledgeIdRoute
   '/_ws/meet/$code': typeof WsMeetCodeRoute
@@ -810,7 +837,9 @@ export interface FileRoutesById {
   '/_ws/projects/': typeof WsProjectsIndexRoute
   '/_ws/team/': typeof WsTeamIndexRoute
   '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
+  '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
   '/api/infra/github/create-repo': typeof ApiInfraGithubCreateRepoRoute
   '/api/infra/github/manage-repo': typeof ApiInfraGithubManageRepoRoute
   '/api/infra/github/repositories': typeof ApiInfraGithubRepositoriesRoute
@@ -872,6 +901,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/control-plane'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -902,7 +932,9 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/team/'
     | '/infra/repositories/$repo'
+    | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -961,6 +993,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/control-plane'
     | '/infra/vercel'
     | '/knowledge/$id'
     | '/meet/$code'
@@ -991,7 +1024,9 @@ export interface FileRouteTypes {
     | '/projects'
     | '/team'
     | '/infra/repositories/$repo'
+    | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -1052,6 +1087,7 @@ export interface FileRouteTypes {
     | '/_ws/admin/users'
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
+    | '/_ws/infra/control-plane'
     | '/_ws/infra/vercel'
     | '/_ws/knowledge/$id'
     | '/_ws/meet/$code'
@@ -1082,7 +1118,9 @@ export interface FileRouteTypes {
     | '/_ws/projects/'
     | '/_ws/team/'
     | '/_ws/infra/repositories/$repo'
+    | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
+    | '/api/infra/control-plane/launch'
     | '/api/infra/github/create-repo'
     | '/api/infra/github/manage-repo'
     | '/api/infra/github/repositories'
@@ -1126,7 +1164,9 @@ export interface RootRouteChildren {
   ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
   ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiInfraControlPlaneCapabilitiesRoute: typeof ApiInfraControlPlaneCapabilitiesRoute
   ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
+  ApiInfraControlPlaneLaunchRoute: typeof ApiInfraControlPlaneLaunchRoute
   ApiInfraGithubCreateRepoRoute: typeof ApiInfraGithubCreateRepoRoute
   ApiInfraGithubManageRepoRoute: typeof ApiInfraGithubManageRepoRoute
   ApiInfraGithubRepositoriesRoute: typeof ApiInfraGithubRepositoriesRoute
@@ -1462,6 +1502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraIndexRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/control-plane': {
+      id: '/_ws/infra/control-plane'
+      path: '/control-plane'
+      fullPath: '/infra/control-plane'
+      preLoaderRoute: typeof WsInfraControlPlaneRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/vercel': {
       id: '/_ws/infra/vercel'
       path: '/vercel'
@@ -1651,11 +1698,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraRepositoriesRepoRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/api/infra/control-plane/capabilities': {
+      id: '/api/infra/control-plane/capabilities'
+      path: '/api/infra/control-plane/capabilities'
+      fullPath: '/api/infra/control-plane/capabilities'
+      preLoaderRoute: typeof ApiInfraControlPlaneCapabilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/control-plane/catalog': {
       id: '/api/infra/control-plane/catalog'
       path: '/api/infra/control-plane/catalog'
       fullPath: '/api/infra/control-plane/catalog'
       preLoaderRoute: typeof ApiInfraControlPlaneCatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/infra/control-plane/launch': {
+      id: '/api/infra/control-plane/launch'
+      path: '/api/infra/control-plane/launch'
+      fullPath: '/api/infra/control-plane/launch'
+      preLoaderRoute: typeof ApiInfraControlPlaneLaunchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/infra/github/create-repo': {
@@ -1774,6 +1835,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface WsInfraRouteChildren {
+  WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
   WsInfraIndexRoute: typeof WsInfraIndexRoute
   WsInfraRepositoriesRepoRoute: typeof WsInfraRepositoriesRepoRoute
@@ -1781,6 +1843,7 @@ interface WsInfraRouteChildren {
 }
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
   WsInfraIndexRoute: WsInfraIndexRoute,
   WsInfraRepositoriesRepoRoute: WsInfraRepositoriesRepoRoute,
@@ -1912,7 +1975,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraFlagsRoute: ApiInfraFlagsRoute,
   ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiInfraControlPlaneCapabilitiesRoute: ApiInfraControlPlaneCapabilitiesRoute,
   ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
+  ApiInfraControlPlaneLaunchRoute: ApiInfraControlPlaneLaunchRoute,
   ApiInfraGithubCreateRepoRoute: ApiInfraGithubCreateRepoRoute,
   ApiInfraGithubManageRepoRoute: ApiInfraGithubManageRepoRoute,
   ApiInfraGithubRepositoriesRoute: ApiInfraGithubRepositoriesRoute,
