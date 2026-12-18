@@ -64,6 +64,7 @@ import { Route as WsTeamIdRouteImport } from './routes/_ws/team/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiAvatarUserIdRouteImport } from './routes/api/avatar/$userId'
 import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
+import { Route as ApiDashSplatRouteImport } from './routes/api/dash/$'
 import { Route as ApiDriveCallbackRouteImport } from './routes/api/drive/callback'
 import { Route as ApiDriveConnectRouteImport } from './routes/api/drive/connect'
 import { Route as ApiFilesCancelRouteImport } from './routes/api/files/cancel'
@@ -351,6 +352,11 @@ const ApiChatStreamRoute = ApiChatStreamRouteImport.update({
   path: '/api/chat/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDashSplatRoute = ApiDashSplatRouteImport.update({
+  id: '/api/dash/$',
+  path: '/api/dash/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDriveCallbackRoute = ApiDriveCallbackRouteImport.update({
   id: '/api/drive/callback',
   path: '/api/drive/callback',
@@ -456,6 +462,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
@@ -523,6 +530,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
@@ -592,6 +600,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/avatar/$userId': typeof ApiAvatarUserIdRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/api/dash/$': typeof ApiDashSplatRoute
   '/api/drive/callback': typeof ApiDriveCallbackRoute
   '/api/drive/connect': typeof ApiDriveConnectRoute
   '/api/files/cancel': typeof ApiFilesCancelRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/avatar/$userId'
     | '/api/chat/stream'
+    | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
     | '/api/files/cancel'
@@ -728,6 +738,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/avatar/$userId'
     | '/api/chat/stream'
+    | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
     | '/api/files/cancel'
@@ -796,6 +807,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/avatar/$userId'
     | '/api/chat/stream'
+    | '/api/dash/$'
     | '/api/drive/callback'
     | '/api/drive/connect'
     | '/api/files/cancel'
@@ -828,6 +840,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAvatarUserIdRoute: typeof ApiAvatarUserIdRoute
   ApiChatStreamRoute: typeof ApiChatStreamRoute
+  ApiDashSplatRoute: typeof ApiDashSplatRoute
   ApiDriveCallbackRoute: typeof ApiDriveCallbackRoute
   ApiDriveConnectRoute: typeof ApiDriveConnectRoute
   ApiFilesCancelRoute: typeof ApiFilesCancelRoute
@@ -1228,6 +1241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/dash/$': {
+      id: '/api/dash/$'
+      path: '/api/dash/$'
+      fullPath: '/api/dash/$'
+      preLoaderRoute: typeof ApiDashSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/drive/callback': {
       id: '/api/drive/callback'
       path: '/api/drive/callback'
@@ -1416,6 +1436,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAvatarUserIdRoute: ApiAvatarUserIdRoute,
   ApiChatStreamRoute: ApiChatStreamRoute,
+  ApiDashSplatRoute: ApiDashSplatRoute,
   ApiDriveCallbackRoute: ApiDriveCallbackRoute,
   ApiDriveConnectRoute: ApiDriveConnectRoute,
   ApiFilesCancelRoute: ApiFilesCancelRoute,

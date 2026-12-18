@@ -51,6 +51,10 @@ The owner's old cPanel API token was pasted in chat and must be revoked; a new o
 - Softaculous: path added (2026-12-17). WordPress tab has a "Prefer Softaculous (SSH)" checkbox. When SSH key is present it tries the Softaculous CLI over SSH; on any failure it falls back to the official zip + Fileman path.
 - Imunify360 challenge message improved: error now explicitly mentions the bot check and recommends SSH or host exemption.
 
+## Dashboard tokens and the plain dashboard (2026-12-18)
+
+The owner wants the dashboard on their own cPanel as vanilla JavaScript at `dash.pincodeit.com`. It uses personal tokens (Settings, "Dashboard tokens") and a JSON API at `/api/dash/…`; design and security notes in `docs/superpowers/specs/2026-12-18-dashboard-tokens-design.md`. Migration `0020_dashboard_tokens.sql` is applied by `npm run build` on deploy. Env override: `DASH_ALLOWED_ORIGINS` (comma-separated https origins). Do not loosen the sibling-site isolation to make this work.
+
 ## Other open items (not started, owner has not approved)
 
 - **Google sign-in inside the native apps:** needs a one-time-code hand-off (short-lived single-use code, `pincode://auth/callback?code=...`, `/api/native/auth/exchange`) plus deep-link handling in both shells. Touches sign-in, so plan it carefully. Until then the apps support email/password and GitHub.

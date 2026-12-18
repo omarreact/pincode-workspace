@@ -1,6 +1,7 @@
 import { Bell, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Card, Page } from "@/components/ui";
+import { DashTokensCard } from "@/views/dash-tokens";
 import { getMotion, replayIntro, setMotion } from "@/lib/motion";
 import { askNotificationPermission, getSoundPrefs, playSound, setSoundPrefs, subscribeSoundPrefs } from "@/lib/sound";
 
@@ -92,6 +93,7 @@ export function SettingsPage() {
           ) : null}
         </div>
       </Card>
+      <DashTokensCard />
     </Page>
   );
 }

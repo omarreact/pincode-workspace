@@ -650,3 +650,18 @@ export const purgeTrash = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(pass<{ id: string }>)
   .handler(async ({ context, data }) => (await import("./trash.server")).purgeTrash(context.userId, data));
+
+// ---- Dashboard tokens (the plain HTML/JS dashboard on cPanel) ----
+export const listDashTokens = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./dash-token.server")).listDashTokens(context.userId));
+
+export const createDashToken = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ name?: string; scope?: string; days?: number }>)
+  .handler(async ({ context, data }) => (await import("./dash-token.server")).createDashToken(context.userId, data));
+
+export const revokeDashToken = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(pass<{ id: string }>)
+  .handler(async ({ context, data }) => (await import("./dash-token.server")).revokeDashToken(context.userId, data.id));
