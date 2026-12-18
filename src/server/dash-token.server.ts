@@ -29,7 +29,7 @@ function statusFor(message: string) {
   return 400;
 }
 
-class HttpError extends Error {
+export class HttpError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);
   }
@@ -90,7 +90,8 @@ export async function revokeDashToken(userId: string, id: string) {
 
 // ---------- the JSON API ----------
 
-async function authenticate(request: Request, need: DashScope) {
+/** Check a dashboard token from the Authorization header. Also used by the SQL export (`sql-export.server.ts`). */
+export async function authenticate(request: Request, need: DashScope) {
   const match = /^Bearer\s+(pcd_[A-Za-z0-9_-]{20,100})$/.exec((request.headers.get("authorization") ?? "").trim());
   if (!match) throw new HttpError(401, "Unauthorized");
   const sql = await db();

@@ -34,6 +34,7 @@ src/components  shell, shared UI, shadcn-style components
 src/server      server functions (fns.ts) and *.server.ts modules (database, auth checks)
 src/lib         auth, workspace helpers, notepad (editor, exports, Avro typing)
 src/vendor      third-party code kept in the repo (Avro Phonetic engine, MPL-1.1)
+deploy          cPanel side of the nightly SQL copy (PHP)
 migrations      numbered SQL files, applied automatically at build when DATABASE_URL is set
 scripts         build, migration and preview helpers
 server          Nitro middleware (security headers, branding)
@@ -76,6 +77,7 @@ Set these in Vercel; never commit them.
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_ROUTING_API_TOKEN`, `OFFICIAL_MAIL_DOMAIN` | Optional. With `CLOUDFLARE_ACCOUNT_ID` also set, approving a member creates `firstname@<domain>` (default `pincodeit.com`) in Cloudflare Email Routing, forwarding to their personal inbox once they confirm Cloudflare's link. The token needs Email Routing Rules: Edit (zone) and Email Routing Addresses: Edit (account) |
 | Infrastructure | Owner rule `GITHUB_ALLOWED_IDS` (comma-separated GitHub numeric ids), provider keys (GitHub, Vercel, Cloudflare, cPanel, Cloudinary, Firebase, Upstash, Gemini, Google Business, PinFlix) and write switches. Full list in `.env.example` and `docs/MERGE-PLAN.md` §11. Provider keys can also be saved on Admin → Integrations; env vars win |
 | `MIGRATE_ON_PREVIEW` | Optional. Vercel preview builds skip migrations unless this is `1`, so a preview cannot change the production database |
+| `SQL_EXPORT_ENABLED` | Optional. Set to `true` to allow the nightly MySQL/MariaDB copy on the cPanel server (`/api/export/mysql`, Super Admin dashboard token only). Setup: `docs/CPANEL-SQL-COPY.md` |
 | `EMAIL_VERIFICATION_REQUIRED` | Optional. Set to `1` (with the mail settings above) to block password sign-in until the email is verified. Off by default so existing users are not locked out |
 
 ## Database changes
