@@ -54,6 +54,7 @@ import { Route as WsChatIdRouteImport } from './routes/_ws/chat/$id'
 import { Route as WsFilesIndexRouteImport } from './routes/_ws/files/index'
 import { Route as WsFilesIdRouteImport } from './routes/_ws/files/$id'
 import { Route as WsInfraIndexRouteImport } from './routes/_ws/infra/index'
+import { Route as WsInfraAiToolsRouteImport } from './routes/_ws/infra/ai-tools'
 import { Route as WsInfraControlPlaneRouteImport } from './routes/_ws/infra/control-plane'
 import { Route as WsInfraMediaRouteImport } from './routes/_ws/infra/media'
 import { Route as WsInfraVercelRouteImport } from './routes/_ws/infra/vercel'
@@ -85,6 +86,7 @@ import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/host
 import { Route as WsInfraHostingCpanelRouteImport } from './routes/_ws/infra/hosting/cpanel'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
 import { Route as WsInfraRepositoriesRepoRouteImport } from './routes/_ws/infra/repositories/$repo'
+import { Route as ApiInfraAiAssistRouteImport } from './routes/api/infra/ai/assist'
 import { Route as ApiInfraControlPlaneCapabilitiesRouteImport } from './routes/api/infra/control-plane/capabilities'
 import { Route as ApiInfraControlPlaneCatalogRouteImport } from './routes/api/infra/control-plane/catalog'
 import { Route as ApiInfraControlPlaneLaunchRouteImport } from './routes/api/infra/control-plane/launch'
@@ -341,6 +343,11 @@ const WsInfraIndexRoute = WsInfraIndexRouteImport.update({
   path: '/',
   getParentRoute: () => WsInfraRoute,
 } as any)
+const WsInfraAiToolsRoute = WsInfraAiToolsRouteImport.update({
+  id: '/ai-tools',
+  path: '/ai-tools',
+  getParentRoute: () => WsInfraRoute,
+} as any)
 const WsInfraControlPlaneRoute = WsInfraControlPlaneRouteImport.update({
   id: '/control-plane',
   path: '/control-plane',
@@ -496,6 +503,11 @@ const WsInfraRepositoriesRepoRoute = WsInfraRepositoriesRepoRouteImport.update({
   id: '/repositories/$repo',
   path: '/repositories/$repo',
   getParentRoute: () => WsInfraRoute,
+} as any)
+const ApiInfraAiAssistRoute = ApiInfraAiAssistRouteImport.update({
+  id: '/api/infra/ai/assist',
+  path: '/api/infra/ai/assist',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInfraControlPlaneCapabilitiesRoute =
   ApiInfraControlPlaneCapabilitiesRouteImport.update({
@@ -705,6 +717,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
@@ -738,6 +751,7 @@ export interface FileRoutesByFullPath {
   '/team/': typeof WsTeamIndexRoute
   '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
@@ -811,6 +825,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof WsAdminUsersRoute
   '/chat/$id': typeof WsChatIdRoute
   '/files/$id': typeof WsFilesIdRoute
+  '/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/infra/media': typeof WsInfraMediaRoute
   '/infra/vercel': typeof WsInfraVercelRoute
@@ -844,6 +859,7 @@ export interface FileRoutesByTo {
   '/team': typeof WsTeamIndexRoute
   '/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
@@ -920,6 +936,7 @@ export interface FileRoutesById {
   '/_ws/admin/users': typeof WsAdminUsersRoute
   '/_ws/chat/$id': typeof WsChatIdRoute
   '/_ws/files/$id': typeof WsFilesIdRoute
+  '/_ws/infra/ai-tools': typeof WsInfraAiToolsRoute
   '/_ws/infra/control-plane': typeof WsInfraControlPlaneRoute
   '/_ws/infra/media': typeof WsInfraMediaRoute
   '/_ws/infra/vercel': typeof WsInfraVercelRoute
@@ -953,6 +970,7 @@ export interface FileRoutesById {
   '/_ws/team/': typeof WsTeamIndexRoute
   '/_ws/infra/hosting/cpanel': typeof WsInfraHostingCpanelRoute
   '/_ws/infra/repositories/$repo': typeof WsInfraRepositoriesRepoRoute
+  '/api/infra/ai/assist': typeof ApiInfraAiAssistRoute
   '/api/infra/control-plane/capabilities': typeof ApiInfraControlPlaneCapabilitiesRoute
   '/api/infra/control-plane/catalog': typeof ApiInfraControlPlaneCatalogRoute
   '/api/infra/control-plane/launch': typeof ApiInfraControlPlaneLaunchRoute
@@ -1029,6 +1047,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/ai-tools'
     | '/infra/control-plane'
     | '/infra/media'
     | '/infra/vercel'
@@ -1062,6 +1081,7 @@ export interface FileRouteTypes {
     | '/team/'
     | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
+    | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
@@ -1135,6 +1155,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/chat/$id'
     | '/files/$id'
+    | '/infra/ai-tools'
     | '/infra/control-plane'
     | '/infra/media'
     | '/infra/vercel'
@@ -1168,6 +1189,7 @@ export interface FileRouteTypes {
     | '/team'
     | '/infra/hosting/cpanel'
     | '/infra/repositories/$repo'
+    | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
@@ -1243,6 +1265,7 @@ export interface FileRouteTypes {
     | '/_ws/admin/users'
     | '/_ws/chat/$id'
     | '/_ws/files/$id'
+    | '/_ws/infra/ai-tools'
     | '/_ws/infra/control-plane'
     | '/_ws/infra/media'
     | '/_ws/infra/vercel'
@@ -1276,6 +1299,7 @@ export interface FileRouteTypes {
     | '/_ws/team/'
     | '/_ws/infra/hosting/cpanel'
     | '/_ws/infra/repositories/$repo'
+    | '/api/infra/ai/assist'
     | '/api/infra/control-plane/capabilities'
     | '/api/infra/control-plane/catalog'
     | '/api/infra/control-plane/launch'
@@ -1334,6 +1358,7 @@ export interface RootRouteChildren {
   ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
   ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiInfraAiAssistRoute: typeof ApiInfraAiAssistRoute
   ApiInfraControlPlaneCapabilitiesRoute: typeof ApiInfraControlPlaneCapabilitiesRoute
   ApiInfraControlPlaneCatalogRoute: typeof ApiInfraControlPlaneCatalogRoute
   ApiInfraControlPlaneLaunchRoute: typeof ApiInfraControlPlaneLaunchRoute
@@ -1683,6 +1708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraIndexRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/_ws/infra/ai-tools': {
+      id: '/_ws/infra/ai-tools'
+      path: '/ai-tools'
+      fullPath: '/infra/ai-tools'
+      preLoaderRoute: typeof WsInfraAiToolsRouteImport
+      parentRoute: typeof WsInfraRoute
+    }
     '/_ws/infra/control-plane': {
       id: '/_ws/infra/control-plane'
       path: '/control-plane'
@@ -1900,6 +1932,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WsInfraRepositoriesRepoRouteImport
       parentRoute: typeof WsInfraRoute
     }
+    '/api/infra/ai/assist': {
+      id: '/api/infra/ai/assist'
+      path: '/api/infra/ai/assist'
+      fullPath: '/api/infra/ai/assist'
+      preLoaderRoute: typeof ApiInfraAiAssistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/infra/control-plane/capabilities': {
       id: '/api/infra/control-plane/capabilities'
       path: '/api/infra/control-plane/capabilities'
@@ -2114,6 +2153,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface WsInfraRouteChildren {
+  WsInfraAiToolsRoute: typeof WsInfraAiToolsRoute
   WsInfraControlPlaneRoute: typeof WsInfraControlPlaneRoute
   WsInfraMediaRoute: typeof WsInfraMediaRoute
   WsInfraVercelRoute: typeof WsInfraVercelRoute
@@ -2125,6 +2165,7 @@ interface WsInfraRouteChildren {
 }
 
 const WsInfraRouteChildren: WsInfraRouteChildren = {
+  WsInfraAiToolsRoute: WsInfraAiToolsRoute,
   WsInfraControlPlaneRoute: WsInfraControlPlaneRoute,
   WsInfraMediaRoute: WsInfraMediaRoute,
   WsInfraVercelRoute: WsInfraVercelRoute,
@@ -2260,6 +2301,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraFlagsRoute: ApiInfraFlagsRoute,
   ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiInfraAiAssistRoute: ApiInfraAiAssistRoute,
   ApiInfraControlPlaneCapabilitiesRoute: ApiInfraControlPlaneCapabilitiesRoute,
   ApiInfraControlPlaneCatalogRoute: ApiInfraControlPlaneCatalogRoute,
   ApiInfraControlPlaneLaunchRoute: ApiInfraControlPlaneLaunchRoute,

@@ -46,6 +46,7 @@ import {
   Palette,
   Network,
   Rocket,
+  Sparkles,
   ImageIcon,
   HardDrive,
   Globe,
@@ -161,6 +162,7 @@ export const NAV: { label: string; items: NavItem[] }[] = [
       { to: "/infra/vercel", label: "Vercel Manager", icon: Server, infra: true },
       { to: "/infra/repositories", label: "GitHub Repositories", icon: Github, infra: true },
       { to: "/infra/media", label: "Cloudinary Media", icon: ImageIcon, infra: true },
+      { to: "/infra/ai-tools", label: "AI Tools Hub", icon: Sparkles, infra: true },
     ],
   },
   {
