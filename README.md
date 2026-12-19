@@ -87,7 +87,7 @@ Never edit a migration that has already been applied.
 
 ## Notes
 
-- The admin Control Center (admin.pincodeit.com) has been ported into the owner-only Infrastructure area. What was done, what stays on the old app, manual steps and open points are in `docs/MERGE-PLAN.md`. The old app keeps running; its redirect to `/infra` is off until `ADMIN_REDIRECT_ENABLED=true` is set there.
+- The admin Control Center (admin.pincodeit.com) has been ported into the owner-only Infrastructure area. What was done, what stays on the old app, manual steps and open points are in `docs/MERGE-PLAN.md`. The admin app's public endpoints (PinFlix, website enquiries and assistant, GitHub/Vercel webhooks, PinFlix sync cron) now also run here at the same paths, and requests on admin.pincodeit.com are redirected to the matching workspace page once that domain is added to this project (`docs/MERGE-PLAN.md` §13).
 
 - `README-WINDOWS.md` describes the separate self-hosted office setup.
 - The Avro typing engine in `src/vendor/avro-phonetic` is third-party (MPL-1.1); see the licence file beside it.
