@@ -1,5 +1,4 @@
 import { db, str, type Row } from "@/server/kit.server";
-import { projectCode, uid } from "@/lib/workspace/pure";
 import type { LaunchState } from "./control-plane/ledger";
 
 /**
@@ -47,8 +46,10 @@ export async function listRegistry(): Promise<RegistryEntry[]> {
 }
 
 /**
- * Record a launched or updated website. Finds the project by registry key, then by GitHub repo,
- * and creates a workspace project when none exists yet.
+ * Record a launched or updated website on an existing workspace project. Finds the project by
+ * registry key, then by its GitHub repo. Projects are only ever added by people (owner's rule,
+ * Dec 2026): when no project matches, nothing is created or changed and "" is returned, so the
+ * caller can tell the user to add the project with that GitHub repo first.
  */
 export async function saveRegistryEntry(state: LaunchState, actorId: string): Promise<string> {
   const sql = await db();
@@ -60,14 +61,7 @@ export async function saveRegistryEntry(state: LaunchState, actorId: string): Pr
     const byRepo = await sql<Row>`select id from projects where lower(github_repo) = lower(${repo}) limit 1`;
     if (byRepo[0]) projectId = str(byRepo[0], "id");
   }
-  if (!projectId) {
-    projectId = uid("prj");
-    await sql`
-      insert into projects (id, code, name, description, owner_id, status, category, github_repo)
-      values (${projectId}, ${projectCode(state.name)}, ${state.name}, ${"Created from Infrastructure → Control Plane."}, ${actorId}, ${"active"}, ${"Web"}, ${repo})`;
-  } else if (repo) {
-    await sql`update projects set github_repo = ${repo}, updated_at = now() where id = ${projectId} and github_repo = ''`;
-  }
+  if (!projectId) return "";
   await sql`
     insert into project_infra (project_id, site_type, hosting, vercel_project_id, vercel_project_name, domain, cms_origin,
                                registry_status, registry_stage, registry_next, registry_key, updated_by, updated_at)

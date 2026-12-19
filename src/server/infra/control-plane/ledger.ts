@@ -15,6 +15,8 @@ export type LaunchState = {
   project?: { id: string; name: string; linked: boolean };
   domainVerified?: boolean;
   next?: string;
+  /** false when no workspace project has this GitHub repo yet; projects are only added by people. */
+  workspaceLinked?: boolean;
   updatedAt: string;
 };
 
@@ -57,7 +59,7 @@ function redisConfigured() {
  */
 export async function saveCatalogEntry(state: LaunchState, actorId = "") {
   const { saveRegistryEntry } = await import("../registry.server");
-  try { await saveRegistryEntry(state, actorId); }
+  try { state.workspaceLinked = Boolean(await saveRegistryEntry(state, actorId)); }
   catch { throw new ControlPlaneError(503, "catalog_unavailable", "Could not save the project in the workspace project list"); }
   if (redisConfigured()) {
     try { await storage().hset(catalogKey, { [state.key]: JSON.stringify(state) }); }

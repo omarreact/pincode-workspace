@@ -408,3 +408,15 @@ are not ported. In the workspace:
 `/api/infra/agency/deliverables`. Nothing else in the policy changed (`tests/infra/csp.test.mjs`). The Firebase
 Storage bucket (`FIREBASE_STORAGE_BUCKET`) must allow PUT from `https://team.pincodeit.com` in its CORS settings,
 as it did for the old app's address; add that origin if it is not there. Not tested with the real bucket.
+
+## 14. Projects are only added by hand (19 Dec 2026)
+
+Owner's rule: the workspace never adds a project from GitHub by itself. Before this change, a Control Plane launch
+created a workspace project when no project had the new GitHub repository. Now `saveRegistryEntry`
+(`src/server/infra/registry.server.ts`) only links a launch to an existing project (by launch key, then by GitHub
+repository) and never inserts or changes a `projects` row. When nothing matches, the launch still completes and its
+result says to add the project on the Projects page with that GitHub repository; later updates of that launch then
+link to it. The launch ledger in Redis (when configured) is unchanged. Pinned by `tests/infra/no-auto-projects.test.mjs`.
+No other code path creates projects from GitHub: the GitHub webhook only records events, and the Agency "Create
+project record" form is a manual Firestore action.
+

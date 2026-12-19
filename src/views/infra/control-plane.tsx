@@ -17,7 +17,7 @@ export function InfraControlPlanePage() {
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Project Control Plane</h1></div>
         </div>
       </header>
-      <p className="mb-8 max-w-3xl text-sm leading-7 text-[#a8bfaf]">Create a project from a vetted GitHub template, provision it in Vercel, and track domains and deployments. Provider secrets never leave the server. Launched projects are added to the shared project list.</p>
+      <p className="mb-8 max-w-3xl text-sm leading-7 text-[#a8bfaf]">Create a project from a vetted GitHub template, provision it in Vercel, and track domains and deployments. Provider secrets never leave the server. A launched site is linked to the workspace project that has its GitHub repository; projects are only added by hand.</p>
       <div className="grid items-start gap-7 lg:grid-cols-2"><LaunchForm owner={owner}/><ProjectMonitor/></div>
       <InfrastructureActions owner={owner}/>
       <footer className="mt-8 text-xs text-[#9ca7a1]">All changes require server-side authorization. New integrations are disabled until security and provider configuration are complete.</footer>

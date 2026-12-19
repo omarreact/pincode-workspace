@@ -18,6 +18,7 @@ interface LaunchResult {
   siteType: SiteType;
   hosting: string;
   next?: string;
+  workspaceLinked?: boolean;
   repo?: { fullName: string; url: string };
   project?: { id: string; name: string; linked: boolean };
 }
@@ -163,6 +164,7 @@ export default function LaunchForm({ owner = "omarreact" }: { owner?: string }) 
         {result.repo && <a target="_blank" rel="noopener noreferrer" className="block break-all underline" href={result.repo.url}>GitHub: {result.repo.fullName}</a>}
         {result.project && <a target="_blank" rel="noopener noreferrer" className="block break-all underline" href={"https://vercel.com/dashboard"}>Vercel: {result.project.name}</a>}
         {result.next && <p className="text-[#c4d8cc]">{result.next}</p>}
+        {result.repo && result.workspaceLinked === false && <p className="text-amber-200">Not in the workspace project list yet. Projects are added by hand: add one on the Projects page with GitHub repository {result.repo.fullName}, and later launch updates will link to it.</p>}
       </div>}
       <button disabled={busy || !ready} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#00b980] px-5 py-4 font-bold text-[#0d4033] hover:bg-[#22ce98] disabled:opacity-50">
         {busy ? "Creating resources…" : !ready ? "Configure connections to create" : isPhp ? "Create repository & register PHP origin" : "Create project & connect Vercel"} <ArrowRight size={17}/>
