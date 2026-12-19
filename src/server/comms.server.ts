@@ -36,7 +36,7 @@ import {
   uid,
 } from "@/lib/workspace/pure";
 import type { Member } from "@/lib/workspace/types";
-import { copyObject, readObject, removeObject, saveBytes, type StoredObject } from "./storage.server";
+import { copyObject, discardUnreferencedObject, readObject, removeObject, saveBytes, type StoredObject } from "./storage.server";
 
 const EMOJIS = new Set(["👍", "✅", "👀", "🎉", "🔥", "❤️", "🚀", "🐛"]);
 
@@ -626,6 +626,12 @@ export async function commitStoredFile(
     if (input.stored.driver === "filesystem" && str(current[0], "storage_key") && str(current[0], "storage_key") !== input.stored.key) {
       await removeObject({ driver: "filesystem", key: str(current[0], "storage_key") });
     }
+    // The previous version was copied to its own object by snapshotFile, so the replaced cPanel object is no longer referenced.
+    if (str(current[0], "storage_driver") === "cpanel" && str(current[0], "storage_key") && str(current[0], "storage_key") !== input.stored.key) {
+      await removeObject({ driver: "cpanel", key: str(current[0], "storage_key") }).catch((error) =>
+        console.warn("[storage] could not remove replaced cPanel object:", error instanceof Error ? error.message : error),
+      );
+    }
     await fileEvent(sql, input.replaceId, member.userId, "version", `Uploaded version ${version + 1} of ${name}`);
     return { id: input.replaceId };
   }
@@ -658,15 +664,21 @@ export async function uploadFile(userId: string, input: { name: string; mime: st
   });
   const category = input.taskId ? "attachments" : "files";
   const stored = await saveBytes(category, uid("obj"), bytes);
-  return commitStoredFile(userId, {
-    name: input.name,
-    mime: input.mime,
-    folderId: input.folderId,
-    projectId: input.projectId,
-    taskId: input.taskId,
-    replaceId: input.replaceId,
-    stored,
-  });
+  try {
+    return await commitStoredFile(userId, {
+      name: input.name,
+      mime: input.mime,
+      folderId: input.folderId,
+      projectId: input.projectId,
+      taskId: input.taskId,
+      replaceId: input.replaceId,
+      stored,
+    });
+  } catch (error) {
+    // A rejected commit (no access, over quota) must not leave an untracked object on the cPanel server.
+    await discardUnreferencedObject(stored);
+    throw error;
+  }
 }
 
 export async function readFile(userId: string, id: string) {
@@ -788,6 +800,12 @@ export async function fileAction(userId: string, input: { id: string; action: st
         version = ${currentVersion + 1}, updated_at = now()
       where id = ${input.id}
     `;
+    // snapshotFile kept the displaced content as its own version object, so the old cPanel object is no longer referenced.
+    if (str(rows[0], "storage_driver") === "cpanel" && str(rows[0], "storage_key") && str(rows[0], "storage_key") !== restored.key) {
+      await removeObject({ driver: "cpanel", key: str(rows[0], "storage_key") }).catch((error) =>
+        console.warn("[storage] could not remove displaced cPanel object:", error instanceof Error ? error.message : error),
+      );
+    }
     await fileEvent(sql, input.id, member.userId, "restore-version", `Restored version ${num(version[0], "version")}`);
   } else if (input.action === "empty-trash") {
     assertAdmin(member);
