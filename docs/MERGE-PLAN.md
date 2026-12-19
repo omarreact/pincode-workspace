@@ -31,7 +31,7 @@ Only environment variable **names** appear in this document. No values were read
 | AI Tools Hub | `/infra/ai-tools` | owner and Super Admins only (decided 2026-12-18; staff roles no longer have it) |
 | Google Business Profile | `/infra/google-business` | new OAuth callback path (manual step) |
 | PinFlix Analytics | `/infra/pinflix` | metrics + announcements only |
-| Agency OS + provisioning | `/infra/agency-os` | Firestore; invitation links point at the old app |
+| Agency OS + provisioning | `/infra/agency-os` | Firestore; new invitations retired with the portals (§13) |
 | Integrations | `/admin/integrations` | GitHub, Vercel, Cloudflare, cPanel, Cloudinary tests fixed (§8), plus an infrastructure settings overview |
 | Project links + deploy status | project page, Overview tab | GitHub repo, Vercel project, domain, cPanel account; latest Vercel deployment |
 | Activity log | shared `activity` table | every Infrastructure write logs `infra.*` with identity fields only, never values |
@@ -44,8 +44,9 @@ was edited. `project_infra` is included in backups.
 `/api/pinflix/sync` (daily Vercel cron in `vercel.json`), `/api/public/enquiries`, `/api/public/assistant`,
 `/api/webhooks/github`, `/api/webhooks/vercel`. See §13.
 
-**Stays on the old admin app for now:** Firebase staff/client portals and chat, Agency invitation acceptance.
-These stop working once admin.pincodeit.com points at the workspace (§13); that needs your decision. Upstash Redis is still needed for the Control Plane launch
+**Retired (owner's decision, 19 Dec 2026):** the Firebase staff/client portals (`/manager`, `/dev`, `/designer`,
+`/client`, `/team-login`, `/invite`), their real-time chat and Agency invitation acceptance. They are not ported;
+staff and clients use the Team workspace. See §13. Upstash Redis is still needed for the Control Plane launch
 ledger, the AI and Google Business rate limits, and PinFlix.
 
 **Phase 2 check results (final)**
@@ -328,8 +329,7 @@ me the exact message each Test button shows today (Q5); that settles which cause
    `CPANEL_API_USERNAME`/`CPANEL_USER`, `CPANEL_API_TOKEN`, optional `CPANEL_SSH_PORT`, `CLOUDINARY_CLOUD_NAME`,
    `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`,
    `FIREBASE_PRIVATE_KEY`, `FIREBASE_STORAGE_BUCKET`, `GEMINI_API_KEY`, `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`,
-   `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID`, `GBP_TOKEN_ENCRYPTION_KEY`, `PINFLIX_ANALYTICS_PEPPER`, `LEGACY_ADMIN_ORIGIN`
-   (defaults to `https://admin.pincodeit.com`), and the write switches you want on: `CONTROL_PLANE_WRITES_ENABLED`,
+   `GBP_ACCOUNT_ID`, `GBP_LOCATION_ID`, `GBP_TOKEN_ENCRYPTION_KEY`, `PINFLIX_ANALYTICS_PEPPER`, and the write switches you want on: `CONTROL_PLANE_WRITES_ENABLED`,
    `CPANEL_WRITES_ENABLED`, `GITHUB_FILE_WRITES_ENABLED`, `GBP_WRITES_ENABLED`. Provider keys can instead be saved
    on **Admin → Integrations** (env vars win). See `.env.example`.
 2. **Preview database:** leave `MIGRATE_ON_PREVIEW` unset unless Preview has its own Neon branch.
@@ -349,7 +349,7 @@ me the exact message each Test button shows today (Q5); that settles which cause
   the old app. Cloudinary uploads were checked with dummy keys only: the browser reached Cloudinary and got its
   "Invalid Signature" reply, so a real upload needs the real keys.
 - **Agency OS** writes are audited in Firestore (as before), not in the Postgres activity feed. Non-infra users get
-  401 (not 403) from Agency APIs. Agency invitation acceptance is not ported.
+  401 (not 403) from Agency APIs. Agency invitations were retired with the portals (§13).
 - **Not tested against real providers:** no real credentials were used. The cPanel UAPI response handling accepts
   both known shapes but was not checked against your server. Vercel was reached with a dummy token only.
 - **Upstash Redis** is still required for the launch ledger, AI/Google Business rate limits and PinFlix.
@@ -393,7 +393,17 @@ Upstash, Gemini or webhook secrets.
    `https://team.pincodeit.com/api/webhooks/...`. The PinFlix app and the pincodeit.com forms need no change.
 4. When everything works, pause or delete the old admin Vercel project yourself.
 
-**Your decision before step 2:** the Firebase staff/client portals (`/manager`, `/dev`, `/designer`, `/client`,
-`/team-login`), their chat and Agency invitation acceptance exist only in the old app. Moving the domain retires them
-(their users get the workspace sign-in). Say whether to retire them, port them, or keep them on another address.
+**Decision (19 Dec 2026): the portals are retired.** The Firebase staff/client portals (`/manager`, `/dev`,
+`/designer`, `/client`, `/team-login`, `/invite`), their real-time project chat and Agency invitation acceptance
+are not ported. In the workspace:
 
+- Issuing a new Agency invitation returns 410 with "Add people on the Team page instead". Listing and revoking
+  pending invitations still work, so links already sent can be cancelled. `LEGACY_ADMIN_ORIGIN` is no longer used.
+- The Agency OS page shows the client portal as retired and no longer links to the old app; the project chat note
+  points to the Team chat.
+- Once the domain moves, portal addresses on admin.pincodeit.com go to the workspace home, which asks for sign-in.
+- Firestore data (tenants, projects, deliverables, chat messages, audit) is untouched.
+
+**Still open:** Agency deliverable **uploads** go from the browser to a signed Google Cloud Storage URL
+(`https://storage.googleapis.com`), which the workspace CSP does not allow, so publishing a new deliverable version
+fails in the workspace. Listing, downloads and reviews work. Allowing it needs that one exact host in `connect-src`.
