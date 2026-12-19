@@ -5,7 +5,7 @@ import { requireUserId } from "@/lib/auth/verify.server";
 import { assertAllowedFile, previewKind } from "@/lib/workspace/pure";
 import { prepareUpload, commitStoredFile, loadDownloadable } from "./comms.server";
 import { cpanelHealth } from "./cpanel-storage.server";
-import { beginUpload, cancelUpload, finishUpload, openDownload, uploadPlan, writeUploadChunk } from "./storage.server";
+import { beginUpload, cancelUpload, finishUpload, openDownload, removeObject, uploadPlan, writeUploadChunk } from "./storage.server";
 
 export async function userFromRequest(request: Request): Promise<string> {
   const header = request.headers.get("authorization");
@@ -59,16 +59,22 @@ export async function handleUploadComplete(request: Request): Promise<Response> 
   const userId = await userFromRequest(request);
   const body = (await request.json()) as { uploadId?: string };
   const finished = await finishUpload(body.uploadId ?? "", userId);
-  const saved = await commitStoredFile(userId, {
-    name: finished.session.name,
-    mime: finished.session.mime,
-    folderId: finished.session.folderId,
-    projectId: finished.session.projectId,
-    taskId: finished.session.taskId,
-    replaceId: finished.session.replaceId,
-    stored: finished.stored,
-  });
-  return Response.json(saved);
+  try {
+    const saved = await commitStoredFile(userId, {
+      name: finished.session.name,
+      mime: finished.session.mime,
+      folderId: finished.session.folderId,
+      projectId: finished.session.projectId,
+      taskId: finished.session.taskId,
+      replaceId: finished.session.replaceId,
+      stored: finished.stored,
+    });
+    return Response.json(saved);
+  } catch (error) {
+    // A rejected commit (no access, over quota) must not leave an untracked object on the cPanel server.
+    if (finished.stored.driver === "cpanel") await removeObject(finished.stored).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function handleUploadCancel(request: Request): Promise<Response> {

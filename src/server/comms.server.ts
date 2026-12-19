@@ -794,6 +794,12 @@ export async function fileAction(userId: string, input: { id: string; action: st
         version = ${currentVersion + 1}, updated_at = now()
       where id = ${input.id}
     `;
+    // snapshotFile kept the displaced content as its own version object, so the old cPanel object is no longer referenced.
+    if (str(rows[0], "storage_driver") === "cpanel" && str(rows[0], "storage_key") && str(rows[0], "storage_key") !== restored.key) {
+      await removeObject({ driver: "cpanel", key: str(rows[0], "storage_key") }).catch((error) =>
+        console.warn("[storage] could not remove displaced cPanel object:", error instanceof Error ? error.message : error),
+      );
+    }
     await fileEvent(sql, input.id, member.userId, "restore-version", `Restored version ${num(version[0], "version")}`);
   } else if (input.action === "empty-trash") {
     assertAdmin(member);
