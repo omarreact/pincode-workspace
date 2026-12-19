@@ -16,9 +16,10 @@ import {
   writeChunkAt,
   type StorageCategory,
 } from "./storage-path.ts";
+import { cpanelDelete, cpanelGet, cpanelObjectId, cpanelPut, cpanelStorageConfigured } from "./cpanel-storage.server.ts";
 
 export type StoredObject = {
-  driver: "filesystem" | "database";
+  driver: "filesystem" | "database" | "cpanel";
   key: string;
   sha256: string;
   size: number;
@@ -92,6 +93,16 @@ async function rootReady(): Promise<string> {
 export async function saveBytes(category: StorageCategory, id: string, bytes: Buffer): Promise<StoredObject> {
   const deployment = readDeployment();
   const sha256 = sha256Buffer(bytes);
+  if (deployment.driver === "database" && cpanelStorageConfigured()) {
+    const key = cpanelObjectId(id);
+    try {
+      await cpanelPut(key, bytes);
+      return { driver: "cpanel", key, sha256, size: bytes.length, content: "" };
+    } catch (error) {
+      // Never lose an upload because the cPanel server is unreachable: keep it in the database instead.
+      console.warn("[storage] cPanel storage unavailable, saving in the database:", error instanceof Error ? error.message : error);
+    }
+  }
   if (deployment.driver === "database") {
     return {
       driver: "database",
@@ -108,6 +119,7 @@ export async function saveBytes(category: StorageCategory, id: string, bytes: Bu
 }
 
 export async function readObject(input: { driver: string; key: string; content: string }): Promise<Buffer> {
+  if (input.driver === "cpanel" && input.key) return cpanelGet(input.key);
   if (input.driver === "filesystem" && input.key) {
     return readStorageBytes(dataRoot(), input.key);
   }
@@ -121,6 +133,10 @@ export async function copyObject(input: { driver: string; key: string; content: 
 }
 
 export async function removeObject(input: { driver: string; key: string }): Promise<void> {
+  if (input.driver === "cpanel" && input.key) {
+    await cpanelDelete(input.key).catch((error) => console.warn("[storage] cPanel delete failed:", error instanceof Error ? error.message : error));
+    return;
+  }
   if (input.driver === "filesystem" && input.key) await removeStorageKey(dataRoot(), input.key);
 }
 
@@ -264,6 +280,10 @@ export async function cancelUpload(id: string, userId: string): Promise<void> {
 }
 
 export async function openDownload(input: { driver: string; key: string; content: string }) {
+  if (input.driver === "cpanel" && input.key) {
+    const bytes = await cpanelGet(input.key);
+    return { kind: "buffer" as const, bytes, size: bytes.length };
+  }
   if (input.driver === "filesystem" && input.key) {
     const filePath = resolveStoragePath(dataRoot(), input.key);
     const size = (await stat(filePath)).size;

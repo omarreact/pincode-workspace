@@ -4,6 +4,7 @@ import { getSql } from "@/lib/db";
 import { requireUserId } from "@/lib/auth/verify.server";
 import { assertAllowedFile, previewKind } from "@/lib/workspace/pure";
 import { prepareUpload, commitStoredFile, loadDownloadable } from "./comms.server";
+import { cpanelHealth } from "./cpanel-storage.server";
 import { beginUpload, cancelUpload, finishUpload, openDownload, uploadPlan, writeUploadChunk } from "./storage.server";
 
 export async function userFromRequest(request: Request): Promise<string> {
@@ -125,10 +126,11 @@ export async function handleDownload(request: Request): Promise<Response> {
   return new Response(Readable.toWeb(stream) as ReadableStream, { status, headers });
 }
 
-export async function storageHealth(): Promise<{ ok: boolean; error?: string }> {
+export async function storageHealth(): Promise<{ ok: boolean; error?: string; cpanel?: { configured: boolean; ok: boolean; error?: string } }> {
   try {
     await getSql();
-    return { ok: true };
+    const cpanel = await cpanelHealth();
+    return cpanel.configured ? { ok: true, cpanel } : { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "unavailable" };
   }
