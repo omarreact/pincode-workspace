@@ -8,7 +8,10 @@
  * `https://grok.com` is allowed for the platform's branding script.
  * Cloudinary (Infrastructure → Media, owner-only): the browser uploads straight to
  * `https://api.cloudinary.com` with a short-lived signature from `/api/infra/media/sign`,
- * and plays uploaded videos from `https://res.cloudinary.com`. Exact hosts only, no wildcards.
+ * and plays uploaded videos from `https://res.cloudinary.com`.
+ * Agency deliverables (Infrastructure → Agency OS, owner-only): the browser PUTs the file to a 10-minute
+ * signed Google Cloud Storage URL on `https://storage.googleapis.com` from `/api/infra/agency/deliverables`.
+ * Exact hosts only, no wildcards.
  */
 const CSP = [
   "default-src 'self'",
@@ -17,7 +20,7 @@ const CSP = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https://res.cloudinary.com",
-  "connect-src 'self' https://grok.com https://www.googleapis.com https://api.cloudinary.com",
+  "connect-src 'self' https://grok.com https://www.googleapis.com https://api.cloudinary.com https://storage.googleapis.com",
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",

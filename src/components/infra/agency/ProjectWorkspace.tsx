@@ -6,8 +6,8 @@ import { requestJson } from "@/lib/infra/client-api";
 import type { AgencyRole, Project } from "@/server/infra/types/agency";
 type Tenant = { id: string; name: string };
 /**
- * Real-time chat signs into Firebase in the browser and streams from Firestore, which the
- * workspace security policy does not allow, so chat stays on the old admin app for now.
+ * The old real-time project chat (Firebase in the browser) was retired with the staff and client
+ * portals (Dec 2026). Project conversations happen in the Team workspace chat.
  */
 export default function ProjectWorkspace({ role }: { role: AgencyRole }) {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -81,6 +81,6 @@ export default function ProjectWorkspace({ role }: { role: AgencyRole }) {
     {project&&<ProjectActions key={`${tenantId}:${project.id}`} project={project} role={role} onUpdated={loadProjects}/>}
     {project&&<DeliverableBoard key={`deliverable-${tenantId}:${project.id}`} project={project} role={role}/>}
     <div id="notifications" className="min-w-0 scroll-mt-24"><NotificationCenter/></div>
-    {project&&<p className="rounded-xl border border-amber-600/40 bg-[#111d20] p-4 text-sm text-amber-200">Real-time project chat is still on the old admin app (admin.pincodeit.com/admin/agency-os) while this workspace&apos;s security policy blocks the Firebase connection it needs.</p>}
+    {project&&<p className="rounded-xl border border-amber-600/40 bg-[#111d20] p-4 text-sm text-amber-200">The old real-time project chat was retired with the staff and client portals. Use the Team workspace chat for project conversations.</p>}
   </section>;
 }

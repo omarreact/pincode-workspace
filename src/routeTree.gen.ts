@@ -86,6 +86,13 @@ import { Route as ApiGithubWebhookRouteImport } from './routes/api/github/webhoo
 import { Route as ApiInfraFlagsRouteImport } from './routes/api/infra/flags'
 import { Route as ApiInfraMonitoringRouteImport } from './routes/api/infra/monitoring'
 import { Route as ApiNativeShellVersionRouteImport } from './routes/api/native/shell-version'
+import { Route as ApiPinflixDevicesRouteImport } from './routes/api/pinflix/devices'
+import { Route as ApiPinflixEventsRouteImport } from './routes/api/pinflix/events'
+import { Route as ApiPinflixSyncRouteImport } from './routes/api/pinflix/sync'
+import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
+import { Route as ApiPublicEnquiriesRouteImport } from './routes/api/public/enquiries'
+import { Route as ApiWebhooksGithubRouteImport } from './routes/api/webhooks/github'
+import { Route as ApiWebhooksVercelRouteImport } from './routes/api/webhooks/vercel'
 import { Route as WsInfraHostingIndexRouteImport } from './routes/_ws/infra/hosting/index'
 import { Route as WsInfraHostingCpanelRouteImport } from './routes/_ws/infra/hosting/cpanel'
 import { Route as WsInfraRepositoriesIndexRouteImport } from './routes/_ws/infra/repositories/index'
@@ -536,6 +543,41 @@ const ApiNativeShellVersionRoute = ApiNativeShellVersionRouteImport.update({
   path: '/api/native/shell-version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPinflixDevicesRoute = ApiPinflixDevicesRouteImport.update({
+  id: '/api/pinflix/devices',
+  path: '/api/pinflix/devices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPinflixEventsRoute = ApiPinflixEventsRouteImport.update({
+  id: '/api/pinflix/events',
+  path: '/api/pinflix/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPinflixSyncRoute = ApiPinflixSyncRouteImport.update({
+  id: '/api/pinflix/sync',
+  path: '/api/pinflix/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
+  id: '/api/public/assistant',
+  path: '/api/public/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEnquiriesRoute = ApiPublicEnquiriesRouteImport.update({
+  id: '/api/public/enquiries',
+  path: '/api/public/enquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksGithubRoute = ApiWebhooksGithubRouteImport.update({
+  id: '/api/webhooks/github',
+  path: '/api/webhooks/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhooksVercelRoute = ApiWebhooksVercelRouteImport.update({
+  id: '/api/webhooks/vercel',
+  path: '/api/webhooks/vercel',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WsInfraHostingIndexRoute = WsInfraHostingIndexRouteImport.update({
   id: '/hosting/',
   path: '/hosting/',
@@ -965,6 +1007,13 @@ export interface FileRoutesByFullPath {
   '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
+  '/api/pinflix/devices': typeof ApiPinflixDevicesRoute
+  '/api/pinflix/events': typeof ApiPinflixEventsRoute
+  '/api/pinflix/sync': typeof ApiPinflixSyncRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/vercel': typeof ApiWebhooksVercelRoute
   '/admin/': typeof WsAdminIndexRoute
   '/chat/': typeof WsChatIndexRoute
   '/files/': typeof WsFilesIndexRoute
@@ -1106,6 +1155,13 @@ export interface FileRoutesByTo {
   '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
+  '/api/pinflix/devices': typeof ApiPinflixDevicesRoute
+  '/api/pinflix/events': typeof ApiPinflixEventsRoute
+  '/api/pinflix/sync': typeof ApiPinflixSyncRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/vercel': typeof ApiWebhooksVercelRoute
   '/admin': typeof WsAdminIndexRoute
   '/chat': typeof WsChatIndexRoute
   '/files': typeof WsFilesIndexRoute
@@ -1250,6 +1306,13 @@ export interface FileRoutesById {
   '/api/infra/flags': typeof ApiInfraFlagsRoute
   '/api/infra/monitoring': typeof ApiInfraMonitoringRoute
   '/api/native/shell-version': typeof ApiNativeShellVersionRoute
+  '/api/pinflix/devices': typeof ApiPinflixDevicesRoute
+  '/api/pinflix/events': typeof ApiPinflixEventsRoute
+  '/api/pinflix/sync': typeof ApiPinflixSyncRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/enquiries': typeof ApiPublicEnquiriesRoute
+  '/api/webhooks/github': typeof ApiWebhooksGithubRoute
+  '/api/webhooks/vercel': typeof ApiWebhooksVercelRoute
   '/_ws/admin/': typeof WsAdminIndexRoute
   '/_ws/chat/': typeof WsChatIndexRoute
   '/_ws/files/': typeof WsFilesIndexRoute
@@ -1394,6 +1457,13 @@ export interface FileRouteTypes {
     | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
+    | '/api/pinflix/devices'
+    | '/api/pinflix/events'
+    | '/api/pinflix/sync'
+    | '/api/public/assistant'
+    | '/api/public/enquiries'
+    | '/api/webhooks/github'
+    | '/api/webhooks/vercel'
     | '/admin/'
     | '/chat/'
     | '/files/'
@@ -1535,6 +1605,13 @@ export interface FileRouteTypes {
     | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
+    | '/api/pinflix/devices'
+    | '/api/pinflix/events'
+    | '/api/pinflix/sync'
+    | '/api/public/assistant'
+    | '/api/public/enquiries'
+    | '/api/webhooks/github'
+    | '/api/webhooks/vercel'
     | '/admin'
     | '/chat'
     | '/files'
@@ -1678,6 +1755,13 @@ export interface FileRouteTypes {
     | '/api/infra/flags'
     | '/api/infra/monitoring'
     | '/api/native/shell-version'
+    | '/api/pinflix/devices'
+    | '/api/pinflix/events'
+    | '/api/pinflix/sync'
+    | '/api/public/assistant'
+    | '/api/public/enquiries'
+    | '/api/webhooks/github'
+    | '/api/webhooks/vercel'
     | '/_ws/admin/'
     | '/_ws/chat/'
     | '/_ws/files/'
@@ -1777,6 +1861,13 @@ export interface RootRouteChildren {
   ApiInfraFlagsRoute: typeof ApiInfraFlagsRoute
   ApiInfraMonitoringRoute: typeof ApiInfraMonitoringRoute
   ApiNativeShellVersionRoute: typeof ApiNativeShellVersionRoute
+  ApiPinflixDevicesRoute: typeof ApiPinflixDevicesRoute
+  ApiPinflixEventsRoute: typeof ApiPinflixEventsRoute
+  ApiPinflixSyncRoute: typeof ApiPinflixSyncRoute
+  ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
+  ApiPublicEnquiriesRoute: typeof ApiPublicEnquiriesRoute
+  ApiWebhooksGithubRoute: typeof ApiWebhooksGithubRoute
+  ApiWebhooksVercelRoute: typeof ApiWebhooksVercelRoute
   ApiInfraAgencyAssignRoute: typeof ApiInfraAgencyAssignRoute
   ApiInfraAgencyAuditRoute: typeof ApiInfraAgencyAuditRoute
   ApiInfraAgencyClientsRoute: typeof ApiInfraAgencyClientsRoute
@@ -2378,6 +2469,55 @@ declare module '@tanstack/react-router' {
       path: '/api/native/shell-version'
       fullPath: '/api/native/shell-version'
       preLoaderRoute: typeof ApiNativeShellVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pinflix/devices': {
+      id: '/api/pinflix/devices'
+      path: '/api/pinflix/devices'
+      fullPath: '/api/pinflix/devices'
+      preLoaderRoute: typeof ApiPinflixDevicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pinflix/events': {
+      id: '/api/pinflix/events'
+      path: '/api/pinflix/events'
+      fullPath: '/api/pinflix/events'
+      preLoaderRoute: typeof ApiPinflixEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pinflix/sync': {
+      id: '/api/pinflix/sync'
+      path: '/api/pinflix/sync'
+      fullPath: '/api/pinflix/sync'
+      preLoaderRoute: typeof ApiPinflixSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assistant': {
+      id: '/api/public/assistant'
+      path: '/api/public/assistant'
+      fullPath: '/api/public/assistant'
+      preLoaderRoute: typeof ApiPublicAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/enquiries': {
+      id: '/api/public/enquiries'
+      path: '/api/public/enquiries'
+      fullPath: '/api/public/enquiries'
+      preLoaderRoute: typeof ApiPublicEnquiriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/github': {
+      id: '/api/webhooks/github'
+      path: '/api/webhooks/github'
+      fullPath: '/api/webhooks/github'
+      preLoaderRoute: typeof ApiWebhooksGithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhooks/vercel': {
+      id: '/api/webhooks/vercel'
+      path: '/api/webhooks/vercel'
+      fullPath: '/api/webhooks/vercel'
+      preLoaderRoute: typeof ApiWebhooksVercelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_ws/infra/hosting/': {
@@ -2987,6 +3127,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInfraFlagsRoute: ApiInfraFlagsRoute,
   ApiInfraMonitoringRoute: ApiInfraMonitoringRoute,
   ApiNativeShellVersionRoute: ApiNativeShellVersionRoute,
+  ApiPinflixDevicesRoute: ApiPinflixDevicesRoute,
+  ApiPinflixEventsRoute: ApiPinflixEventsRoute,
+  ApiPinflixSyncRoute: ApiPinflixSyncRoute,
+  ApiPublicAssistantRoute: ApiPublicAssistantRoute,
+  ApiPublicEnquiriesRoute: ApiPublicEnquiriesRoute,
+  ApiWebhooksGithubRoute: ApiWebhooksGithubRoute,
+  ApiWebhooksVercelRoute: ApiWebhooksVercelRoute,
   ApiInfraAgencyAssignRoute: ApiInfraAgencyAssignRoute,
   ApiInfraAgencyAuditRoute: ApiInfraAgencyAuditRoute,
   ApiInfraAgencyClientsRoute: ApiInfraAgencyClientsRoute,
