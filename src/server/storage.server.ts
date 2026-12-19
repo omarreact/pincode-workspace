@@ -141,6 +141,25 @@ export async function removeObject(input: { driver: string; key: string }): Prom
   if (input.driver === "filesystem" && input.key) await removeStorageKey(dataRoot(), input.key);
 }
 
+/**
+ * Removes a freshly stored cPanel object after a rejected commit, but only when no file or version row points at it
+ * (a later bookkeeping write can fail after the file row was saved).
+ */
+export async function discardUnreferencedObject(stored: { driver: string; key: string }): Promise<void> {
+  if (stored.driver !== "cpanel" || !stored.key) return;
+  try {
+    const sql = await getSql();
+    const used = await sql<Row>`
+      select 1 as hit from files where storage_key = ${stored.key}
+      union all select 1 as hit from file_versions where storage_key = ${stored.key} limit 1
+    `;
+    if (used.length > 0) return;
+    await removeObject(stored);
+  } catch (error) {
+    console.warn("[storage] could not discard unreferenced cPanel object:", error instanceof Error ? error.message : error);
+  }
+}
+
 const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
 
 async function sweepStaleUploads(): Promise<void> {

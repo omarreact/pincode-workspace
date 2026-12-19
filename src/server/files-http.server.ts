@@ -5,7 +5,7 @@ import { requireUserId } from "@/lib/auth/verify.server";
 import { assertAllowedFile, previewKind } from "@/lib/workspace/pure";
 import { prepareUpload, commitStoredFile, loadDownloadable } from "./comms.server";
 import { cpanelHealth } from "./cpanel-storage.server";
-import { beginUpload, cancelUpload, finishUpload, openDownload, removeObject, uploadPlan, writeUploadChunk } from "./storage.server";
+import { beginUpload, cancelUpload, discardUnreferencedObject, finishUpload, openDownload, uploadPlan, writeUploadChunk } from "./storage.server";
 
 export async function userFromRequest(request: Request): Promise<string> {
   const header = request.headers.get("authorization");
@@ -72,7 +72,7 @@ export async function handleUploadComplete(request: Request): Promise<Response> 
     return Response.json(saved);
   } catch (error) {
     // A rejected commit (no access, over quota) must not leave an untracked object on the cPanel server.
-    if (finished.stored.driver === "cpanel") await removeObject(finished.stored).catch(() => undefined);
+    await discardUnreferencedObject(finished.stored);
     throw error;
   }
 }

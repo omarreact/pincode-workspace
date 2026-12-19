@@ -108,7 +108,8 @@ if ($method === 'PUT') {
 if ($method === 'DELETE') {
     if ($op !== 'del') fail(403, 'token does not allow delete');
     if (!file_exists($bin)) fail(404, 'not found');
-    @unlink($bin); @unlink($meta);
+    if (!unlink($bin)) fail(500, 'could not delete file');
+    if (file_exists($meta) && !unlink($meta)) fail(500, 'could not delete file details');
     http_response_code(204);
     exit;
 }

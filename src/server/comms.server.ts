@@ -36,7 +36,7 @@ import {
   uid,
 } from "@/lib/workspace/pure";
 import type { Member } from "@/lib/workspace/types";
-import { copyObject, readObject, removeObject, saveBytes, type StoredObject } from "./storage.server";
+import { copyObject, discardUnreferencedObject, readObject, removeObject, saveBytes, type StoredObject } from "./storage.server";
 
 const EMOJIS = new Set(["👍", "✅", "👀", "🎉", "🔥", "❤️", "🚀", "🐛"]);
 
@@ -676,7 +676,7 @@ export async function uploadFile(userId: string, input: { name: string; mime: st
     });
   } catch (error) {
     // A rejected commit (no access, over quota) must not leave an untracked object on the cPanel server.
-    if (stored.driver === "cpanel") await removeObject(stored).catch(() => undefined);
+    await discardUnreferencedObject(stored);
     throw error;
   }
 }
