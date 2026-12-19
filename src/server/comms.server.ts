@@ -664,15 +664,21 @@ export async function uploadFile(userId: string, input: { name: string; mime: st
   });
   const category = input.taskId ? "attachments" : "files";
   const stored = await saveBytes(category, uid("obj"), bytes);
-  return commitStoredFile(userId, {
-    name: input.name,
-    mime: input.mime,
-    folderId: input.folderId,
-    projectId: input.projectId,
-    taskId: input.taskId,
-    replaceId: input.replaceId,
-    stored,
-  });
+  try {
+    return await commitStoredFile(userId, {
+      name: input.name,
+      mime: input.mime,
+      folderId: input.folderId,
+      projectId: input.projectId,
+      taskId: input.taskId,
+      replaceId: input.replaceId,
+      stored,
+    });
+  } catch (error) {
+    // A rejected commit (no access, over quota) must not leave an untracked object on the cPanel server.
+    if (stored.driver === "cpanel") await removeObject(stored).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function readFile(userId: string, id: string) {
