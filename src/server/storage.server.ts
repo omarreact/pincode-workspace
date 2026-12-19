@@ -134,7 +134,8 @@ export async function copyObject(input: { driver: string; key: string; content: 
 
 export async function removeObject(input: { driver: string; key: string }): Promise<void> {
   if (input.driver === "cpanel" && input.key) {
-    await cpanelDelete(input.key).catch((error) => console.warn("[storage] cPanel delete failed:", error instanceof Error ? error.message : error));
+    // Errors propagate on purpose: the caller then keeps the database row (and its key) so the delete can be retried.
+    await cpanelDelete(input.key);
     return;
   }
   if (input.driver === "filesystem" && input.key) await removeStorageKey(dataRoot(), input.key);

@@ -63,21 +63,30 @@ if ($method === 'PUT') {
     if ($op !== 'put') fail(403, 'token does not allow upload');
     if (file_exists($bin)) fail(409, 'file already exists');
     $max = min((int) ($claims['max'] ?? $cfg['max_bytes']), $cfg['max_bytes']);
+    foreach ([$cfg['dir'], $cfg['tmp']] as $d) {
+        if (!is_dir($d) && !@mkdir($d, 0700, true) && !is_dir($d)) fail(500, 'storage unavailable');
+    }
     $in = fopen('php://input', 'rb');
     $tmp = tempnam($cfg['tmp'], 'up');
     if ($in === false || $tmp === false) fail(500, 'storage unavailable');
     $out = fopen($tmp, 'wb');
+    if ($out === false) { fclose($in); @unlink($tmp); fail(500, 'storage unavailable'); }
     $ctx = hash_init('sha256');
     $size = 0;
     while (!feof($in)) {
         $b = fread($in, 1048576);
-        if ($b === false) break;
-        $size += strlen($b);
+        if ($b === false) { fclose($out); fclose($in); @unlink($tmp); fail(500, 'read failed'); }
+        $len = strlen($b);
+        if ($len === 0) continue;
+        $size += $len;
         if ($size > $max) { fclose($out); fclose($in); @unlink($tmp); fail(413, 'file too large'); }
         hash_update($ctx, $b);
-        fwrite($out, $b);
+        if (fwrite($out, $b) !== $len) { fclose($out); fclose($in); @unlink($tmp); fail(507, 'disk write failed'); }
     }
-    fclose($out); fclose($in);
+    fclose($in);
+    if (!fclose($out) || filesize($tmp) !== $size) { @unlink($tmp); fail(507, 'disk write failed'); }
+    $declared = isset($_SERVER['CONTENT_LENGTH']) ? (int) $_SERVER['CONTENT_LENGTH'] : -1;
+    if ($declared >= 0 && $declared !== $size) { @unlink($tmp); fail(400, 'incomplete upload'); }
     if ($size === 0) { @unlink($tmp); fail(400, 'empty body'); }
     $sha = hash_final($ctx);
     if (!rename($tmp, $bin)) { @unlink($tmp); fail(500, 'could not store file'); }

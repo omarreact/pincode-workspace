@@ -626,6 +626,12 @@ export async function commitStoredFile(
     if (input.stored.driver === "filesystem" && str(current[0], "storage_key") && str(current[0], "storage_key") !== input.stored.key) {
       await removeObject({ driver: "filesystem", key: str(current[0], "storage_key") });
     }
+    // The previous version was copied to its own object by snapshotFile, so the replaced cPanel object is no longer referenced.
+    if (str(current[0], "storage_driver") === "cpanel" && str(current[0], "storage_key") && str(current[0], "storage_key") !== input.stored.key) {
+      await removeObject({ driver: "cpanel", key: str(current[0], "storage_key") }).catch((error) =>
+        console.warn("[storage] could not remove replaced cPanel object:", error instanceof Error ? error.message : error),
+      );
+    }
     await fileEvent(sql, input.replaceId, member.userId, "version", `Uploaded version ${version + 1} of ${name}`);
     return { id: input.replaceId };
   }
