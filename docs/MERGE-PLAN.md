@@ -344,9 +344,8 @@ me the exact message each Test button shows today (Q5); that settles which cause
 
 ## 12. Undone or uncertain
 
-- **CSP:** Cloudinary is now allowed (exact hosts). Firebase chat and Agency deliverable uploads still do not work
-  inside the workspace because the Firebase/Google Storage hosts are not in the CSP; the pages say so and link to
-  the old app. Cloudinary uploads were checked with dummy keys only: the browser reached Cloudinary and got its
+- **CSP:** Cloudinary and Google Cloud Storage uploads are allowed (exact hosts). The old Firebase project chat was
+  retired with the portals (§13). Cloudinary uploads were checked with dummy keys only: the browser reached Cloudinary and got its
   "Invalid Signature" reply, so a real upload needs the real keys.
 - **Agency OS** writes are audited in Firestore (as before), not in the Postgres activity feed. Non-infra users get
   401 (not 403) from Agency APIs. Agency invitations were retired with the portals (§13).
@@ -404,6 +403,8 @@ are not ported. In the workspace:
 - Once the domain moves, portal addresses on admin.pincodeit.com go to the workspace home, which asks for sign-in.
 - Firestore data (tenants, projects, deliverables, chat messages, audit) is untouched.
 
-**Still open:** Agency deliverable **uploads** go from the browser to a signed Google Cloud Storage URL
-(`https://storage.googleapis.com`), which the workspace CSP does not allow, so publishing a new deliverable version
-fails in the workspace. Listing, downloads and reviews work. Allowing it needs that one exact host in `connect-src`.
+**Deliverable uploads (owner approved, 19 Dec 2026):** the CSP `connect-src` now also allows exactly
+`https://storage.googleapis.com`, so the browser can PUT a new deliverable version to the 10-minute signed URL from
+`/api/infra/agency/deliverables`. Nothing else in the policy changed (`tests/infra/csp.test.mjs`). The Firebase
+Storage bucket (`FIREBASE_STORAGE_BUCKET`) must allow PUT from `https://team.pincodeit.com` in its CORS settings,
+as it did for the old app's address; add that origin if it is not there. Not tested with the real bucket.
